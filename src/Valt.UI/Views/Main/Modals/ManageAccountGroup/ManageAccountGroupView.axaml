@@ -25,7 +25,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.ManageAccountGroup_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -52,8 +52,18 @@
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"
                         Margin="0, 0, 0, 0">
-                <Button Width="100" Content="{x:Static local:language.OkButton}" HorizontalContentAlignment="Center" Command="{Binding OkCommand}"></Button>
-                <Button Width="100" Content="{x:Static local:language.CancelButton}" HorizontalContentAlignment="Center" Command="{Binding CancelCommand}"></Button>
+                <Button MinWidth="100" HorizontalContentAlignment="Center" Command="{Binding OkCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="100" Classes="secondary" HorizontalContentAlignment="Center" Command="{Binding CancelCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

@@ -25,7 +25,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <userControls:CustomTitleBar Grid.Row="0" Title="{Binding FixedExpenseName}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -51,10 +51,12 @@
                           DoubleTapped="TransactionsGrid_OnDoubleTapped">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{x:Static lang:language.Transactions_Columns_Date}" Width="90"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding Date}" />
                         <DataGridTextColumn Header="{x:Static lang:language.Transactions_Columns_Description}" Width="*"
                                             Binding="{Binding Name}" />
                         <DataGridTextColumn Header="{x:Static lang:language.Transactions_Columns_Amount}" Width="120"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding Amount}" />
                         <DataGridTemplateColumn Header="{x:Static lang:language.Transactions_Columns_Category}" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
@@ -87,6 +89,7 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="{x:Static lang:language.FixedExpenseHistory_ReferenceDate}" Width="100"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding ReferenceDate}" />
                     </DataGrid.Columns>
                 </DataGrid>
@@ -107,12 +110,15 @@
                           IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{x:Static lang:language.FixedExpenseHistory_PeriodStart}" Width="150"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding PeriodStart}" />
                         <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Amount}" Width="200"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding Amount}" />
                         <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Period}" Width="100"
                                             Binding="{Binding Period}" />
                         <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Day}" Width="80"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding Day}" />
                     </DataGrid.Columns>
                 </DataGrid>
@@ -125,11 +131,15 @@
                     Margin="10"
                     Padding="10">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="{x:Static lang:language.OkButton}"
-                            HorizontalContentAlignment="Center"
+                    <Button HorizontalContentAlignment="Center"
                             Command="{Binding CloseCommand}"
-                            Classes="primary"
-                            Width="100" />
+                            Classes="secondary"
+                            MinWidth="100">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static lang:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

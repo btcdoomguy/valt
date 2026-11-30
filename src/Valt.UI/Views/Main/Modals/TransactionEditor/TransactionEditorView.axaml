@@ -27,7 +27,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <DockPanel>
             <userControls:CustomTitleBar DockPanel.Dock="Top"
                                          Title="{Binding WindowTitle}"
@@ -36,14 +36,25 @@
 
             <!-- Buttons at bottom -->
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0, 0, 0, 5">
-                <Button Width="100" TabIndex="13" Content="{Binding OkButtonLabel}"
+                <Button MinWidth="100" TabIndex="13"
                         HorizontalContentAlignment="Center"
                         Command="{Binding OkCommand}"
-                        IsDefault="True" />
-                <Button Width="100" TabIndex="14" Content="{x:Static local:language.CancelButton}"
+                        IsDefault="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{Binding OkButtonLabel}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="100" TabIndex="14"
+                        Classes="secondary"
                         HorizontalContentAlignment="Center"
                         Command="{Binding CancelCommand}"
-                        IsCancel="True" />
+                        IsCancel="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
 
             <!-- Main content area -->
