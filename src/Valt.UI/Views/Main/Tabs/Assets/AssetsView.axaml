@@ -104,10 +104,12 @@
                 <Grid RowDefinitions="50, *">
                     <!-- Title Bar -->
                     <Border Grid.Row="0"
+                            CornerRadius="7,7,0,0"
+                            ClipToBounds="True"
                             Background="{Binding TitleBarColor, Converter={StaticResource StringToColorBrushConverter}}">
                         <Panel>
                             <!-- Depth gradient overlay -->
-                            <Border>
+                            <Border CornerRadius="7,7,0,0">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                         <GradientStop Color="#22FFFFFF" Offset="0" />
@@ -130,6 +132,7 @@
 
                     <!-- Secure Mode Placeholder -->
                     <Border Grid.Row="1" Padding="12,8" Background="{DynamicResource Background900Brush}"
+                            CornerRadius="0,0,7,7"
                             IsVisible="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).IsSecureModeEnabled}">
                         <TextBlock Text="---"
                                    FontSize="{DynamicResource FontSizeLarge}"
@@ -140,6 +143,7 @@
 
                     <!-- Main Content -->
                     <Border Grid.Row="1" Padding="12,8" Background="{DynamicResource Background900Brush}"
+                            CornerRadius="0,0,7,7"
                             IsVisible="{Binding !$parent[UserControl].((assets:AssetsViewModel)DataContext).IsSecureModeEnabled}">
                         <Grid RowDefinitions="*, Auto, Auto">
                             <!-- Type-specific content -->

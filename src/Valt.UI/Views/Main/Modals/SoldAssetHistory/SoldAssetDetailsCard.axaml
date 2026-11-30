@@ -15,11 +15,13 @@
         <Grid RowDefinitions="Auto, *">
             <!-- Title Bar -->
             <Border Grid.Row="0"
+                    CornerRadius="7,7,0,0"
+                    ClipToBounds="True"
                     Background="{Binding TitleBarColor, Converter={StaticResource StringToColorBrushConverter}}"
                     Height="50">
                 <Panel>
                     <!-- Depth gradient overlay -->
-                    <Border>
+                    <Border CornerRadius="7,7,0,0">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                 <GradientStop Color="#22FFFFFF" Offset="0" />
@@ -41,7 +43,8 @@
             </Border>
 
             <!-- Main Content -->
-            <Border Grid.Row="1" Padding="12,8" Background="{DynamicResource Background900Brush}">
+            <Border Grid.Row="1" Padding="12,8" Background="{DynamicResource Background900Brush}"
+                    CornerRadius="0,0,7,7">
                 <Grid RowDefinitions="*, Auto">
                     <!-- Type-specific content -->
                     <StackPanel Grid.Row="0" Spacing="4">
