@@ -48,10 +48,18 @@
                     <ContextMenu>
                         <MenuItem Header="{x:Static lang:language.Assets_Edit}"
                                   Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).EditAssetCommand}"
-                                  CommandParameter="{Binding}" />
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{x:Static lang:language.Assets_Delete}"
                                   Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).DeleteAssetCommand}"
-                                  CommandParameter="{Binding}" />
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE872;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{x:Static lang:language.SoldAssetHistory_MarkAsSold}"
                                   Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).MarkAssetAsSoldCommand}"
                                   CommandParameter="{Binding}" />
@@ -494,6 +502,8 @@
                                            HorizontalAlignment="Center"
                                            IsVisible="{Binding HasValueLabel}" />
                                 <TextBlock Text="{Binding DisplayValueFormatted}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontWeight="SemiBold"
                                            FontSize="{DynamicResource FontSizeXLarge}"
                                            Foreground="{Binding ValueColor, Converter={StaticResource StringToColorBrushConverter}}"
                                            HorizontalAlignment="Center" />
@@ -589,12 +599,44 @@
                                            IsVisible="{Binding IsRefreshingPrices}" />
                             </Panel>
                         </Button>
-                        <Button Command="{Binding AddAssetCommand}"
-                                Content="{x:Static lang:language.Assets_Add}" />
+                        <Button Command="{Binding AddAssetCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE145;"
+                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{x:Static lang:language.Assets_Add}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding AddAssetGroupCommand}"
-                                Content="{x:Static lang:language.Assets_ManageGroups}" />
+                                Classes="secondary">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE2C7;"
+                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{x:Static lang:language.Assets_ManageGroups}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
                         <Button Command="{Binding OpenHistoryCommand}"
-                                Content="{x:Static lang:language.SoldAssetHistory_History}" />
+                                Classes="secondary">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE889;"
+                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{x:Static lang:language.SoldAssetHistory_History}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Grid>
 
@@ -708,6 +750,7 @@
                                            VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding Summary.TotalAssets}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            FontSize="{DynamicResource FontSizeLarge}"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Right"
@@ -722,6 +765,7 @@
                                            VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding Summary.AssetsIncludedInNetWorth}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            FontSize="{DynamicResource FontSizeLarge}"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Right"
@@ -743,7 +787,7 @@
                                                FontSize="{DynamicResource FontSizeLarge}"
                                                FontWeight="SemiBold"
                                                Foreground="#4CAF50"
-                                               FontFamily="{StaticResource GeistMono}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Center" />
                                 </Grid>
@@ -759,7 +803,7 @@
                                                FontSize="{DynamicResource FontSizeLarge}"
                                                FontWeight="SemiBold"
                                                Foreground="#F44336"
-                                               FontFamily="{StaticResource GeistMono}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Center" />
                                 </Grid>
@@ -778,7 +822,7 @@
                                            Foreground="{Binding TotalValueColor}"
                                            FontSize="{DynamicResource FontSizeXLarge}"
                                            FontWeight="SemiBold"
-                                           FontFamily="{StaticResource GeistMono}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            HorizontalAlignment="Right"
                                            VerticalAlignment="Center" />
                             </Grid>
@@ -794,7 +838,7 @@
                                            Foreground="{Binding TotalSatsColor}"
                                            FontSize="{DynamicResource FontSizeLarge}"
                                            FontWeight="SemiBold"
-                                           FontFamily="{StaticResource GeistMono}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            HorizontalAlignment="Right"
                                            VerticalAlignment="Center" />
                             </Grid>
@@ -836,27 +880,27 @@
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_Leverage}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LeverageFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LeverageFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_EntryPrice}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.EntryPriceFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.EntryPriceFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_Collateral}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.CollateralFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.CollateralFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_Liquidation}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LiquidationPriceFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LiquidationPriceFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_DistanceToLiq}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DistanceToLiquidationFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DistanceToLiquidationFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
@@ -864,6 +908,7 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding SelectedAsset.PnLFormatted}"
                                                Foreground="{Binding SelectedAsset.PnLColor}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontWeight="SemiBold" />
                                 </Grid>
 
@@ -889,7 +934,7 @@
 
                                 <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.MonthlyRentalIncome, Converter={x:Static ObjectConverters.IsNotNull}}">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_RentalIncome}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.MonthlyRentalIncomeFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.MonthlyRentalIncomeFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
                             </StackPanel>
 
@@ -904,17 +949,17 @@
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_CollateralSats}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.CollateralSatsFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.CollateralSatsFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LoanAmount}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LoanAmountFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.LoanAmountFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_APR}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AprFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AprFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
@@ -922,22 +967,23 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding SelectedAsset.CurrentLtvFormatted}"
                                                Foreground="{Binding SelectedAsset.LoanHealthColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_DistToLiqLTV}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DistanceToLiquidationLtvFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DistanceToLiquidationLtvFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_AccruedInterest}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AccruedInterestFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AccruedInterestFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_Fees}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.FeesFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.FeesFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Separator Margin="0,4" />
@@ -947,6 +993,7 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding SelectedAsset.TotalDebtFormatted}"
                                                Foreground="#F44336"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontWeight="Bold" />
                                 </Grid>
 
@@ -955,6 +1002,7 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding SelectedAsset.CurrentValueFormatted}"
                                                Foreground="{Binding SelectedAsset.ValueColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontWeight="SemiBold" />
                                 </Grid>
 
@@ -979,12 +1027,12 @@
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_AmountLent}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AmountLentFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AmountLentFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_APR}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AprFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.AprFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
@@ -992,12 +1040,13 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding SelectedAsset.EarnedInterestFormatted}"
                                                Foreground="#4CAF50"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontWeight="SemiBold" />
                                 </Grid>
 
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_DaysUntilRepayment}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DaysUntilRepaymentFormatted}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DaysUntilRepaymentFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
                             </StackPanel>
                         </StackPanel>
