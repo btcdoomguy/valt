@@ -214,14 +214,14 @@
                             <Button Command="{Binding SelectFileCommand}"
                                     Classes="accent">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF09B;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF09B;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                     <TextBlock Text="{x:Static local:language.ImportWizard_SelectFile}" VerticalAlignment="Center" Padding="0" />
                                 </StackPanel>
                             </Button>
                             <Button Classes="secondary"
                                     Command="{Binding DownloadTemplateCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF090;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF090;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                     <TextBlock Text="{x:Static local:language.ImportWizard_DownloadTemplate}" VerticalAlignment="Center" Padding="0" />
                                 </StackPanel>
                             </Button>
@@ -420,7 +420,7 @@
                                 HorizontalContentAlignment="Center"
                                 Classes="accent">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                 <TextBlock Text="{x:Static local:language.CloseButton}" VerticalAlignment="Center" Padding="0" />
                             </StackPanel>
                         </Button>
@@ -439,7 +439,7 @@
                             Command="{Binding CancelCommand}"
                             IsVisible="{Binding !IsOnProgressStep}">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                             <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
                         </StackPanel>
                     </Button>
@@ -452,7 +452,7 @@
                             IsVisible="{Binding CanGoBack}"
                             Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C4;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C4;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                             <TextBlock Text="{x:Static local:language.ImportWizard_Back}" VerticalAlignment="Center" Padding="0" />
                         </StackPanel>
                     </Button>
@@ -465,7 +465,7 @@
                             Classes="accent">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock Text="{Binding NextButtonText}" VerticalAlignment="Center" Padding="0" />
-                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C8;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C8;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                         </StackPanel>
                     </Button>
                 </Grid>

@@ -76,7 +76,7 @@
                                 IsCancel="True"
                                 Classes="secondary">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                 <TextBlock Text="{x:Static local:language.Reports_FixedPriceModal_Cancel}" VerticalAlignment="Center" Padding="0" />
                             </StackPanel>
                         </Button>
@@ -84,7 +84,7 @@
                         <Button Command="{Binding SaveCommand}"
                                 IsDefault="True">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                 <TextBlock Text="{x:Static local:language.Reports_FixedPriceModal_Save}" VerticalAlignment="Center" Padding="0" />
                             </StackPanel>
                         </Button>

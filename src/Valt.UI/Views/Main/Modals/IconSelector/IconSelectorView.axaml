@@ -92,7 +92,7 @@
                 <Button MinWidth="100" HorizontalContentAlignment="Center"
                         Command="{Binding OkCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                         <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
                     </StackPanel>
                 </Button>
@@ -101,7 +101,7 @@
                         HorizontalContentAlignment="Center"
                         Command="{Binding ClearCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                         <TextBlock Text="{x:Static local:language.IconSelector_ClearSelection}" VerticalAlignment="Center" Padding="0" />
                     </StackPanel>
                 </Button>

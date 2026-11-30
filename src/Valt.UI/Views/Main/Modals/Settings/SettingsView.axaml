@@ -127,21 +127,21 @@
                             <Button HorizontalAlignment="Center" Classes="secondary"
                                     Command="{Binding ClearAccountCacheCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                     <TextBlock Text="{x:Static local:language.Settings_ClearAccountTotalsCache}" VerticalAlignment="Center" Padding="0" />
                                 </StackPanel>
                             </Button>
                             <Button HorizontalAlignment="Center" Classes="secondary"
                                     Command="{Binding ProcessTransactionTermCacheCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                     <TextBlock Text="{x:Static local:language.Settings_ClearTransactionTermCache}" VerticalAlignment="Center" Padding="0" />
                                 </StackPanel>
                             </Button>
                             <Button HorizontalAlignment="Center" Classes="secondary"
                                     Command="{Binding ChangeDatabasePasswordCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE897;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE897;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                                     <TextBlock Text="{x:Static local:language.Settings_ChangeDatabasePassword}" VerticalAlignment="Center" Padding="0" />
                                 </StackPanel>
                             </Button>
@@ -155,7 +155,7 @@
                         Command="{Binding OkCommand}"
                         IsDefault="True">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                         <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
                     </StackPanel>
                 </Button>
@@ -165,7 +165,7 @@
                         Command="{Binding CancelCommand}"
                         IsCancel="True">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
                         <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
                     </StackPanel>
                 </Button>
