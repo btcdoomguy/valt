@@ -603,7 +603,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE145;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.Assets_Add}"
@@ -616,7 +616,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE2C7;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.Assets_ManageGroups}"
@@ -629,7 +629,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE889;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.SoldAssetHistory_History}"

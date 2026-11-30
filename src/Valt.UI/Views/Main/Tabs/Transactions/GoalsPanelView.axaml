@@ -29,9 +29,7 @@
                                FontSize="{DynamicResource FontSizeMedium}"
                                Foreground="{DynamicResource Accent300Brush}"
                                VerticalAlignment="Center" />
-                    <TextBlock FontFamily="{DynamicResource Geist}"
-                               FontWeight="SemiBold"
-                               FontSize="{DynamicResource FontSizeSmall}"
+                    <TextBlock FontSize="{DynamicResource FontSizeSmall}"
                                Foreground="{DynamicResource Text100Brush}"
                                Text="{x:Static local:language.Goals_Title}"
                                VerticalAlignment="Center" />
@@ -80,13 +78,10 @@
                                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                                     <TextBlock FontSize="{DynamicResource FontSizeNormal}"
                                                Text="{Binding FriendlyName}"
-                                               FontFamily="{DynamicResource Geist}"
-                                               FontWeight="Medium"
                                                TextTrimming="CharacterEllipsis" />
                                     <!-- (yearly) indicator for yearly goals -->
                                     <TextBlock FontSize="{DynamicResource FontSizeNormal}"
                                                Text="{x:Static local:language.Goals_YearlyIndicator}"
-                                               FontFamily="{DynamicResource Geist}"
                                                Foreground="{DynamicResource Text400Brush}"
                                                IsVisible="{Binding IsYearly}"
                                                Margin="4, 0, 0, 0" />
@@ -101,7 +96,6 @@
                                         Margin="8, 0, 0, 0">
                                     <TextBlock Text="{x:Static local:language.Goals_Success}"
                                                FontFamily="{DynamicResource GeistMono}"
-                                               FontWeight="SemiBold"
                                                Foreground="{DynamicResource SemanticPositive200Brush}"
                                                FontSize="{DynamicResource FontSizeXSmall}" />
                                 </Border>
@@ -115,7 +109,6 @@
                                         Margin="8, 0, 0, 0">
                                     <TextBlock Text="{x:Static local:language.Goals_Failed}"
                                                FontFamily="{DynamicResource GeistMono}"
-                                               FontWeight="SemiBold"
                                                Foreground="{DynamicResource SemanticNegative200Brush}"
                                                FontSize="{DynamicResource FontSizeXSmall}" />
                                 </Border>
@@ -126,7 +119,6 @@
                                 <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                                            Text="{Binding Description}"
                                            FontFamily="{DynamicResource GeistMono}"
-                                           FontWeight="SemiBold"
                                            Foreground="{DynamicResource Text400Brush}"
                                            TextTrimming="CharacterEllipsis" />
                                 <!-- Asterisk for goals requiring price data -->
@@ -151,7 +143,6 @@
                                              Classes.danger="{Binding IsDecreasingSuccess}" />
                                 <TextBlock Grid.Column="1"
                                            FontFamily="{DynamicResource GeistMono}"
-                                           FontWeight="SemiBold"
                                            FontSize="{DynamicResource FontSizeXSmall}"
                                            Text="{Binding ProgressDisplay}"
                                            VerticalAlignment="Center"

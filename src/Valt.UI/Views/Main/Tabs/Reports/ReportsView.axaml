@@ -46,14 +46,12 @@
                         </Border>
                         <TextBlock Text="{x:Static lang:language.Reports_FixedPriceBar_CurrentPrice}"
                                    VerticalAlignment="Center"
-                                   FontFamily="{DynamicResource Geist}"
                                    FontSize="{DynamicResource FontSizeSmall}"
                                    Foreground="{DynamicResource Text300Brush}" />
                         <TextBlock Text="{Binding CurrentBtcPriceFormatted}"
                                    VerticalAlignment="Center"
                                    FontFamily="{DynamicResource GeistMono}"
                                    FontSize="{DynamicResource FontSizeMedium}"
-                                   FontWeight="SemiBold"
                                    Foreground="{DynamicResource Text100Brush}" />
                         <Border Background="{DynamicResource WarningBrush}"
                                 CornerRadius="4"
@@ -61,9 +59,7 @@
                                 VerticalAlignment="Center"
                                 IsVisible="{Binding IsCustomPriceActive}">
                             <TextBlock Text="SIMULAÇÃO"
-                                       FontFamily="{DynamicResource Geist}"
                                        FontSize="10"
-                                       FontWeight="Bold"
                                        Foreground="{DynamicResource BackgroundBrush}" />
                         </Border>
                     </StackPanel>
@@ -76,7 +72,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xF053;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.Reports_ResetButton}"
@@ -88,7 +84,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xEA4B;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{Binding SimulateButtonText}"
@@ -107,7 +103,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE429;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.Reports_ByCategories_Filters}"
@@ -1009,7 +1005,6 @@
                                             <TextBlock Text="{Binding ExpensesByCategoryChartData.TotalText}"
                                                        FontFamily="{DynamicResource GeistMono}"
                                                        FontSize="{DynamicResource FontSizeMedium}"
-                                                       FontWeight="SemiBold"
                                                        Foreground="{DynamicResource Text200Brush}"
                                                        HorizontalAlignment="Right"
                                                        Margin="0,0,20,0" />
@@ -1051,7 +1046,6 @@
                                             <TextBlock Text="{Binding IncomeByCategoryChartData.TotalText}"
                                                        FontFamily="{DynamicResource GeistMono}"
                                                        FontSize="{DynamicResource FontSizeMedium}"
-                                                       FontWeight="SemiBold"
                                                        Foreground="{DynamicResource Text200Brush}"
                                                        HorizontalAlignment="Right"
                                                        Margin="0,0,20,0" />

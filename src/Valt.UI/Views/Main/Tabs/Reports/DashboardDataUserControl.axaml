@@ -66,9 +66,7 @@
                                VerticalAlignment="Center"
                                Content="{Binding Title}"
                                Foreground="{DynamicResource Accent200Brush}"
-                               FontFamily="{DynamicResource Geist}"
                                FontSize="{DynamicResource FontSizeMedium}"
-                               FontWeight="SemiBold"
                                Padding="0" />
                     </StackPanel>
 
@@ -123,7 +121,6 @@
                                     <DockPanel LastChildFill="True" MinWidth="300">
                                         <TextBlock x:Name="LeftTextBlock"
                                                    Text="{Binding LeftText}"
-                                                   FontFamily="{DynamicResource Geist}"
                                                    FontSize="{DynamicResource FontSizeSmall}"
                                                    Foreground="{DynamicResource Text300Brush}"
                                                    DockPanel.Dock="Left"
@@ -135,7 +132,6 @@
                                                    Text="{Binding RightText}"
                                                    FontFamily="{DynamicResource GeistMono}"
                                                    FontSize="{DynamicResource FontSizeNormal}"
-                                                   FontWeight="SemiBold"
                                                    Foreground="{Binding RightTextForeground, Converter={x:Static vm:DashboardDataConverters.BrushOrDefaultConverter}}"
                                                    DockPanel.Dock="Right"
                                                    Padding="0"

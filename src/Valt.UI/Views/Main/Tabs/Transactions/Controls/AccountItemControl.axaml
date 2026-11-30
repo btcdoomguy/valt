@@ -38,8 +38,6 @@
             <!-- Account Name (Row 0, Col 1) -->
             <TextBlock Grid.Column="1"
                        Grid.Row="0"
-                       FontFamily="{DynamicResource Geist}"
-                       FontWeight="Medium"
                        FontSize="{DynamicResource FontSizeNormal}"
                        Foreground="{DynamicResource Text100Brush}"
                        VerticalAlignment="Center"
@@ -51,14 +49,11 @@
             <Panel Grid.Column="1"
                    Grid.Row="1"
                    VerticalAlignment="Center">
-                <TextBlock FontFamily="{DynamicResource Geist}"
-                           FontSize="{DynamicResource FontSizeXSmall}"
+                <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                            Foreground="{DynamicResource Text400Brush}"
                            IsVisible="{Binding !IsBtcAccount}"
                            Text="{Binding CurrencyDisplayName}" />
-                <TextBlock FontFamily="{DynamicResource Geist}"
-                           FontSize="{DynamicResource FontSizeXSmall}"
-                           FontWeight="Medium"
+                <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                            Foreground="{DynamicResource Accent200Brush}"
                            IsVisible="{Binding IsBtcAccount}"
                            Text="{Binding CurrencyDisplayName}" />
@@ -68,7 +63,6 @@
             <TextBlock Grid.Column="2"
                        Grid.Row="0"
                        FontFamily="{DynamicResource GeistMono}"
-                       FontWeight="SemiBold"
                        FontSize="{DynamicResource FontSizeNormal}"
                        Foreground="{DynamicResource Text100Brush}"
                        HorizontalAlignment="Right"

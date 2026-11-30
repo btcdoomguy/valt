@@ -48,12 +48,11 @@
                         </ComboBox>
                         <Button Command="{Binding ManageProfilesCommand}"
                                 Classes="secondary"
-                                Height="36"
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE8B8;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.AvgPrice_ManageProfiles}"
@@ -63,12 +62,11 @@
                         </Button>
                         <Button Command="{Binding ExportToCsvCommand}"
                                 Classes="secondary"
-                                Height="36"
                                 VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xF090;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.AvgPrice_ExportToCsv}"
@@ -82,7 +80,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                            Text="&#xE145;"
-                                           FontSize="{DynamicResource FontSizeLarge}"
+                                           FontSize="{DynamicResource FontSizeMedium}"
                                            VerticalAlignment="Center"
                                            Padding="0" />
                                 <TextBlock Text="{x:Static lang:language.AvgPrice_AddOperation}"
@@ -137,7 +135,6 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="models:AvgPriceLineViewModel">
                                     <TextBlock Text="{Binding TypeName}"
-                                               FontFamily="{DynamicResource Geist}"
                                                Foreground="{Binding TypeColor}"
                                                VerticalAlignment="Center"
                                                Margin="8,0" />
@@ -169,7 +166,6 @@
                                             Binding="{Binding AvgCostOfAcquisition}"
                                             Width="120" />
                         <DataGridTextColumn Header="{x:Static lang:language.AvgPrice_Column_Comment}"
-                                            FontFamily="{DynamicResource Geist}"
                                             Binding="{Binding Comment}"
                                             Width="200" />
                     </DataGrid.Columns>
@@ -202,7 +198,6 @@
                                   IsVisible="{Binding !IsTotalsLoading}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{x:Static lang:language.AvgPrice_Totals_Period}"
-                                                    FontFamily="{DynamicResource Geist}"
                                                     Binding="{Binding Period}"
                                                     Width="100" />
                                 <DataGridTextColumn Header="{x:Static lang:language.AvgPrice_Totals_Bought}"
@@ -257,7 +252,6 @@
                         <Grid ColumnDefinitions="*, Auto">
                             <TextBlock Grid.Column="0"
                                        Text="{x:Static lang:language.AvgPrice_CurrentPosition}"
-                                       FontFamily="{DynamicResource Geist}"
                                        FontSize="{DynamicResource FontSizeMedium}"
                                        Foreground="{DynamicResource Text400Brush}"
                                        VerticalAlignment="Center" />
@@ -272,7 +266,6 @@
                         <Grid ColumnDefinitions="*, Auto">
                             <TextBlock Grid.Column="0"
                                        Text="{x:Static lang:language.AvgPrice_AveragePrice}"
-                                       FontFamily="{DynamicResource Geist}"
                                        FontSize="{DynamicResource FontSizeMedium}"
                                        Foreground="{DynamicResource Text400Brush}"
                                        VerticalAlignment="Center" />

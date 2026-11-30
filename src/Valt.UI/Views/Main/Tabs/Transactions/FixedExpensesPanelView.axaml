@@ -29,9 +29,7 @@
                                FontSize="{DynamicResource FontSizeMedium}"
                                Foreground="{DynamicResource Accent300Brush}"
                                VerticalAlignment="Center" />
-                    <TextBlock FontFamily="{DynamicResource Geist}"
-                               FontWeight="SemiBold"
-                               FontSize="{DynamicResource FontSizeSmall}"
+                    <TextBlock FontSize="{DynamicResource FontSizeSmall}"
                                Foreground="{DynamicResource Text100Brush}"
                                Text="{x:Static local:language.ManageFixedExpenses_Title}"
                                VerticalAlignment="Center" />
@@ -93,13 +91,10 @@
                             <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="6, 0, 0, 0" Spacing="1">
                                 <TextBlock FontSize="{DynamicResource FontSizeNormal}"
                                            Text="{Binding Name}"
-                                           FontFamily="{DynamicResource Geist}"
-                                           FontWeight="Medium"
                                            Foreground="{Binding TextColor}"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                                            FontFamily="{DynamicResource GeistMono}"
-                                           FontWeight="SemiBold"
                                            Text="{Binding AmountDisplay}"
                                            Foreground="{Binding TextColor}"
                                            Opacity="0.8" />
@@ -193,14 +188,12 @@
                 CornerRadius="0, 0, 6, 6">
             <Grid ColumnDefinitions="*, Auto">
                 <TextBlock Grid.Column="0"
-                           FontFamily="{DynamicResource Geist}"
                            FontSize="{DynamicResource FontSizeXSmall}"
                            VerticalAlignment="Center"
                            Text="{x:Static local:language.RemainingFixedExpenses_Title}" />
                 <TextBlock Grid.Column="1"
                            FontFamily="{DynamicResource GeistMono}"
                            FontSize="{DynamicResource FontSizeSmall}"
-                           FontWeight="SemiBold"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource Accent200Brush}"
                            Text="{Binding DisplayRemainingFixedExpensesAmount}"

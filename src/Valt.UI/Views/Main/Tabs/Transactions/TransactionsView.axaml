@@ -45,15 +45,12 @@
                         CornerRadius="6">
                     <Border.Styles>
                         <Style Selector="TextBlock.wealth-label">
-                            <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
                             <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
-                            <Setter Property="FontWeight" Value="Medium" />
                             <Setter Property="VerticalAlignment" Value="Center" />
                         </Style>
                         <Style Selector="TextBlock.wealth-value">
                             <Setter Property="FontFamily" Value="{DynamicResource GeistMono}" />
                             <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
-                            <Setter Property="FontWeight" Value="Medium" />
                             <Setter Property="HorizontalAlignment" Value="Right" />
                             <Setter Property="VerticalAlignment" Value="Center" />
                             <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
@@ -66,13 +63,11 @@
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
                                        FontSize="{DynamicResource FontSizeNormal}"
-                                       FontWeight="SemiBold"
                                        Foreground="{DynamicResource Accent300Brush}"
                                        Text="{x:Static local:language.Transactions_MyStack}" />
                             <TextBlock Grid.Column="1"
                                        Classes="wealth-value"
                                        FontSize="{DynamicResource FontSizeMedium}"
-                                       FontWeight="SemiBold"
                                        Foreground="{DynamicResource Accent200Brush}"
                                        Text="{Binding DisplayWealthInSats}" />
                         </Grid>
@@ -115,7 +110,6 @@
                                        Text="{x:Static local:language.Transactions_TotalInFiat}" />
                             <TextBlock Grid.Column="1"
                                        Classes="wealth-value"
-                                       FontWeight="SemiBold"
                                        Text="{Binding DisplayAllWealthInFiat}" />
                         </Grid>
 
@@ -134,7 +128,6 @@
                                     CornerRadius="4"
                                     Padding="6, 2">
                                 <TextBlock Classes="wealth-value"
-                                           FontWeight="SemiBold"
                                            Foreground="{DynamicResource Accent200Brush}"
                                            Text="{Binding DisplayWealthInBtcRatio}" />
                             </Border>
@@ -160,9 +153,7 @@
                                            FontSize="{DynamicResource FontSizeMedium}"
                                            Foreground="{DynamicResource Accent300Brush}"
                                            VerticalAlignment="Center" />
-                                <TextBlock FontFamily="{DynamicResource Geist}"
-                                           FontWeight="SemiBold"
-                                           FontSize="{DynamicResource FontSizeSmall}"
+                                <TextBlock FontSize="{DynamicResource FontSizeSmall}"
                                            Foreground="{DynamicResource Text100Brush}"
                                            Text="{x:Static local:language.Reports_SpendingByCategories_Accounts}"
                                            VerticalAlignment="Center" />
@@ -242,15 +233,12 @@
                                     <Grid ColumnDefinitions="*, Auto">
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding Name}"
-                                                   FontFamily="{DynamicResource Geist}"
-                                                   FontWeight="SemiBold"
                                                    FontSize="{DynamicResource FontSizeSmall}"
                                                    Foreground="{DynamicResource Text200Brush}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding FormattedTotal}"
                                                    FontFamily="{DynamicResource GeistMono}"
-                                                   FontWeight="SemiBold"
                                                    FontSize="{DynamicResource FontSizeSmall}"
                                                    Foreground="{DynamicResource Text100Brush}"
                                                    VerticalAlignment="Center"
@@ -359,8 +347,6 @@
                                    VerticalAlignment="Center" />
                         <TextBlock Text="{Binding CurrentMonthYearDisplay}"
                                    FontSize="{DynamicResource FontSizeNormal}"
-                                   FontWeight="SemiBold"
-                                   FontFamily="{DynamicResource Geist}"
                                    Foreground="{DynamicResource Text100Brush}"
                                    VerticalAlignment="Center" />
                     </StackPanel>

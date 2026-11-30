@@ -59,7 +59,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock FontFamily="{DynamicResource MaterialDesign}"
                                    Text="&#xE145;"
-                                   FontSize="{DynamicResource FontSizeLarge}"
+                                   FontSize="{DynamicResource FontSizeMedium}"
                                    VerticalAlignment="Center"
                                    Padding="0" />
                         <TextBlock Text="{x:Static local:language.Transactions_AddTransaction}"
@@ -95,7 +95,6 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
                             <TextBlock Classes="only-text"
-                                       FontFamily="{DynamicResource Geist}"
                                        Text="{Binding Name}"
                                        Foreground="{Binding LineColor}" />
                         </DataTemplate>
@@ -111,7 +110,6 @@
                                     Foreground="{Binding CategoryIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
                                 <TextBlock Classes="icon-text"
-                                           FontFamily="{DynamicResource Geist}"
                                            Text="{Binding CategoryName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
@@ -124,7 +122,6 @@
                         <DataTemplate DataType="models1:TransactionViewModel">
                             <TextBlock Classes="only-text"
                                        FontFamily="{DynamicResource GeistMono}"
-                                       FontWeight="SemiBold"
                                        Text="{Binding FormattedSummarizedAmount}"
                                        Foreground="{Binding AmountColor}">
                             </TextBlock>
@@ -142,7 +139,6 @@
                                     Foreground="{Binding FromAccountIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
                                 <TextBlock Classes="icon-text"
-                                           FontFamily="{DynamicResource Geist}"
                                            Text="{Binding FromAccountName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
@@ -161,7 +157,6 @@
                                     Foreground="{Binding ToAccountIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
                                 <TextBlock Classes="icon-text"
-                                           FontFamily="{DynamicResource Geist}"
                                            Text="{Binding ToAccountName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
@@ -202,7 +197,6 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
                             <TextBlock Classes="only-text"
-                                       FontFamily="{DynamicResource Geist}"
                                        Text="{Binding Notes}"
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip.Tip="{Binding Notes}"
