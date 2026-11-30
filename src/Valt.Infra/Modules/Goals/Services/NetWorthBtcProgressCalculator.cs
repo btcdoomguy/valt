@@ -39,7 +39,7 @@ internal class NetWorthBtcProgressCalculator : IGoalProgressCalculator
 
         // Get latest BTC/USD price
         var latestBtcPrice = _priceDatabase.GetBitcoinData()
-            .FindOne(Query.All(nameof(BitcoinDataEntity.Date), Query.Descending));
+            .FindOne(Query.All("dt", Query.Descending));
 
         var usdBtcPrice = latestBtcPrice?.Price ?? 0m;
 

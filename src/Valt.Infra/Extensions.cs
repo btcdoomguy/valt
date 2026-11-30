@@ -111,7 +111,7 @@ public static class Extensions
 
         services.AddHttpClient(HttpClientNames.Indicator, client =>
         {
-            client.Timeout = TimeSpan.FromSeconds(5);
+            client.Timeout = TimeSpan.FromSeconds(10);
         });
 
         services.AddHttpClient(HttpClientNames.PriceProvider, client =>

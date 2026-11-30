@@ -61,7 +61,7 @@ internal sealed class PriceDatabaseRatesProvider : IPriceDatabaseRatesProvider
         try
         {
             var entry = _priceDatabase.GetBitcoinData()
-                .FindOne(Query.All(nameof(BitcoinDataEntity.Date), Query.Descending));
+                .FindOne(Query.All("dt", Query.Descending));
 
             if (entry is null)
                 return null;
