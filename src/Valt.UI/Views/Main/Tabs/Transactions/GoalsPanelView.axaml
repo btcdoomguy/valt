@@ -11,21 +11,36 @@
         <vm:GoalsPanelViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="30, *" MinHeight="150">
+    <Grid RowDefinitions="Auto, *" MinHeight="150">
         <!-- Goals Header -->
         <Border Grid.Row="0"
                 Background="{DynamicResource Background800Brush}"
                 BorderBrush="{DynamicResource Background500Brush}"
-                Padding="5, 0, 0, 0"
+                Padding="10, 6"
                 BorderThickness="1, 1, 1, 0"
-                CornerRadius="5, 5, 0, 0">
+                CornerRadius="6, 6, 0, 0">
             <Grid ColumnDefinitions="*, Auto">
-                <TextBlock Grid.Column="0"
-                           FontSize="{DynamicResource FontSizeSmall}"
-                           Text="{x:Static local:language.Goals_Title}"
-                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                    <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                               Text="&#xE1B1;"
+                               FontSize="{DynamicResource FontSizeMedium}"
+                               Foreground="{DynamicResource Accent300Brush}"
+                               VerticalAlignment="Center" />
+                    <TextBlock FontFamily="{DynamicResource Geist}"
+                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource FontSizeSmall}"
+                               Foreground="{DynamicResource Text100Brush}"
+                               Text="{x:Static local:language.Goals_Title}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
                 <Button Grid.Column="1"
                         Classes="panel-header-icon"
+                        CornerRadius="4"
+                        Width="26"
+                        Height="26"
                         Content="&#xE145;"
                         Command="{Binding AddGoalCommand}"
                         IsEnabled="{Binding !IsSecureModeEnabled}"
@@ -35,7 +50,11 @@
                             <MenuItem
                                 Header="{x:Static local:language.Goals_CopyFromLastMonth}"
                                 Command="{Binding CopyFromLastMonthCommand}"
-                                IsEnabled="{Binding !IsSecureModeEnabled}" />
+                                IsEnabled="{Binding !IsSecureModeEnabled}">
+                                <MenuItem.Icon>
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE14D;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </MenuItem.Icon>
+                            </MenuItem>
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
@@ -50,11 +69,11 @@
             SelectionMode="Single"
             SelectionChanged="GoalsList_OnSelectionChanged"
             BorderBrush="{DynamicResource Background500Brush}"
-            CornerRadius="0, 0, 5, 5"
+            CornerRadius="0, 0, 6, 6"
             BorderThickness="1">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Padding="4, 6" Background="Transparent">
+                    <Border Padding="8, 6" Background="Transparent">
                         <StackPanel Orientation="Vertical" Spacing="4">
                             <!-- Goal name with status label -->
                             <Grid ColumnDefinitions="*, Auto">
@@ -62,6 +81,7 @@
                                     <TextBlock FontSize="{DynamicResource FontSizeNormal}"
                                                Text="{Binding FriendlyName}"
                                                FontFamily="{DynamicResource Geist}"
+                                               FontWeight="Medium"
                                                TextTrimming="CharacterEllipsis" />
                                     <!-- (yearly) indicator for yearly goals -->
                                     <TextBlock FontSize="{DynamicResource FontSizeNormal}"
@@ -81,6 +101,7 @@
                                         Margin="8, 0, 0, 0">
                                     <TextBlock Text="{x:Static local:language.Goals_Success}"
                                                FontFamily="{DynamicResource GeistMono}"
+                                               FontWeight="SemiBold"
                                                Foreground="{DynamicResource SemanticPositive200Brush}"
                                                FontSize="{DynamicResource FontSizeXSmall}" />
                                 </Border>
@@ -94,6 +115,7 @@
                                         Margin="8, 0, 0, 0">
                                     <TextBlock Text="{x:Static local:language.Goals_Failed}"
                                                FontFamily="{DynamicResource GeistMono}"
+                                               FontWeight="SemiBold"
                                                Foreground="{DynamicResource SemanticNegative200Brush}"
                                                FontSize="{DynamicResource FontSizeXSmall}" />
                                 </Border>
@@ -103,13 +125,14 @@
                                         IsVisible="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
                                 <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                                            Text="{Binding Description}"
-                                           FontFamily="{DynamicResource Geist}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontWeight="SemiBold"
                                            Foreground="{DynamicResource Text400Brush}"
                                            TextTrimming="CharacterEllipsis" />
                                 <!-- Asterisk for goals requiring price data -->
                                 <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
                                            Text=" *"
-                                           FontFamily="{DynamicResource Geist}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            Foreground="{DynamicResource Text400Brush}"
                                            IsVisible="{Binding RequiresPriceData}"
                                            ToolTip.Tip="{x:Static local:language.Goals_PriceDataTooltip}" />
@@ -122,11 +145,13 @@
                                              Minimum="0"
                                              Maximum="100"
                                              Height="6"
-                                             CornerRadius="2"
+                                             CornerRadius="3"
                                              Margin="0, 0, 8, 0"
                                              Classes.complete="{Binding IsZeroToSuccess}"
                                              Classes.danger="{Binding IsDecreasingSuccess}" />
                                 <TextBlock Grid.Column="1"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontWeight="SemiBold"
                                            FontSize="{DynamicResource FontSizeXSmall}"
                                            Text="{Binding ProgressDisplay}"
                                            VerticalAlignment="Center"
@@ -140,12 +165,18 @@
                                     Command="{Binding $parent[UserControl].((vm:GoalsPanelViewModel)DataContext).EditGoalCommand}"
                                     CommandParameter="{Binding .}"
                                     IsEnabled="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.Goals_Recalculate}"
                                     Command="{Binding $parent[UserControl].((vm:GoalsPanelViewModel)DataContext).RecalculateGoalCommand}"
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding CanRecalculate}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5D5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.Goals_ViewSummary}"
@@ -153,6 +184,9 @@
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding CanViewSummary}"
                                     IsEnabled="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8F4;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem
@@ -160,6 +194,9 @@
                                     Command="{Binding $parent[UserControl].((vm:GoalsPanelViewModel)DataContext).DeleteGoalCommand}"
                                     CommandParameter="{Binding .}"
                                     IsEnabled="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE872;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                             </ContextMenu>
                         </Border.ContextMenu>
