@@ -146,8 +146,6 @@
 
     <Style Selector="TextBlock.titlebar-text">
         <Setter Property="Padding" Value="0" />
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
     </Style>
 
@@ -171,7 +169,6 @@
          ═══════════════════════════════════════════════════════════════════════════════ -->
 
     <Style Selector="TextBox">
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
@@ -214,7 +211,6 @@
 
     <!-- AutoCompleteBox styling -->
     <Style Selector="AutoCompleteBox">
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
@@ -293,7 +289,6 @@
     </Style>
 
     <Style Selector="ComboBox">
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
@@ -632,15 +627,16 @@
          ═══════════════════════════════════════════════════════════════════════════════ -->
 
     <Style Selector="Button">
-        <Setter Property="Padding" Value="12, 7" />
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="6, 6, 6, 4" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMedium}" />
         <Setter Property="Background" Value="{DynamicResource Accent700Brush}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Accent400Brush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="5" />
+        <Style Selector="^ StackPanel > TextBlock">
+            <Setter Property="Margin" Value="0, -1" />
+        </Style>
         <Style Selector="^ /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
@@ -940,7 +936,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Height" Value="33" />
+        <Setter Property="Height" Value="29" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -1215,9 +1211,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="0, 0, 0, 1" />
         <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Padding" Value="10, 8" />
@@ -1724,9 +1717,7 @@
     </Style>
 
     <Style Selector="TextBlock.section-header">
-        <Setter Property="FontFamily" Value="{DynamicResource Geist}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Padding" Value="0" />

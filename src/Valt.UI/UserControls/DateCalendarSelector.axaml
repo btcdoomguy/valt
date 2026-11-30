@@ -33,8 +33,6 @@
                 <Label HorizontalAlignment="Stretch"
                        VerticalAlignment="Center"
                        HorizontalContentAlignment="Center"
-                       FontFamily="{DynamicResource Geist}"
-                       FontWeight="SemiBold"
                        Content="{Binding DisplayValue, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}"
                        Background="{DynamicResource Background900Brush}"
                        Foreground="{DynamicResource Text100Brush}"

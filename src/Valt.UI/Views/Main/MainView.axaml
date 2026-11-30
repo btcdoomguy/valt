@@ -19,7 +19,7 @@
         WindowDecorations="BorderOnly"
         CanResize="True"
         TransparencyLevelHint="None"
-        ExtendClientAreaTitleBarHeightHint="34"
+        ExtendClientAreaTitleBarHeightHint="30"
         ExtendClientAreaToDecorationsHint="True">
     <Design.DataContext>
         <main1:MainViewModel />

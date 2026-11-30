@@ -22,15 +22,13 @@
     <Border Background="{DynamicResource ModalTopBarBackground}"
             BorderBrush="{DynamicResource Background600Brush}"
             BorderThickness="0,0,0,1"
-            Height="34"
+            Height="30"
             VerticalAlignment="Center"
             Cursor="Hand"
             PointerPressed="Border_PointerPressed">
         <Grid ColumnDefinitions="*, Auto">
             <TextBlock Grid.Column="0" Classes="titlebar-text" VerticalAlignment="Center"
                        HorizontalAlignment="Center"
-                       FontFamily="{DynamicResource Geist}"
-                       FontWeight="SemiBold"
                        FontSize="{DynamicResource FontSizeNormal}"
                        Foreground="{DynamicResource TitleBarForegroundBrush}"
                        Text="{Binding Title, RelativeSource={RelativeSource AncestorType=userControls:CustomTitleBar}}" />
