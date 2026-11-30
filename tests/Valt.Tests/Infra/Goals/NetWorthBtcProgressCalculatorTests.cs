@@ -3,7 +3,7 @@ using NSubstitute;
 using Valt.Core.Common;
 using Valt.Core.Modules.Goals;
 using Valt.Core.Modules.Goals.GoalTypes;
-using Valt.Infra.Crawlers.HistoricPriceCrawlers;
+using Valt.Infra;
 using Valt.Infra.DataAccess;
 using Valt.Infra.Kernel.Time;
 using Valt.App.Kernel.Notifications;
