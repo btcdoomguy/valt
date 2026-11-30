@@ -20,6 +20,8 @@
             <Border Background="{DynamicResource ModalTopBarBackground}"
                     BorderBrush="{DynamicResource Background600Brush}"
                     BorderThickness="0, 0, 0, 1"
+                    CornerRadius="5,5,0,0"
+                    ClipToBounds="True"
                     Height="30"
                     PointerPressed="TitleBar_OnPointerPressed">
                 <Grid>

@@ -21,7 +21,7 @@
     <Design.DataContext>
         <about:AboutViewModel />
     </Design.DataContext>
-    <Border>
+    <Border Classes="modal-container">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.About_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"

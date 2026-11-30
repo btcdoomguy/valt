@@ -430,6 +430,7 @@
 
             <!-- Button Bar -->
             <Border Grid.Row="3" Padding="20,10"
+                    CornerRadius="0,0,5,5"
                     Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <!-- Cancel button on the left -->
