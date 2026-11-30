@@ -67,7 +67,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     public bool ShowUsdFiatLabels => _currencySettings.MainFiatCurrency != FiatCurrency.Usd.Code;
 
     public GridLength LayoutCustomTitleBarRowHeight => RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-        ? new GridLength(30)
+        ? new GridLength(34)
         : new GridLength(0);
 
     [ObservableProperty]

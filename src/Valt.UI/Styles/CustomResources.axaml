@@ -87,7 +87,7 @@
     </LinearGradientBrush>
     
     <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
-        <Setter Property="Margin" Value="8,8,4,0" />
+        <Setter Property="Margin" Value="8, 0, 8, 0" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </ControlTheme>
 
