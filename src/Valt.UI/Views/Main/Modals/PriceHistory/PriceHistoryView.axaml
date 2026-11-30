@@ -33,7 +33,7 @@
     <Design.DataContext>
         <vm:PriceHistoryViewModel />
     </Design.DataContext>
-    <Border Name="MainBorder" Focusable="True">
+    <Border Name="MainBorder" Classes="modal-container" Focusable="True">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static lang:language.PriceHistory_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -123,24 +123,34 @@
                                 IsVisible="{Binding !IsSpiralChartMode}">
                             <Grid ColumnDefinitions="Auto, *, Auto, *, Auto">
                                 <Button Grid.Column="0"
-                                        Content="{x:Static lang:language.PriceHistory_Previous}"
                                         Command="{Binding PreviousPageCommand}"
                                         IsEnabled="{Binding CanGoBack}"
-                                        Classes="transparent" />
+                                        Classes="secondary">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C4;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                        <TextBlock Text="{x:Static lang:language.PriceHistory_Previous}" VerticalAlignment="Center" Padding="0" />
+                                    </StackPanel>
+                                </Button>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="15">
                                     <TextBlock Text="{Binding PageInfo}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Text300Brush}" />
                                     <TextBlock Text="{Binding TotalRecordsText}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                VerticalAlignment="Center"
                                                FontSize="{DynamicResource FontSizeSmall}"
                                                Foreground="{DynamicResource Text500Brush}" />
                                 </StackPanel>
                                 <Button Grid.Column="4"
-                                        Content="{x:Static lang:language.PriceHistory_Next}"
                                         Command="{Binding NextPageCommand}"
                                         IsEnabled="{Binding CanGoForward}"
-                                        Classes="transparent" />
+                                        Classes="secondary">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="{x:Static lang:language.PriceHistory_Next}" VerticalAlignment="Center" Padding="0" />
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C8;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
                         </Border>
 
@@ -153,9 +163,11 @@
                                   IsVisible="{Binding !IsSpiralChartMode}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{x:Static lang:language.PriceHistory_Column_Date}"
+                                                    FontFamily="{DynamicResource GeistMono}"
                                                     Binding="{Binding Date}"
                                                     Width="200" />
                                 <DataGridTextColumn Header="{Binding PriceColumnHeader}"
+                                                    FontFamily="{DynamicResource GeistMono}"
                                                     Binding="{Binding Price}"
                                                     Width="*" />
                             </DataGrid.Columns>

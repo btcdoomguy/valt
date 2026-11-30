@@ -28,7 +28,7 @@
         <SolidColorBrush x:Key="StepCompletedBrush" Color="{DynamicResource SystemAccentColor}" />
     </Window.Resources>
 
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto,Auto,*,Auto">
             <!-- Title Bar -->
             <userControls:CustomTitleBar Grid.Row="0"
@@ -211,11 +211,20 @@
 
                         <!-- Buttons Row -->
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Button Content="{x:Static local:language.ImportWizard_SelectFile}"
-                                    Command="{Binding SelectFileCommand}"
-                                    Classes="accent" />
-                            <Button Content="{x:Static local:language.ImportWizard_DownloadTemplate}"
-                                    Command="{Binding DownloadTemplateCommand}" />
+                            <Button Command="{Binding SelectFileCommand}"
+                                    Classes="accent">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF09B;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{x:Static local:language.ImportWizard_SelectFile}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="secondary"
+                                    Command="{Binding DownloadTemplateCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF090;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{x:Static local:language.ImportWizard_DownloadTemplate}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
                         <!-- File Path Display -->
@@ -405,12 +414,16 @@
                         </TextBlock>
 
                         <!-- Close button when complete -->
-                        <Button Content="{x:Static local:language.CloseButton}"
-                                Command="{Binding CloseAfterImportCommand}"
+                        <Button Command="{Binding CloseAfterImportCommand}"
                                 IsVisible="{Binding IsImportComplete}"
-                                HorizontalAlignment="Center" Width="120"
+                                HorizontalAlignment="Center" MinWidth="120"
                                 HorizontalContentAlignment="Center"
-                                Classes="accent" />
+                                Classes="accent">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                <TextBlock Text="{x:Static local:language.CloseButton}" VerticalAlignment="Center" Padding="0" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Panel>
             </Border>
@@ -420,24 +433,41 @@
                     Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                     <!-- Cancel button on the left -->
-                    <Button Grid.Column="0" Content="{x:Static local:language.CancelButton}" Width="100"
+                    <Button Grid.Column="0" MinWidth="100"
+                            Classes="secondary"
                             HorizontalContentAlignment="Center"
                             Command="{Binding CancelCommand}"
-                            IsVisible="{Binding !IsOnProgressStep}" />
+                            IsVisible="{Binding !IsOnProgressStep}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
 
                     <!-- Back and Next buttons on the right -->
-                    <Button Grid.Column="2" Content="{x:Static local:language.ImportWizard_Back}" Width="100"
+                    <Button Grid.Column="2" MinWidth="100"
+                            Classes="secondary"
                             HorizontalContentAlignment="Center"
                             Command="{Binding GoBackCommand}"
                             IsVisible="{Binding CanGoBack}"
-                            Margin="0,0,10,0" />
+                            Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C4;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static local:language.ImportWizard_Back}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
 
-                    <Button Grid.Column="3" Content="{Binding NextButtonText}" Width="100"
+                    <Button Grid.Column="3" MinWidth="100"
                             HorizontalContentAlignment="Center"
                             Command="{Binding GoNextCommand}"
                             IsEnabled="{Binding CanGoNext}"
                             IsVisible="{Binding !IsOnProgressStep}"
-                            Classes="accent" />
+                            Classes="accent">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding NextButtonText}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5C8;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Border>
         </Grid>

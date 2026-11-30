@@ -51,7 +51,7 @@
     <Design.DataContext>
         <vm:BtcLoanSimulatorViewModel />
     </Design.DataContext>
-    <Border Name="MainBorder" Focusable="True">
+    <Border Name="MainBorder" Classes="modal-container" Focusable="True">
         <Grid RowDefinitions="Auto,*">
             <userControls:CustomTitleBar Grid.Row="0"
                                          Title="{x:Static local:language.BtcLoanSimulator_Title}"
@@ -237,6 +237,7 @@
 
                                     <!-- Conversion basis -->
                                     <TextBlock Text="{Binding ConversionBasis}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontSize="13"
                                                Foreground="{DynamicResource Accent500Brush}"
                                                TextWrapping="Wrap"

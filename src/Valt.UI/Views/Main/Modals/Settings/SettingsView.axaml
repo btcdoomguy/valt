@@ -22,7 +22,7 @@
     <Design.DataContext>
         <settings1:SettingsViewModel />
     </Design.DataContext>
-    <Border>
+    <Border Classes="modal-container">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.Settings_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -124,28 +124,51 @@
                                 </StackPanel>
                             </DockPanel>
                             <Separator Margin="0,5" />
-                            <Button HorizontalAlignment="Center" Classes="transparent link"
-                                    Command="{Binding ClearAccountCacheCommand}"
-                                    Content="{x:Static local:language.Settings_ClearAccountTotalsCache}" />
-                            <Button HorizontalAlignment="Center" Classes="transparent link"
-                                    Command="{Binding ProcessTransactionTermCacheCommand}"
-                                    Content="{x:Static local:language.Settings_ClearTransactionTermCache}" />
-                            <Button HorizontalAlignment="Center" Classes="transparent link"
-                                    Command="{Binding ChangeDatabasePasswordCommand}"
-                                    Content="{x:Static local:language.Settings_ChangeDatabasePassword}" />
+                            <Button HorizontalAlignment="Center" Classes="secondary"
+                                    Command="{Binding ClearAccountCacheCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{x:Static local:language.Settings_ClearAccountTotalsCache}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </Button>
+                            <Button HorizontalAlignment="Center" Classes="secondary"
+                                    Command="{Binding ProcessTransactionTermCacheCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{x:Static local:language.Settings_ClearTransactionTermCache}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </Button>
+                            <Button HorizontalAlignment="Center" Classes="secondary"
+                                    Command="{Binding ChangeDatabasePasswordCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE897;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{x:Static local:language.Settings_ChangeDatabasePassword}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </TabItem>
                 </TabControl>
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"
                         Margin="0,0,0,0">
-                <Button Width="100" Content="{x:Static local:language.OkButton}" HorizontalContentAlignment="Center"
+                <Button MinWidth="100" HorizontalContentAlignment="Center"
                         Command="{Binding OkCommand}"
-                        IsDefault="True" />
-                <Button Width="100" Content="{x:Static local:language.CancelButton}"
+                        IsDefault="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="100"
+                        Classes="secondary"
                         HorizontalContentAlignment="Center"
                         Command="{Binding CancelCommand}"
-                        IsCancel="True" />
+                        IsCancel="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeLarge}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>
