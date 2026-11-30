@@ -6,52 +6,67 @@
              mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="300"
              x:Class="Valt.UI.UserControls.DateCalendarSelector"
              x:Name="root">
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="30" /> <!-- Left Column -->
-            <ColumnDefinition Width="200" /> <!-- Left Column -->
-            <ColumnDefinition Width="30" /> <!-- Left Column -->
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="0"
-                FontFamily="{DynamicResource MaterialDesign}"
-                Content="&#xE5DE;"
-                FontWeight="Bold"
-                FontSize="28"
-                Padding="0"
-                Command="{Binding PreviousPeriodCommand, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}" />
-        <StackPanel Orientation="Horizontal"
-                    Height="33"
-                    Background="{DynamicResource Background900Brush}"
-                    HorizontalAlignment="Stretch" Grid.Column="1">
-            <Label 
-                   HorizontalAlignment="Stretch"
-                   VerticalAlignment="Center"
-                   HorizontalContentAlignment="Center"
-                   Content="{Binding DisplayValue, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}"
-                   Background="{DynamicResource Background900Brush}"
-                   Foreground="White"
-                   Width="160"
-                   Margin="0, 1, 0, 0"
-                   Padding="7" />
-            <DropDownButton Background="{DynamicResource Background900Brush}"
-                            Height="33"
-                            Margin="0, 0, 0, 0"
-                            BorderThickness="0">
-                <DropDownButton.Flyout>
-                    <MenuFlyout Placement="Bottom"
-                                Opening="PopupFlyoutBase_OnOpening"
-                                ItemsSource="{Binding SelectorMenuItems, ElementName=root}" />
-                </DropDownButton.Flyout>
-            </DropDownButton>
-        </StackPanel>
-        
-        <Button
-            Grid.Column="2"
-            FontFamily="{DynamicResource MaterialDesign}"
-            Content="&#xE5DF;"
-            FontWeight="Bold"
-            FontSize="28"
-            Padding="0"
-            Command="{Binding NextPeriodCommand, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}" />
-    </Grid>
+    <Border Background="{DynamicResource Background900Brush}"
+            BorderBrush="{DynamicResource Background500Brush}"
+            BorderThickness="1"
+            CornerRadius="5"
+            Padding="2">
+        <Grid ColumnDefinitions="30, 200, 30">
+            <Button Grid.Column="0"
+                    Classes="secondary"
+                    Width="28"
+                    Height="29"
+                    CornerRadius="4"
+                    BorderThickness="0"
+                    FontFamily="{DynamicResource MaterialDesign}"
+                    Content="&#xE5DE;"
+                    FontWeight="Bold"
+                    FontSize="22"
+                    Padding="0"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Command="{Binding PreviousPeriodCommand, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}" />
+            <StackPanel Orientation="Horizontal"
+                        Height="29"
+                        Background="{DynamicResource Background900Brush}"
+                        HorizontalAlignment="Stretch" Grid.Column="1">
+                <Label HorizontalAlignment="Stretch"
+                       VerticalAlignment="Center"
+                       HorizontalContentAlignment="Center"
+                       FontFamily="{DynamicResource Geist}"
+                       FontWeight="SemiBold"
+                       Content="{Binding DisplayValue, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}"
+                       Background="{DynamicResource Background900Brush}"
+                       Foreground="{DynamicResource Text100Brush}"
+                       Width="160"
+                       Margin="0, 1, 0, 0"
+                       Padding="7, 5" />
+                <DropDownButton Background="{DynamicResource Background900Brush}"
+                                Height="29"
+                                Margin="0, 0, 0, 0"
+                                BorderThickness="0">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="Bottom"
+                                    Opening="PopupFlyoutBase_OnOpening"
+                                    ItemsSource="{Binding SelectorMenuItems, ElementName=root}" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    Classes="secondary"
+                    Width="28"
+                    Height="29"
+                    CornerRadius="4"
+                    BorderThickness="0"
+                    FontFamily="{DynamicResource MaterialDesign}"
+                    Content="&#xE5DF;"
+                    FontWeight="Bold"
+                    FontSize="22"
+                    Padding="0"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    Command="{Binding NextPeriodCommand, RelativeSource={RelativeSource AncestorType=data:DateCalendarSelector}}" />
+        </Grid>
+    </Border>
 </UserControl>

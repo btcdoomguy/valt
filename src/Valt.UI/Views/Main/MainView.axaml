@@ -19,7 +19,7 @@
         WindowDecorations="BorderOnly"
         CanResize="True"
         TransparencyLevelHint="None"
-        ExtendClientAreaTitleBarHeightHint="30"
+        ExtendClientAreaTitleBarHeightHint="34"
         ExtendClientAreaToDecorationsHint="True">
     <Design.DataContext>
         <main1:MainViewModel />
@@ -65,30 +65,54 @@
                             <MenuFlyout>
                                 <MenuItem Header="{x:Static local:language.Main_Menu_Categories}"
                                           Command="{Binding ManageCategoriesCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE574;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem Header="{x:Static local:language.Menu_ImportTransactions}"
                                           Command="{Binding OpenImportWizardCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF09B;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Menu_ExportTransactions}"
                                           Command="{Binding ExportTransactionsCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF090;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem Header="{x:Static local:language.Menu_CloseDatabase}"
                                           Command="{Binding CloseDatabaseCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE897;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem Header="{x:Static local:language.Main_Menu_Settings}"
                                           Command="{Binding ManageSettingsCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8B8;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Main_Menu_HowToUse}"
                                           Command="{Binding HowToUseCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE887;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Main_Menu_ShowTips}"
                                           Command="{Binding ShowTipsCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF0F0;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Main_Menu_About}"
                                           Command="{Binding AboutCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE88E;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                             </MenuFlyout>
                         </DropDownButton.Flyout>
@@ -240,18 +264,33 @@
                             <MenuFlyout>
                                 <MenuItem Header="{x:Static local:language.Menu_ConversionCalculator}"
                                           Command="{Binding OpenConversionCalculatorCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xEA5F;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Menu_LeverageSimulator}"
                                           Command="{Binding OpenLeverageSimulatorCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8E5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Menu_BtcLoanSimulator}"
                                           Command="{Binding OpenBtcLoanSimulatorCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE850;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.Main_PriceHistory}"
                                           Command="{Binding OpenPriceHistoryCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE889;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Header="{x:Static local:language.SpendingEvolution_Menu}"
                                           Command="{Binding OpenSpendingEvolutionCommand}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE26B;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                             </MenuFlyout>
                         </Button.Flyout>
