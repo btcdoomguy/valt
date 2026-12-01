@@ -1207,9 +1207,14 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     </Style>
 
+    <!-- DataGrid column header row background (placed on presenter so adjacent headers cannot occlude right-edge VerticalSeparator on fractional-pixel layout rounding) -->
+    <Style Selector="DataGridColumnHeadersPresenter">
+        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+    </Style>
+
     <!-- DataGrid column header styling - override template to remove sort icon reserved space -->
     <Style Selector="DataGridColumnHeader">
-        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="0, 0, 0, 1" />
         <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
@@ -1254,7 +1259,7 @@
 
     <!-- Disable hover effect on column headers -->
     <Style Selector="DataGridColumnHeader:pointerover /template/ Border#PART_ColumnHeaderRoot">
-        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style Selector="DataGridCell TextBlock">
