@@ -71,5 +71,21 @@ public class FixedExpensesEntryViewModel(FixedExpenseEntryDTO entry, DateOnly cu
             return FixedExpenseListResources.DefaultForeground;
         }
     }
-        
+
+    public SolidColorBrush DayBoxBorderColor
+    {
+        get
+        {
+            if (Paid || Ignored)
+                return FixedExpenseListResources.IgnoredDayBorder;
+
+            if (IsLateOrCurrentDay)
+                return FixedExpenseListResources.LateDayBorder;
+
+            if (IsUpcoming)
+                return FixedExpenseListResources.WarningDayBorder;
+
+            return FixedExpenseListResources.DefaultDayBorder;
+        }
+    }
 }

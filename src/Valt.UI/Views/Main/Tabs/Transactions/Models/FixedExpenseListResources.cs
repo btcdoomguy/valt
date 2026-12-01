@@ -13,6 +13,11 @@ public static class FixedExpenseListResources
     private static SolidColorBrush? _lateForegroundResource;
     private static SolidColorBrush? _warningForegroundResource;
 
+    private static SolidColorBrush? _defaultDayBorderResource;
+    private static SolidColorBrush? _ignoredDayBorderResource;
+    private static SolidColorBrush? _lateDayBorderResource;
+    private static SolidColorBrush? _warningDayBorderResource;
+
 
     public static void Initialize()
     {
@@ -21,6 +26,11 @@ public static class FixedExpenseListResources
         _paidForegroundResource = GetResource("SemanticPositive500Brush", Colors.Gray);
         _lateForegroundResource = GetResource("SemanticNegative200Brush", Colors.Gray);
         _warningForegroundResource = GetResource("SemanticWarning400Brush", Colors.Yellow);
+
+        _defaultDayBorderResource = GetResource("Text400Brush", Colors.DarkGray);
+        _ignoredDayBorderResource = GetResource("Text700Brush", Colors.DimGray);
+        _lateDayBorderResource = GetResource("SemanticNegative500Brush", Colors.DarkRed);
+        _warningDayBorderResource = GetResource("SemanticWarning700Brush", Colors.DarkGoldenrod);
     }
 
     private static SolidColorBrush GetResource(string key, Color defaultColor)
@@ -90,6 +100,54 @@ public static class FixedExpenseListResources
                 throw new InvalidOperationException("Resources not initialized. Call Initialize() first.");
             }
             return _warningForegroundResource;
+        }
+    }
+
+    public static SolidColorBrush DefaultDayBorder
+    {
+        get
+        {
+            if (_defaultDayBorderResource is null)
+            {
+                throw new InvalidOperationException("Resources not initialized. Call Initialize() first.");
+            }
+            return _defaultDayBorderResource;
+        }
+    }
+
+    public static SolidColorBrush IgnoredDayBorder
+    {
+        get
+        {
+            if (_ignoredDayBorderResource is null)
+            {
+                throw new InvalidOperationException("Resources not initialized. Call Initialize() first.");
+            }
+            return _ignoredDayBorderResource;
+        }
+    }
+
+    public static SolidColorBrush LateDayBorder
+    {
+        get
+        {
+            if (_lateDayBorderResource is null)
+            {
+                throw new InvalidOperationException("Resources not initialized. Call Initialize() first.");
+            }
+            return _lateDayBorderResource;
+        }
+    }
+
+    public static SolidColorBrush WarningDayBorder
+    {
+        get
+        {
+            if (_warningDayBorderResource is null)
+            {
+                throw new InvalidOperationException("Resources not initialized. Call Initialize() first.");
+            }
+            return _warningDayBorderResource;
         }
     }
 }
