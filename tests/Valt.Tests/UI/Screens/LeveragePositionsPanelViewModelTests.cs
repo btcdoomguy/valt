@@ -213,12 +213,16 @@ public class LeveragePositionsPanelViewModelTests
 
         Assert.That(vm.Data.Rows[0].LeftText, Is.EqualTo(language.Reports_LeveragePositions_LeveragedStack));
         Assert.That(vm.Data.Rows[0].RightText, Is.EqualTo("2.00 000 000 BTC"));
+        Assert.That(vm.Data.Rows[0].Tooltip, Is.Not.Null);
+        Assert.That(vm.Data.Rows[0].Tooltip!.Lines[0].Runs[0].Text, Is.EqualTo(language.Reports_LeveragePositions_LeveragedStack_Tooltip));
 
         Assert.That(vm.Data.Rows[1].LeftText, Is.EqualTo(language.Reports_LeveragePositions_LeverageExposure));
         Assert.That(vm.Data.Rows[1].RightText, Is.EqualTo("+1 BTC"));
 
         Assert.That(vm.Data.Rows[2].LeftText, Is.EqualTo(language.Reports_LeveragePositions_LeveragePercentage));
         Assert.That(vm.Data.Rows[2].RightText, Is.EqualTo("50%"));
+        Assert.That(vm.Data.Rows[2].Tooltip, Is.Not.Null);
+        Assert.That(vm.Data.Rows[2].Tooltip!.Lines[0].Runs[0].Text, Is.EqualTo(language.Reports_LeveragePositions_LeveragePercentage_Tooltip));
 
         Assert.That(vm.Data.Rows[3].LeftText, Is.EqualTo(language.Reports_LeveragePositions_PositionCount));
         Assert.That(vm.Data.Rows[3].RightText, Is.EqualTo("1"));

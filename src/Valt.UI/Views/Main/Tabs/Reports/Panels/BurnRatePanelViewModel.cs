@@ -50,7 +50,7 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
     {
         try
         {
-            IsLoading = true;
+            await RunOnUiThreadAsync(() => IsLoading = true);
 
             var dto = await _queryDispatcher.DispatchAsync(new GetBurnRateQuery
             {
@@ -62,13 +62,16 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
 
             if (!dto.HasData)
             {
-                SetData(language.Reports_BurnRate_Title,
-                    new ObservableCollection<RowItem>
-                    {
-                        new(language.Reports_BurnRate_Empty, string.Empty)
-                    },
-                    "\uE80E");
-                IsVisible = true;
+                await RunOnUiThreadAsync(() =>
+                {
+                    SetData(language.Reports_BurnRate_Title,
+                        new ObservableCollection<RowItem>
+                        {
+                            new(language.Reports_BurnRate_Empty, string.Empty)
+                        },
+                        "\uE80E");
+                    IsVisible = true;
+                });
                 return;
             }
 
@@ -99,18 +102,24 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
                 rows.Add(new(language.Reports_BurnRate_EarlyNote, "\u2014"));
             }
 
-            SetData(language.Reports_BurnRate_Title, rows, "\uE80E");
-            IsVisible = true;
+            await RunOnUiThreadAsync(() =>
+            {
+                SetData(language.Reports_BurnRate_Title, rows, "\uE80E");
+                IsVisible = true;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating burn rate data");
-            SetError(language.Reports_BurnRate_Title, ex, "\uE80E");
-            IsVisible = true;
+            await RunOnUiThreadAsync(() =>
+            {
+                SetError(language.Reports_BurnRate_Title, ex, "\uE80E");
+                IsVisible = true;
+            });
         }
         finally
         {
-            IsLoading = false;
+            await RunOnUiThreadAsync(() => IsLoading = false);
         }
     }
 

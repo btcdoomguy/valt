@@ -751,4 +751,169 @@ public class ReportsViewModelTests
         Assert.That(viewModel.IsLoanReportsVisible, Is.False);
         Assert.That(viewModel.IsLoanReportsLoading, Is.False);
     }
+
+    [Test]
+    public async Task RowItem_And_TooltipContent_Constructed_On_BackgroundThread_Are_Pure_Data_Without_Thread_Affinity()
+    {
+        // Assert RowItem.Tooltip property type is TooltipContent (not Avalonia.Controls.Control)
+        var tooltipProperty = typeof(RowItem).GetProperty(nameof(RowItem.Tooltip));
+        Assert.That(tooltipProperty, Is.Not.Null);
+        Assert.That(tooltipProperty!.PropertyType, Is.EqualTo(typeof(TooltipContent)));
+
+        // Construct TooltipContent and RowItem on a thread-pool worker thread
+        var row = await Task.Run(() =>
+        {
+            var tooltip = new TooltipContent([
+                new TooltipLine([new TooltipRun("> 2.4", Bold: true), new TooltipRun(": overvalued")]),
+                TooltipContent.Text("Simple line").Lines[0]
+            ]);
+            return new RowItem("Mayer Multiple", "1.25", tooltip);
+        });
+
+        // Access on the calling thread without throwing InvalidOperationException
+        Assert.That(row.Tooltip, Is.Not.Null);
+        Assert.That(row.Tooltip!.Lines, Has.Count.EqualTo(2));
+        Assert.That(row.Tooltip.Lines[0].Runs[0].Text, Is.EqualTo("> 2.4"));
+        Assert.That(row.Tooltip.Lines[0].Runs[0].Bold, Is.True);
+        Assert.That(row.Tooltip.Lines[0].Runs[1].Text, Is.EqualTo(": overvalued"));
+        Assert.That(row.Tooltip.Lines[0].Runs[1].Bold, Is.False);
+        Assert.That(row.Tooltip.Lines[1].Runs[0].Text, Is.EqualTo("Simple line"));
+    }
+
+    [Test, CancelAfter(10000)]
+    public async Task FetchAllTimeHighDataAsync_And_FetchStatisticsDataAsync_Marshal_Updates_Via_RunOnUiThread()
+    {
+        // Arrange
+        var uiThreadCallCount = 0;
+        var provider = Substitute.For<IReportDataProvider>();
+        _allTimeHighReport.GetAsync(Arg.Any<FiatCurrency>(), provider)
+            .Returns(Task.FromResult(new AllTimeHighData(
+                new DateOnly(2025, 1, 1),
+                FiatCurrency.Usd,
+                FiatValue.New(100_000m),
+                -5m)
+            {
+                DaysUnderWater = 10,
+                MaxDrawdownPercent = -20m,
+                MaxDrawdownDate = new DateOnly(2024, 6, 1)
+            }));
+        _statisticsReport.GetAsync(
+                Arg.Any<FiatCurrency>(),
+                Arg.Any<decimal>(),
+                provider,
+                Arg.Any<IReadOnlySet<string>?>())
+            .Returns(Task.FromResult(new StatisticsData
+            {
+                MedianMonthlyExpenses = FiatValue.New(2_000m),
+                Currency = FiatCurrency.Usd,
+                WealthCoverageMonths = 50,
+                WealthCoverageFormatted = "4.2 years",
+                HasMedianMonthlyExpensesPreviousPeriod = true,
+                MedianMonthlyExpensesPreviousPeriod = FiatValue.New(1_800m),
+                MedianMonthlyExpensesEvolution = 11.1m,
+                HasMedianMonthlyExpensesSats = true,
+                MedianMonthlyExpensesSats = 2_000_000L,
+                MedianMonthlyExpensesPreviousPeriodSats = 1_800_000L,
+                MedianMonthlyExpensesSatsEvolution = 11.1m
+            }));
+
+        var viewModel = new TrackingUiThreadReportsViewModel(
+            () => uiThreadCallCount++,
+            _allTimeHighReport,
+            _maxBtcStackReport,
+            _monthlyTotalsReport,
+            _expensesByCategoryReport,
+            _incomeByCategoryReport,
+            _statisticsReport,
+            _wealthOverviewReport,
+            _reportDataProviderFactory,
+            _currencySettings,
+            _clock,
+            _logger,
+            _accountsTotalState,
+            _ratesState,
+            _customBtcPriceState,
+            _secureModeState,
+            _configurationManager,
+            _modalFactory,
+            _queryDispatcher,
+            _indicatorCache,
+            _runner,
+            _indicatorsPanel,
+            _wealthPanel,
+            _btcStackPanel,
+            _simulatedPricesPanel,
+            _leveragePanel,
+            _btcLoansPanel,
+            _burnRatePanel);
+
+        var fetchAthMethod = typeof(ReportsViewModel).GetMethod(
+            "FetchAllTimeHighDataAsync",
+            BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var fetchStatsMethod = typeof(ReportsViewModel).GetMethod(
+            "FetchStatisticsDataAsync",
+            BindingFlags.NonPublic | BindingFlags.Instance)!;
+
+        // Act
+        await (Task)fetchAthMethod.Invoke(viewModel, [provider])!;
+        await (Task)fetchStatsMethod.Invoke(viewModel, [provider])!;
+
+        // Assert
+        Assert.That(uiThreadCallCount, Is.EqualTo(2),
+            "FetchAllTimeHighDataAsync and FetchStatisticsDataAsync should each marshal their updates through RunOnUiThread");
+        Assert.That(viewModel.IsAllTimeHighLoading, Is.False);
+        Assert.That(viewModel.IsStatisticsLoading, Is.False);
+        Assert.That(viewModel.StatisticsData.Rows.Any(r => r.Tooltip is not null), Is.True);
+    }
+
+    private sealed class TrackingUiThreadReportsViewModel : ReportsViewModel
+    {
+        private readonly Action _onRunOnUiThread;
+
+        public TrackingUiThreadReportsViewModel(
+            Action onRunOnUiThread,
+            IAllTimeHighReport allTimeHighReport,
+            IMaxBtcStackReport maxBtcStackReport,
+            IMonthlyTotalsReport monthlyTotalsReport,
+            IExpensesByCategoryReport expensesByCategoryReport,
+            IIncomeByCategoryReport incomeByCategoryReport,
+            IStatisticsReport statisticsReport,
+            IWealthOverviewReport wealthOverviewReport,
+            IReportDataProviderFactory reportDataProviderFactory,
+            CurrencySettings currencySettings,
+            IClock clock,
+            ILogger<ReportsViewModel> logger,
+            AccountsTotalState accountsTotalState,
+            RatesState ratesState,
+            CustomBtcPriceState customBtcPriceState,
+            SecureModeState secureModeState,
+            IConfigurationManager configurationManager,
+            IModalFactory modalFactory,
+            IQueryDispatcher queryDispatcher,
+            IIndicatorCache indicatorCache,
+            IFireAndForgetTaskRunner runner,
+            IndicatorsPanelViewModel indicatorsPanel,
+            WealthPanelViewModel wealthPanel,
+            BtcStackPanelViewModel btcStackPanel,
+            SimulatedPricesPanelViewModel simulatedPricesPanel,
+            ILeveragePositionsPanelViewModel leveragePanel,
+            IBtcLoansPanelViewModel btcLoansPanel,
+            BurnRatePanelViewModel burnRatePanel)
+            : base(allTimeHighReport, maxBtcStackReport, monthlyTotalsReport, expensesByCategoryReport,
+                incomeByCategoryReport, statisticsReport, wealthOverviewReport, reportDataProviderFactory,
+                currencySettings, clock, logger, accountsTotalState, ratesState,
+                customBtcPriceState, secureModeState, configurationManager, modalFactory, queryDispatcher,
+                indicatorCache, runner, indicatorsPanel, wealthPanel, btcStackPanel, simulatedPricesPanel,
+                leveragePanel, btcLoansPanel, burnRatePanel)
+        {
+            _onRunOnUiThread = onRunOnUiThread;
+        }
+
+        protected override Task RunOnUiThread(Action action)
+        {
+            _onRunOnUiThread();
+            action();
+            return Task.CompletedTask;
+        }
+    }
 }

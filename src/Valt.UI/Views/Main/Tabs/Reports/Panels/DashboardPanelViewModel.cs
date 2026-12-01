@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Valt.Infra.Kernel;
@@ -37,6 +39,18 @@ public abstract partial class DashboardPanelViewModel : ObservableObject
     public virtual void Refresh()
     {
         // Override in panels that don't need async
+    }
+
+    protected virtual async Task RunOnUiThreadAsync(Action action)
+    {
+        if (Application.Current is not null && !Dispatcher.UIThread.CheckAccess())
+        {
+            await Dispatcher.UIThread.InvokeAsync(action);
+        }
+        else
+        {
+            action();
+        }
     }
 
     protected void SetData(string title, ObservableCollection<RowItem> rows, string? icon = null, bool isStale = false)
