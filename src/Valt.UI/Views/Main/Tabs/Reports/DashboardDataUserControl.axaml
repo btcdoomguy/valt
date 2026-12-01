@@ -6,6 +6,35 @@
              mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="250"
              x:Class="Valt.UI.Views.Main.Tabs.Reports.DashboardDataUserControl"
              x:DataType="vm:DashboardData">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:TooltipContent">
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:TooltipLine">
+                        <ItemsControl ItemsSource="{Binding Runs}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:TooltipRun">
+                                    <TextBlock Text="{Binding Text}"
+                                               FontSize="11"
+                                               FontWeight="{Binding Bold, Converter={x:Static vm:DashboardDataConverters.BoldToFontWeightConverter}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+    </UserControl.DataTemplates>
     <UserControl.Styles>
         <!-- Stale state styles: gray out text when data is outdated -->
         <Style Selector="vm|DashboardDataUserControl.stale /template/ TextBlock#IconText">
