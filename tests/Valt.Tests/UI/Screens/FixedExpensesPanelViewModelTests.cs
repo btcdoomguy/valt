@@ -1,3 +1,5 @@
+using System.Reflection;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -42,6 +44,24 @@ public class FixedExpensesPanelViewModelTests : DatabaseTest
     public void OneTimeSetUp()
     {
         IdGenerator.Configure(new LiteDbIdProvider());
+        InitializeFixedExpenseListResources();
+    }
+
+    private static void InitializeFixedExpenseListResources()
+    {
+        var type = typeof(FixedExpenseListResources);
+        var flags = BindingFlags.Static | BindingFlags.NonPublic;
+
+        type.GetField("_defaultForegroundResource", flags)!.SetValue(null, new SolidColorBrush(Colors.Gray));
+        type.GetField("_paidForegroundResource", flags)!.SetValue(null, new SolidColorBrush(Colors.Green));
+        type.GetField("_ignoredForegroundResource", flags)!.SetValue(null, new SolidColorBrush(Colors.DarkGray));
+        type.GetField("_lateForegroundResource", flags)!.SetValue(null, new SolidColorBrush(Colors.Red));
+        type.GetField("_warningForegroundResource", flags)!.SetValue(null, new SolidColorBrush(Colors.Yellow));
+
+        type.GetField("_defaultDayBorderResource", flags)!.SetValue(null, new SolidColorBrush(Colors.DarkGray));
+        type.GetField("_ignoredDayBorderResource", flags)!.SetValue(null, new SolidColorBrush(Colors.DimGray));
+        type.GetField("_lateDayBorderResource", flags)!.SetValue(null, new SolidColorBrush(Colors.DarkRed));
+        type.GetField("_warningDayBorderResource", flags)!.SetValue(null, new SolidColorBrush(Colors.DarkGoldenrod));
     }
 
     [SetUp]
@@ -442,6 +462,113 @@ public class FixedExpensesPanelViewModelTests : DatabaseTest
         // Act & Assert
         Assert.That(vm.CanUnmarkFixedExpenseAsPaid(manuallyPaidEntry), Is.True);
         Assert.That(vm.CanUnmarkFixedExpenseAsPaid(paidEntry), Is.False);
+    }
+
+    #endregion
+
+    #region Entry Color Mapping Tests
+
+    [Test]
+    public void Entry_Paid_Should_Use_Ignored_Colors_Even_When_Past_Due()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var entry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Rent", new CategoryId(),
+                new DateOnly(2025, 1, 10), null, 1000m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Paid, new TransactionId()),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(entry.TextColor, Is.SameAs(FixedExpenseListResources.IgnoredForeground));
+        Assert.That(entry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.IgnoredDayBorder));
+    }
+
+    [Test]
+    public void Entry_ManuallyPaid_Should_Use_Ignored_Colors()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var entry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Internet", new CategoryId(),
+                new DateOnly(2025, 1, 15), null, 100m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.ManuallyPaid, null),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(entry.TextColor, Is.SameAs(FixedExpenseListResources.IgnoredForeground));
+        Assert.That(entry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.IgnoredDayBorder));
+    }
+
+    [Test]
+    public void Entry_Ignored_Should_Use_Ignored_Colors()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var entry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Gym", new CategoryId(),
+                new DateOnly(2025, 1, 12), null, 50m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Ignored, null),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(entry.TextColor, Is.SameAs(FixedExpenseListResources.IgnoredForeground));
+        Assert.That(entry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.IgnoredDayBorder));
+    }
+
+    [Test]
+    public void Entry_Late_And_CurrentDay_Unpaid_Should_Use_Late_Colors()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var lateEntry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Late Bill", new CategoryId(),
+                new DateOnly(2025, 1, 14), null, 100m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Empty, null),
+            currentDate);
+        var currentDayEntry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Due Today", new CategoryId(),
+                new DateOnly(2025, 1, 15), null, 100m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Empty, null),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(lateEntry.TextColor, Is.SameAs(FixedExpenseListResources.LateForeground));
+        Assert.That(lateEntry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.LateDayBorder));
+        Assert.That(currentDayEntry.TextColor, Is.SameAs(FixedExpenseListResources.LateForeground));
+        Assert.That(currentDayEntry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.LateDayBorder));
+    }
+
+    [Test]
+    public void Entry_Upcoming_Unpaid_Should_Use_Warning_Colors()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var entry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Upcoming Bill", new CategoryId(),
+                currentDate.AddDays(2), null, 100m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Empty, null),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(entry.TextColor, Is.SameAs(FixedExpenseListResources.WarningForeground));
+        Assert.That(entry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.WarningDayBorder));
+    }
+
+    [Test]
+    public void Entry_Future_Unpaid_Should_Use_Default_Colors()
+    {
+        // Arrange
+        var currentDate = new DateOnly(2025, 1, 15);
+        var entry = new FixedExpensesEntryViewModel(
+            new FixedExpenseProviderEntry(new FixedExpenseId().Value, "Future Bill", new CategoryId(),
+                currentDate.AddDays(3), null, 100m, null, null, FiatCurrency.Usd.Code,
+                FixedExpenseRecordState.Empty, null),
+            currentDate);
+
+        // Act & Assert
+        Assert.That(entry.TextColor, Is.SameAs(FixedExpenseListResources.DefaultForeground));
+        Assert.That(entry.DayBoxBorderColor, Is.SameAs(FixedExpenseListResources.DefaultDayBorder));
     }
 
     #endregion
