@@ -177,6 +177,7 @@
             <StackPanel Orientation="Vertical" Spacing="10">
                 <!-- Year Filter -->
                 <userControls:DateCalendarSelector HorizontalContentAlignment="Center"
+                                                   VerticalContentAlignment="Center"
                                                    Height="50"
                                                    Date="{Binding TotalsFilterDate}"
                                                    Range="{Binding TotalsFilterRange}">

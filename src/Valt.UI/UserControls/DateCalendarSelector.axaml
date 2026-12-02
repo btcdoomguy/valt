@@ -13,7 +13,8 @@
             Padding="0"
             ClipToBounds="True">
         <Grid ColumnDefinitions="32, 200, 32"
-              Height="33">
+              MinHeight="33"
+              VerticalAlignment="Stretch">
             <Button Grid.Column="0"
                     Classes="secondary"
                     HorizontalAlignment="Stretch"

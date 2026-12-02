@@ -1,13 +1,13 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.9
-current_phase: 56
+current_phase: 57
 status: completed
-stopped_at: Phase 56 complete — all phases complete
-last_updated: "2026-11-26T15:47:31.107Z"
-last_activity: 2026-11-25
-last_activity_desc: Phase 56 complete
-state_head: d5e48acc82f3d7f42cacc33979409b2a7df9f39d
+stopped_at: Phase 57 complete — all phases complete
+last_updated: "2026-12-02T13:49:58.997Z"
+last_activity: 2026-12-02
+last_activity_desc: Phase 57 complete
+state_head: dc28bdd01e0ba29418a9f5c2ce611d1879d10fc2
 progress:
   total_phases: 0
   completed_phases: 0
@@ -20,23 +20,23 @@ milestone_name: Goal Transparency — Transaction Breakdown
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-24)
+See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Phase 56 — Bitcoin 4-Year Cycle Spiral Chart in Price History (Complete)
+**Current focus:** Phase 57 — UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout (Complete)
 
 ## Current Position
 
-Phase: 56
+Phase: 57
 Plan: Not started
 Status: All phases complete
-Last activity: 2026-11-26 - Completed quick task 261126-grt: looks like the Spending Evolution tool  is not working properly. the data from the chart never changes when I change the filters. please ensure that the feature is working good and add some extra unit tests if needed
+Last activity: 2026-12-02 - Completed quick task 261202-ewk: Fix spacing on left/right navigation buttons in Transaction tab main date selector so buttons fill the empty space up to the outer border
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 41
+- Total plans completed: 45
 - Average duration: 18 min
 - Total execution time: 43 min
 
@@ -64,6 +64,7 @@ Last activity: 2026-11-26 - Completed quick task 261126-grt: looks like the Spen
 | 54 | 6 | - | - |
 | 55 | 6 | - | - |
 | 56 | 1 | - | - |
+| 57 | 4 | - | - |
 
 **Recent Trend:**
 
@@ -178,6 +179,10 @@ Last activity: 2026-11-26 - Completed quick task 261126-grt: looks like the Spen
 | Phase 55 P05 | 7min | 2 tasks | 29 files |
 | Phase 55 P06 | 4min | 2 tasks | 20 files |
 | Phase 56 P01 | 6min | 2 tasks | 10 files |
+| Phase 57 P01 | 7min | 2 tasks | 6 files |
+| Phase 57 P02 | 11min | 2 tasks | 5 files |
+| Phase 57 P03 | 13min | 2 tasks | 5 files |
+| Phase 57 P04 | 10min | 2 tasks | 37 files |
 
 ## Accumulated Context
 
@@ -287,6 +292,14 @@ Recent decisions affecting current work:
 - [Phase 56]: Anchored 4-year cycle spiral epoch at 2009-01-01 with exact 1461.0-day period so Jan 1 of cardinal cycle years ('09, '13, '17, '21, '25) align at exact 12 o'clock (-pi/2 rad) without leap-year drift
 - [Phase 56]: Mapped 10 price decade labels ($0.001 at center origin r=0 through $1M at outer ring r=R_max) across a 9-decade log10 span with non-positive price guards
 - [Phase 56]: Built custom Avalonia Control (BitcoinCycleSpiralChartControl) with cached StreamGeometry and static ImmutableSolidColorBrush/ImmutablePen instances instead of LiveCharts PolarChart
+- [Phase 57]: Defined Border.card and Button.secondary globally in DefaultStyles.axaml so all tabs and modals share consistent card framing and secondary button hierarchy
+- [Phase 57]: Upgraded CustomTitleBar height from 30px to 34px with a 1px Background600Brush bottom divider and synchronized MainViewModel.LayoutCustomTitleBarRowHeight
+- [Phase 57]: Reused existing localized key Reports_SpendingByCategories_Accounts ('Accounts' / 'Contas' / 'Cuentas') for the unified Accounts panel header bar to maintain tri-locale parity without introducing duplicate keys
+- [Phase 57]: Replaced the right-column 80px empty spacer with a compact 44px Month/Year header card with calendar icon (&#xEBCC;) to align top edges and give Fixed Expenses and Goals panels ~36px of additional vertical height
+- [Phase 57]: Consolidated the floating Reports Category Filter gear icon and Fixed Price simulation bar into a single top Reports Action & Simulation Toolbar card with icon+text buttons for Reset, Simulate, and Filters
+- [Phase 57]: Replaced hardcoded Consolas, Menlo, Monaco, monospace font strings in AvgPriceView and StaticResource GeistMono references in AssetsView with DynamicResource GeistMono for consistent theme-aware tabular alignment
+- [Phase 57]: Used XAML ButtonPanel.Styles ContentTemplate selectors (Button.accent with &#xE5CA; check and Button:not(.accent) with &#xE5CD; close and secondary surface brushes) in ValtMessageBox.axaml so dynamically created OK/Yes/No/Cancel buttons render icon+text pairs without touching code-behind
+- [Phase 57]: Used MinWidth instead of fixed Width on localized icon+text modal buttons so longer translated labels (pt-BR/es) never clip when paired with Material Design icons
 
 ### Pending Todos
 
@@ -337,6 +350,13 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261124-ocd | the spiral chart is good, but very small. because of that not all days are appearing on the chart, which make some dots innaccurate. let's increase about 15% of this window size, giving more space to the chart | 2026-11-24 | bea1546 | [261124-ocd-the-spiral-chart-is-good-but-very-small-](./quick/261124-ocd-the-spiral-chart-is-good-but-very-small-/) |
 | 261125-nu2 | when the user doesnt have any Assets, the top left area on the Transactions tab that shows the totals appears misaligned with a bottom empty space because the Assets line doesn't appear. Instead of making the line empty, show the Assets line with a total of 0 | 2026-11-25 | cbe8b4d | [261125-nu2-when-the-user-doesnt-have-any-assets-the](./quick/261125-nu2-when-the-user-doesnt-have-any-assets-the/) |
 | 261126-grt | looks like the Spending Evolution tool  is not working properly. the data from the chart never changes when I change the filters. please ensure that the feature is working good and add some extra unit tests if needed | 2026-11-26 | d5e48ac | [261126-grt-looks-like-the-spending-evolution-tool-i](./quick/261126-grt-looks-like-the-spending-evolution-tool-i/) |
+| 261130-n5m | Restore GeistMono font family across tabs/DataGrid headers, remove synthetic bold on window titles and section headers, and restore compact button heights across modals | 2026-11-30 | 4615d6f | [261130-n5m-i-want-to-do-some-quick-fixes-regarding-](./quick/261130-n5m-i-want-to-do-some-quick-fixes-regarding-/) |
+| 261130-obp | Increase Indicator HttpClient timeout from 5s to 10s and fix stale BTC price fallback loading 2010 seed price (0.05) by querying BSON field 'dt' descending | 2026-11-30 | cd12013 | [261130-obp-i-m-having-connection-issues-with-the-ht](./quick/261130-obp-i-m-having-connection-issues-with-the-ht/) |
+| 261130-s26 | Fix corner radius border clipping bug on modal windows, CustomTitleBar, Assets tab cards, SoldAssetDetailsCard, and Reports DashboardDataUserControl | 2026-11-30 | 4cbdbc0 | [261130-s26-fix-corner-radius-border-clipping-bug-on](./quick/261130-s26-fix-corner-radius-border-clipping-bug-on/) |
+| 261201-eso | Fix cross-thread ToolTip crash when hovering over elements in the Reports tab card lines | 2026-12-01 | 4486d90 | [261201-eso-fix-cross-thread-tooltip-crash-when-hove](./quick/261201-eso-fix-cross-thread-tooltip-crash-when-hove/) |
+| 261201-lg7 | fix the grid columns separators, they are skipping one column all the time | 2026-12-01 | 5debc95 | [261201-lg7-fix-the-grid-columns-separators-they-are](./quick/261201-lg7-fix-the-grid-columns-separators-they-are/) |
+| 261201-qui | Improve FixedExpensesPanelView: add row separators like Accounts area and style due date badge with filled status color, black text, and contrasting border | 2026-12-01 | 9cdc5ab | [261201-qui-improve-fixedexpensespanelview-add-row-s](./quick/261201-qui-improve-fixedexpensespanelview-add-row-s/) |
+| 261202-ewk | Fix spacing on left/right navigation buttons in Transaction tab main date selector so buttons fill the empty space up to the outer border | 2026-12-02 | dc28bdd | [261202-ewk-fix-spacing-on-left-right-navigation-but](./quick/261202-ewk-fix-spacing-on-left-right-navigation-but/) |
 
 ## Deferred Items
 
@@ -360,9 +380,8 @@ _Note: 38-VERIFICATION.md shows `gaps_found` because it was generated before 38-
 
 ## Session Continuity
 
-Last session: 2026-11-24T18:51:48.042Z
-Stopped at: Phase 56 complete — all phases complete
-Resume file: None
+Last session: 2026-11-30T19:30:00.000Z
+Stopped at: Phase 57 complete — all phases complete
 Resume file: None
 
 ## Notes
