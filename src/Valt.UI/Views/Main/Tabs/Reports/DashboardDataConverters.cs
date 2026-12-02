@@ -12,6 +12,16 @@ public static class DashboardDataConverters
     public static readonly IValueConverter CursorConverter = new BoolToCursorConverter();
     public static readonly IValueConverter UnderlineConverter = new BoolToUnderlineConverter();
     public static readonly IValueConverter BrushOrDefaultConverter = new BrushOrDefaultConverterImpl();
+    public static readonly IValueConverter BoldToFontWeightConverter = new BoolToFontWeightConverter();
+
+    private sealed class BoolToFontWeightConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => value is true ? FontWeight.Bold : FontWeight.Normal;
+
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
 
     private sealed class BoolToCursorConverter : IValueConverter
     {

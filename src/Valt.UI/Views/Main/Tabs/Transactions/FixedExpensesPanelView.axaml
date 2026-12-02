@@ -11,27 +11,43 @@
         <vm:FixedExpensesPanelViewModel />
     </Design.DataContext>
 
-    <Grid RowDefinitions="30, *, Auto" MinHeight="150">
+    <Grid RowDefinitions="Auto, *, Auto" MinHeight="150">
         <!-- Fixed Expenses Header -->
         <Border Grid.Row="0"
                 Background="{DynamicResource Background800Brush}"
                 BorderBrush="{DynamicResource Background500Brush}"
-                Padding="5, 0, 0, 0"
+                Padding="10, 6"
                 BorderThickness="1, 1, 1, 0"
-                CornerRadius="5, 5, 0, 0">
+                CornerRadius="6, 6, 0, 0">
             <Grid ColumnDefinitions="*, Auto, Auto">
-                <TextBlock Grid.Column="0"
-                           FontSize="{DynamicResource FontSizeSmall}"
-                           Text="{x:Static local:language.ManageFixedExpenses_Title}"
-                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                    <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                               Text="&#xEBCC;"
+                               FontSize="{DynamicResource FontSizeMedium}"
+                               Foreground="{DynamicResource Accent300Brush}"
+                               VerticalAlignment="Center" />
+                    <TextBlock FontSize="{DynamicResource FontSizeSmall}"
+                               Foreground="{DynamicResource Text100Brush}"
+                               Text="{x:Static local:language.ManageFixedExpenses_Title}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
                 <Button Grid.Column="1"
                         Classes="panel-header-icon"
+                        CornerRadius="4"
+                        Width="26"
+                        Height="26"
                         Content="&#xEBCC;"
                         Command="{Binding OpenFixedExpenseOverviewCommand}"
                         IsEnabled="{Binding !IsSecureModeEnabled}"
                         Margin="4, 0, 0, 0" />
                 <Button Grid.Column="2"
                         Classes="panel-header-icon"
+                        CornerRadius="4"
+                        Width="26"
+                        Height="26"
                         Content="&#xE745;"
                         Command="{Binding ManageFixedExpensesCommand}"
                         IsEnabled="{Binding !IsSecureModeEnabled}"
@@ -47,42 +63,47 @@
             SelectionMode="Single"
             BorderBrush="{DynamicResource Background500Brush}"
             CornerRadius="0"
-            BorderThickness="1, 0, 1, 0"
+            BorderThickness="1, 1, 1, 0"
             SelectionChanged="FixedExpenseList_OnSelectionChanged">
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                    <Setter Property="Padding" Value="6, 2" />
+                </Style>
+            </ListBox.Styles>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border Padding="2, 4" Background="Transparent">
-                        <Grid ColumnDefinitions="40, *, 24">
+                    <Border Padding="6, 5"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource Background700Brush}"
+                            BorderThickness="0, 0, 0, 1">
+                        <Grid ColumnDefinitions="36, *, 24">
                             <!-- Day number box -->
                             <Border Grid.Column="0"
                                     Width="28"
                                     Height="28"
-                                    BorderBrush="{Binding TextColor}"
+                                    Background="{Binding TextColor}"
+                                    BorderBrush="{Binding DayBoxBorderColor}"
                                     BorderThickness="1.5"
                                     CornerRadius="4"
-                                    Padding="1, 0, 0, 0"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                                 <TextBlock Text="{Binding DayFormatted}"
                                            FontSize="{DynamicResource FontSizeSmall}"
                                            FontWeight="SemiBold"
-                                           FontFamily="{DynamicResource GeistMono}"
-                                           Foreground="{Binding TextColor}"
+                                           Foreground="{DynamicResource BlackBrush}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />
                             </Border>
                             <!-- Name and amount (two lines) -->
-                            <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="4, 0, 0, 0">
-                                <TextBlock FontSize="{DynamicResource FontSizeNormal}"
+                            <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="6, 0, 0, 0" Spacing="1">
+                                <TextBlock FontSize="{DynamicResource FontSizeSmall}"
                                            Text="{Binding Name}"
-                                           FontFamily="{DynamicResource Geist}"
                                            Foreground="{Binding TextColor}"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock FontSize="{DynamicResource FontSizeXSmall}"
-                                           FontFamily="{DynamicResource Geist}"
                                            Text="{Binding AmountDisplay}"
                                            Foreground="{Binding TextColor}"
-                                           Opacity="0.7" />
+                                           Opacity="0.8" />
                             </StackPanel>
                             <!-- Paid checkbox -->
                             <TextBlock Grid.Column="2"
@@ -100,17 +121,26 @@
                                     Header="{x:Static local:language.TransactionFixedExpenses_AddOrEditTransaction}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).OpenFixedExpenseCommand}"
                                     CommandParameter="{Binding .}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE145;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.Transactions_Menu_Edit}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).EditFixedExpenseCommand}"
                                     CommandParameter="{Binding .}"
                                     IsEnabled="{Binding !$parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).IsSecureModeEnabled}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.FixedExpenseHistory_ViewHistory}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).ViewHistoryCommand}"
                                     CommandParameter="{Binding .}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE889;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
                                 <MenuItem
@@ -118,24 +148,36 @@
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).IgnoreFixedExpenseCommand}"
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding Empty}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE14B;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.TransactionFixedExpenses_MarkAsPaid}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).MarkFixedExpenseAsPaidCommand}"
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding Empty}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE86C;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.TransactionFixedExpenses_UndoIgnoreForThisMonth}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).UndoIgnoreFixedExpenseCommand}"
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding Ignored}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE166;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem
                                     Header="{x:Static local:language.TransactionFixedExpenses_UndoMarkAsPaid}"
                                     Command="{Binding $parent[UserControl].((vm:FixedExpensesPanelViewModel)DataContext).UnmarkFixedExpenseAsPaidCommand}"
                                     CommandParameter="{Binding .}"
                                     IsVisible="{Binding MarkedAsPaid}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE166;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
                                 </MenuItem>
                             </ContextMenu>
                         </Border.ContextMenu>
@@ -148,8 +190,8 @@
                 Background="{DynamicResource Background700Brush}"
                 BorderBrush="{DynamicResource Background500Brush}"
                 Padding="10, 8"
-                BorderThickness="1, 0, 1, 1"
-                CornerRadius="0, 0, 5, 5">
+                BorderThickness="1, 1, 1, 1"
+                CornerRadius="0, 0, 6, 6">
             <Grid ColumnDefinitions="*, Auto">
                 <TextBlock Grid.Column="0"
                            FontSize="{DynamicResource FontSizeXSmall}"
@@ -157,7 +199,6 @@
                            Text="{x:Static local:language.RemainingFixedExpenses_Title}" />
                 <TextBlock Grid.Column="1"
                            FontSize="{DynamicResource FontSizeSmall}"
-                           FontWeight="SemiBold"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource Accent200Brush}"
                            Text="{Binding DisplayRemainingFixedExpensesAmount}"

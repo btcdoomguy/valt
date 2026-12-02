@@ -64,7 +64,7 @@
     <Design.DataContext>
         <conv:ConversionCalculatorViewModel />
     </Design.DataContext>
-    <Border Name="MainBorder" Focusable="True">
+    <Border Name="MainBorder" Classes="modal-container" Focusable="True">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.ConversionCalculator_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -81,6 +81,7 @@
                                 Padding="10">
                             <StackPanel Orientation="Vertical" Spacing="5">
                                 <TextBlock Text="{Binding Expression}"
+                                           FontFamily="{DynamicResource GeistMono}"
                                            FontSize="20"
                                            HorizontalAlignment="Right"
                                            MinHeight="28">
@@ -92,10 +93,12 @@
                                 </TextBlock>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
                                     <TextBlock Text="="
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontSize="16"
                                                Foreground="{DynamicResource Text300Brush}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding DisplayValue}"
+                                               FontFamily="{DynamicResource GeistMono}"
                                                FontSize="20"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource Accent300Brush}" />
@@ -206,13 +209,23 @@
             <StackPanel Orientation="Horizontal" IsVisible="{Binding IsResponseMode}" HorizontalAlignment="Center"
                         Spacing="10"
                         Margin="0, 0, 0, 10">
-                <Button Width="100" HorizontalContentAlignment="Center"
-                        Content="{x:Static local:language.OkButton}" Command="{Binding OkCommand}"
+                <Button MinWidth="100" HorizontalContentAlignment="Center"
+                        Command="{Binding OkCommand}"
                         IsDefault="False">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
                 </Button>
-                <Button Width="100" HorizontalContentAlignment="Center"
-                        Content="{x:Static local:language.CancelButton}" Command="{Binding CancelCommand}"
+                <Button MinWidth="100"
+                        Classes="secondary"
+                        HorizontalContentAlignment="Center"
+                        Command="{Binding CancelCommand}"
                         IsCancel="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
                 </Button>
             </StackPanel>
         </StackPanel>

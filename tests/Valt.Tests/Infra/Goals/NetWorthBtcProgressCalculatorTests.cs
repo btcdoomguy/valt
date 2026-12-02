@@ -1,8 +1,11 @@
 using LiteDB;
 using NSubstitute;
+using Valt.Core.Common;
 using Valt.Core.Modules.Goals;
 using Valt.Core.Modules.Goals.GoalTypes;
+using Valt.Infra;
 using Valt.Infra.DataAccess;
+using Valt.Infra.Kernel.Time;
 using Valt.App.Kernel.Notifications;
 using Valt.Infra.Modules.Budget.Accounts;
 using Valt.Infra.Modules.DataSources.Bitcoin;
@@ -112,6 +115,61 @@ public class NetWorthBtcProgressCalculatorTests : IDisposable
         var result = await _calculator.CalculateProgressAsync(input);
 
         Assert.That(result.Progress, Is.EqualTo(0m));
+    }
+
+    [Test]
+    public async Task CalculateProgress_WithFiatAccountAndMultipleStoredBtcPrices_UsesLatestBtcPriceNotOldest()
+    {
+        var goalType = new NetWorthBtcGoalType(100_000_000L);
+        var json = GoalTypeSerializer.Serialize(goalType);
+        var input = new GoalProgressInput(GoalTypeNames.NetWorthBtc, json, new DateOnly(2024, 1, 1), new DateOnly(2024, 1, 31));
+
+        var accountId = ObjectId.NewObjectId();
+        var accounts = new List<AccountEntity>
+        {
+            new()
+            {
+                Id = accountId,
+                AccountEntityTypeId = (int)AccountEntityType.Fiat,
+                Currency = FiatCurrency.Usd.Code,
+                Visible = true
+            }
+        };
+        var caches = new List<AccountCacheEntity>
+        {
+            new() { Id = accountId, CurrentTotal = 25000m }
+        };
+
+        var accountCollection = Substitute.For<ILiteCollection<AccountEntity>>();
+        accountCollection.FindAll().Returns(accounts);
+        _localDatabase.GetAccounts().Returns(accountCollection);
+
+        var cacheCollection = Substitute.For<ILiteCollection<AccountCacheEntity>>();
+        cacheCollection.FindAll().Returns(caches);
+        _localDatabase.GetAccountCaches().Returns(cacheCollection);
+
+        using var stream = new MemoryStream();
+        using var realPriceDatabase = new PriceDatabase(new Clock(), Substitute.For<INotificationPublisher>());
+        realPriceDatabase.OpenInMemoryDatabase(stream);
+
+        realPriceDatabase.GetBitcoinData().Insert(new BitcoinDataEntity
+        {
+            Date = new DateOnly(2010, 7, 18).ToValtDateTime(),
+            Price = 0.05m
+        });
+        realPriceDatabase.GetBitcoinData().Insert(new BitcoinDataEntity
+        {
+            Date = new DateOnly(2024, 1, 15).ToValtDateTime(),
+            Price = 50000m
+        });
+
+        var calculator = new NetWorthBtcProgressCalculator(_localDatabase, realPriceDatabase, _currencySettings);
+
+        var result = await calculator.CalculateProgressAsync(input);
+
+        Assert.That(result.Progress, Is.EqualTo(50m));
+        var updated = (NetWorthBtcGoalType)result.UpdatedGoalType;
+        Assert.That(updated.CalculatedSats, Is.EqualTo(50_000_000L));
     }
 
     private void SetupDatabase(

@@ -18,12 +18,21 @@
     <UserControl.Resources>
         <helpers:BindingProxy x:Key="ViewModelProxy" Data="{Binding}" />
     </UserControl.Resources>
-    <Grid RowDefinitions="100, *">
-        <Grid Grid.Row="0" Margin="10" ColumnDefinitions="*, 260, *">
-            <StackPanel Grid.Column="0" Margin="10" Orientation="Horizontal">
+    <Grid RowDefinitions="56, *">
+        <Grid Grid.Row="0" Margin="0, 0, 0, 8" ColumnDefinitions="*, Auto, *">
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Center">
+                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                           Text="&#xE8B6;"
+                           FontSize="{DynamicResource FontSizeLarge}"
+                           Foreground="{DynamicResource Text300Brush}"
+                           VerticalAlignment="Center" />
                 <AutoCompleteBox x:Name="SearchBox"
-                                 Width="200" PlaceholderText="{x:Static local:language.Transactions_EnterSearchTerm}"
-                                 Margin="0, 14, 0, 0"
+                                 Width="220"
+                                 VerticalAlignment="Center"
+                                 PlaceholderText="{x:Static local:language.Transactions_EnterSearchTerm}"
                                  Text="{Binding SearchTerm, Mode=TwoWay}"
                                  SelectionChanged="SearchBox_OnSelectionChanged"
                                  TextChanged="SearchBox_OnTextChanged">
@@ -37,17 +46,31 @@
                 </AutoCompleteBox>
             </StackPanel>
             <userControls:DateCalendarSelector Grid.Column="1"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
                                                Date="{Binding FilterMainDate}"
                                                Range="{Binding FilterRange}" />
-            <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal">
+            <StackPanel Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
                 <Button Command="{Binding AddTransactionCommand}"
-                        ToolTip.Tip="{x:Static local:language.Transactions_AddTransaction_ToolTip}"
-                        Content="{x:Static local:language.Transactions_AddTransaction}" />
+                        ToolTip.Tip="{x:Static local:language.Transactions_AddTransaction_ToolTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                   Text="&#xE145;"
+                                   FontSize="{DynamicResource FontSizeMedium}"
+                                   VerticalAlignment="Center"
+                                   Padding="0" />
+                        <TextBlock Text="{x:Static local:language.Transactions_AddTransaction}"
+                                   VerticalAlignment="Center"
+                                   Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
         <DataGrid Grid.Row="1"
                   x:Name="MainGrid"
-                  Margin="10"
                   GridLinesVisibility="All"
                   ItemsSource="{Binding Transactions}"
                   SelectionMode="Extended"
@@ -60,7 +83,10 @@
                                         SortMemberPath="Date" Tag="Date" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <TextBlock Classes="only-text" Text="{Binding Date}" Foreground="{Binding LineColor}"></TextBlock>
+                            <TextBlock Classes="only-text"
+                                       FontFamily="{DynamicResource GeistMono}"
+                                       Text="{Binding Date}"
+                                       Foreground="{Binding LineColor}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -68,20 +94,23 @@
                                         SortMemberPath="Name" Tag="Name" Width="*">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <TextBlock Classes="only-text" Text="{Binding Name}" Foreground="{Binding LineColor}"></TextBlock>
+                            <TextBlock Classes="only-text"
+                                       Text="{Binding Name}"
+                                       Foreground="{Binding LineColor}" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="{x:Static local:language.Transactions_Columns_Category}" Tag="Category" Width="150">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock
                                     Classes="icon"
                                     Text="{Binding CategoryIcon.Unicode}"
                                     Foreground="{Binding CategoryIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
-                                <TextBlock Classes="icon-text" Text="{Binding CategoryName}"
+                                <TextBlock Classes="icon-text"
+                                           Text="{Binding CategoryName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
                             </StackPanel>
@@ -91,7 +120,9 @@
                 <DataGridTemplateColumn Header="{Binding AmountHeader}" Tag="Amount" Width="120">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <TextBlock Classes="only-text" Text="{Binding FormattedSummarizedAmount}"
+                            <TextBlock Classes="only-text"
+                                       FontFamily="{DynamicResource GeistMono}"
+                                       Text="{Binding FormattedSummarizedAmount}"
                                        Foreground="{Binding AmountColor}">
                             </TextBlock>
                         </DataTemplate>
@@ -101,13 +132,14 @@
                                         Header="{x:Static local:language.Transactions_Columns_OriginAccount}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock
                                     Classes="icon"
                                     Text="{Binding FromAccountIcon.Unicode}"
                                     Foreground="{Binding FromAccountIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
-                                <TextBlock Classes="icon-text" Text="{Binding FromAccountName}"
+                                <TextBlock Classes="icon-text"
+                                           Text="{Binding FromAccountName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
                             </StackPanel>
@@ -118,13 +150,14 @@
                                         Header="{x:Static local:language.Transactions_Columns_TargetAccount}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock
                                     Classes="icon"
                                     Text="{Binding ToAccountIcon.Unicode}"
                                     Foreground="{Binding ToAccountIcon.Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}">
                                 </TextBlock>
-                                <TextBlock Classes="icon-text" Text="{Binding ToAccountName}"
+                                <TextBlock Classes="icon-text"
+                                           Text="{Binding ToAccountName}"
                                            Foreground="{Binding LineColor}">
                                 </TextBlock>
                             </StackPanel>
@@ -135,8 +168,10 @@
                                         Header="{x:Static local:language.Transactions_Columns_Sats}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <StackPanel Orientation="Horizontal" >
-                                <TextBlock Classes="only-text" Text="{Binding DisplaySatAmount}"
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="only-text"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           Text="{Binding DisplaySatAmount}"
                                            Foreground="{Binding SatAmountLineColor}">
                                 </TextBlock>
                             </StackPanel>
@@ -147,8 +182,10 @@
                                         Header="{x:Static local:language.Transactions_Columns_SatsPriceToday}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <StackPanel Orientation="Horizontal" >
-                                <TextBlock Classes="only-text" Text="{Binding AutoSatAmountCurrentPrice}"
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="only-text"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           Text="{Binding AutoSatAmountCurrentPrice}"
                                            Foreground="{Binding AutoSatLineColor}">
                                 </TextBlock>
                             </StackPanel>
@@ -159,7 +196,8 @@
                                         Header="{x:Static local:language.Transactions_Columns_Notes}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="models1:TransactionViewModel">
-                            <TextBlock Classes="only-text" Text="{Binding Notes}"
+                            <TextBlock Classes="only-text"
+                                       Text="{Binding Notes}"
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip.Tip="{Binding Notes}"
                                        Foreground="{Binding LineColor}">
@@ -174,35 +212,59 @@
                               IsVisible="{Binding IsSingleItemSelected}"
                               Command="{Binding EditTransactionCommand}"
                               CommandParameter="{Binding SelectedTransaction}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{x:Static local:language.Transactions_Menu_Copy}"
                               IsVisible="{Binding IsSingleItemSelected}"
                               Command="{Binding CopyTransactionCommand}"
                               CommandParameter="{Binding SelectedTransaction}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE14D;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{x:Static local:language.Transactions_Menu_RenameAll}"
                               IsVisible="{Binding !IsSingleItemSelected}"
                               Command="{Binding ChangeNamesAndCategoriesCommand}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{x:Static local:language.Transactions_Menu_ChangeCategory}"
                               IsVisible="{Binding !IsSingleItemSelected}"
                               Command="{Binding ChangeCategoriesCommand}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE574;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{x:Static local:language.Transactions_Menu_Delete}"
                               Command="{Binding DeleteTransactionCommand}"
                               CommandParameter="{Binding SelectedTransaction}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE872;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{Binding BindToFixedExpenseCaption}"
                               IsVisible="{Binding CanBindToFixedExpense}"
                               Command="{Binding BindToFixedExpenseCommand}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE157;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{Binding UnbindToFixedExpenseCaption}"
                               IsVisible="{Binding CanUnbindFromFixedExpense}"
                               Command="{Binding UnbindFromFixedExpenseCommand}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE16F;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Header="{x:Static local:language.Transactions_Menu_SendToAvgPrice}"
                               IsVisible="{Binding CanSendToAvgPrice}"
                               ItemsSource="{Binding MatchingAvgPriceProfiles}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8E5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                         <MenuItem.Styles>
                             <Style Selector="MenuItem > MenuItem" x:DataType="avgPriceDtos:AvgPriceProfileDTO">
                                 <Setter Property="Header" Value="{Binding Name}"/>
@@ -216,6 +278,9 @@
                               IsVisible="{Binding IsSingleItemSelected}"
                               Command="{Binding AnalyzeSpendingEvolutionCommand}"
                               CommandParameter="{Binding SelectedTransaction}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8E5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </MenuItem.Icon>
                     </MenuItem>
 
                 </ContextMenu>

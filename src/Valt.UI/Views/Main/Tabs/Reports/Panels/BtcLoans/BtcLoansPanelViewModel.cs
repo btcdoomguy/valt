@@ -48,7 +48,7 @@ public partial class BtcLoansPanelViewModel : DashboardPanelViewModel, IBtcLoans
     {
         try
         {
-            IsLoading = true;
+            await RunOnUiThreadAsync(() => IsLoading = true);
 
             var fiatRates = _ratesState.FiatRates;
             var btcPrice = _ratesState.BitcoinPrice;
@@ -57,8 +57,11 @@ public partial class BtcLoansPanelViewModel : DashboardPanelViewModel, IBtcLoans
 
             if (fiatRates is null || !btcPrice.HasValue)
             {
-                IsVisible = false;
-                IsLoading = false;
+                await RunOnUiThreadAsync(() =>
+                {
+                    IsVisible = false;
+                    IsLoading = false;
+                });
                 return;
             }
 
@@ -73,8 +76,11 @@ public partial class BtcLoansPanelViewModel : DashboardPanelViewModel, IBtcLoans
 
             if (!dto.HasActiveLoans)
             {
-                IsVisible = false;
-                IsLoading = false;
+                await RunOnUiThreadAsync(() =>
+                {
+                    IsVisible = false;
+                    IsLoading = false;
+                });
                 return;
             }
 
@@ -126,17 +132,20 @@ public partial class BtcLoansPanelViewModel : DashboardPanelViewModel, IBtcLoans
                     TooltipContent.Text(string.Format(CultureInfo.InvariantCulture, language.Reports_BtcLoans_NextRepayment_Tooltip, dto.NextRepaymentLoanName))));
             }
 
-            SetData(language.Reports_BtcLoans_Title, rows, "\uE227");
-            IsVisible = true;
+            await RunOnUiThreadAsync(() =>
+            {
+                SetData(language.Reports_BtcLoans_Title, rows, "\uE227");
+                IsVisible = true;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating BTC loans data");
-            IsVisible = false;
+            await RunOnUiThreadAsync(() => IsVisible = false);
         }
         finally
         {
-            IsLoading = false;
+            await RunOnUiThreadAsync(() => IsLoading = false);
         }
     }
 

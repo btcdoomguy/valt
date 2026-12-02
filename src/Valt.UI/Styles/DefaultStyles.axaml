@@ -96,7 +96,7 @@
          ═══════════════════════════════════════════════════════════════════════════════ -->
 
     <Style Selector="Window">
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
         <Setter Property="FontFamily" Value="{DynamicResource GeistMono}" />
         <Setter Property="Background" Value="{DynamicResource Background800Brush}" />
@@ -105,7 +105,8 @@
 
     <Style Selector="Window > Border">
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Background900Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
+        <Setter Property="Background" Value="{DynamicResource Background800Brush}" />
     </Style>
 
     <!-- Modal dialog container - visible border for chromeless windows -->
@@ -113,7 +114,17 @@
         <Setter Property="Background" Value="{DynamicResource Background800Brush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!-- Reusable card surface -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource Background800Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Background600Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12" />
     </Style>
 
     <!-- About window uses Mono font -->
@@ -135,7 +146,8 @@
     </Style>
 
     <Style Selector="TextBlock.titlebar-text">
-        <Setter Property="Padding" Value="0, 4, 0, 0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
     </Style>
 
     <!-- Material Design icon styling for TextBlocks -->
@@ -162,7 +174,7 @@
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
         <Setter Property="CaretBrush" Value="{DynamicResource Accent400Brush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource Accent600Brush}" />
     </Style>
@@ -171,7 +183,7 @@
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
@@ -204,14 +216,14 @@
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="AutoCompleteBox /template/ Border#PART_Border">
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="AutoCompleteBox:pointerover /template/ Border#PART_Border">
@@ -282,7 +294,7 @@
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="ComboBox:pointerover /template/ Border#Background">
@@ -508,17 +520,18 @@
     </Style>
 
     <Style Selector="NumericUpDown">
+        <Setter Property="FontFamily" Value="{DynamicResource GeistMono}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="NumericUpDown /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="NumericUpDown:pointerover /template/ Border#PART_BorderElement">
@@ -621,7 +634,10 @@
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Accent400Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Style Selector="^ StackPanel > TextBlock">
+            <Setter Property="Margin" Value="0, -1" />
+        </Style>
         <Style Selector="^ /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
@@ -635,6 +651,27 @@
             <Setter Property="Background" Value="{DynamicResource Accent800Brush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Accent300Brush}" />
             <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Accent900Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent400Brush}" />
+        </Style>
+    </Style>
+
+    <!-- Secondary neutral surface button -->
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Background600Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Background500Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
         </Style>
     </Style>
 
@@ -659,9 +696,16 @@
     <Style Selector="Button.delete-button">
         <Setter Property="Background" Value="{DynamicResource SemanticNegative600Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource SemanticNegative300Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Style Selector="^:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SemanticNegative700Brush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource SemanticNegative200Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemanticNegative800Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SemanticNegative300Brush}" />
         </Style>
     </Style>
 
@@ -889,11 +933,15 @@
 
     <Style Selector="Button.titlebar">
         <Setter Property="FontFamily" Value="{DynamicResource MaterialDesign}" />
-        <Setter Property="FontSize" Value="{DynamicResource FontSizeXLarge}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="Width" Value="30" />
-        <Setter Property="Padding" Value="6, 0, 0, 2" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Height" Value="29" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Style Selector="^ /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
@@ -906,24 +954,37 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="^:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+            <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         </Style>
     </Style>
 
     <Style Selector="Button.titlebar.close">
         <Setter Property="Content" Value="&#xE5CD;" />
         <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="0,5,0,0" />
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SemanticNegative600Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+        </Style>
     </Style>
 
     <Style Selector="Button.titlebar.maximize">
         <Setter Property="Content" Value="&#xEB54;" />
         <Setter Property="BorderThickness" Value="0" />
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        </Style>
     </Style>
 
     <Style Selector="Button.titlebar.minimize">
         <Setter Property="Content" Value="&#xE931;" />
         <Setter Property="BorderThickness" Value="0" />
+        <Style Selector="^:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        </Style>
     </Style>
 
     <!-- ═══════════════════════════════════════════════════════════════════════════════
@@ -1096,13 +1157,18 @@
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
     </Style>
 
     <!-- DataGrid cell foreground - ensure text is visible -->
     <Style Selector="DataGridCell">
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        <Setter Property="MinHeight" Value="34" />
+    </Style>
+
+    <Style Selector="DataGridRow">
+        <Setter Property="MinHeight" Value="34" />
     </Style>
 
     <!-- Alternating row colors -->
@@ -1141,48 +1207,59 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     </Style>
 
+    <!-- DataGrid column header row background (placed on presenter so adjacent headers cannot occlude right-edge VerticalSeparator on fractional-pixel layout rounding) -->
+    <Style Selector="DataGridColumnHeadersPresenter">
+        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+    </Style>
+
     <!-- DataGrid column header styling - override template to remove sort icon reserved space -->
     <Style Selector="DataGridColumnHeader">
-        <Setter Property="Background" Value="{DynamicResource Background600Brush}" />
-        <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
+        <Setter Property="BorderThickness" Value="0, 0, 0, 1" />
+        <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Padding" Value="4, 6" />
+        <Setter Property="Padding" Value="10, 8" />
         <Setter Property="SeparatorBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Grid Name="PART_ColumnHeaderRoot"
-                      Background="{TemplateBinding Background}">
-                    <!-- Content area - no reserved sort icon space -->
-                    <Grid HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                          Margin="{TemplateBinding Padding}">
-                        <ContentPresenter Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    </Grid>
-                    <!-- Column separator - overlaid at right edge -->
-                    <Rectangle Name="VerticalSeparator"
-                               Width="1"
+                <Border Name="PART_ColumnHeaderRoot"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                    <Grid>
+                        <!-- Content area - no reserved sort icon space -->
+                        <Grid HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Margin="{TemplateBinding Padding}">
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                        <!-- Column separator - overlaid at right edge -->
+                        <Rectangle Name="VerticalSeparator"
+                                   Width="1"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Stretch"
+                                   Fill="{TemplateBinding SeparatorBrush}"
+                                   IsVisible="{TemplateBinding AreSeparatorsVisible}" />
+                        <!-- Resize gripper - overlaid at right edge -->
+                        <Thumb Name="PART_ResizeGripper"
+                               Width="8"
                                HorizontalAlignment="Right"
-                               VerticalAlignment="Stretch"
-                               Fill="{TemplateBinding SeparatorBrush}"
-                               IsVisible="{TemplateBinding AreSeparatorsVisible}" />
-                    <!-- Resize gripper - overlaid at right edge -->
-                    <Thumb Name="PART_ResizeGripper"
-                           Width="8"
-                           HorizontalAlignment="Right"
-                           Margin="0,0,-4,0"
-                           Background="Transparent"
-                           Cursor="SizeWestEast"
-                           IsVisible="{Binding $parent[DataGrid].CanUserResizeColumns}" />
-                </Grid>
+                               Margin="0,0,-4,0"
+                               Background="Transparent"
+                               Cursor="SizeWestEast"
+                               IsVisible="{Binding $parent[DataGrid].CanUserResizeColumns}" />
+                    </Grid>
+                </Border>
             </ControlTemplate>
         </Setter>
     </Style>
 
     <!-- Disable hover effect on column headers -->
-    <Style Selector="DataGridColumnHeader:pointerover /template/ Grid#PART_ColumnHeaderRoot">
-        <Setter Property="Background" Value="{DynamicResource Background600Brush}" />
+    <Style Selector="DataGridColumnHeader:pointerover /template/ Border#PART_ColumnHeaderRoot">
+        <Setter Property="Background" Value="Transparent" />
     </Style>
 
     <Style Selector="DataGridCell TextBlock">
@@ -1207,17 +1284,18 @@
          ═══════════════════════════════════════════════════════════════════════════════ -->
 
     <Style Selector="CalendarDatePicker">
+        <Setter Property="FontFamily" Value="{DynamicResource GeistMono}" />
         <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="CalendarDatePicker /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{DynamicResource Background900Brush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="5" />
     </Style>
 
     <Style Selector="CalendarDatePicker:pointerover /template/ Border#PART_BorderElement">
@@ -1641,11 +1719,12 @@
 
     <Style Selector="Expander.section">
         <Setter Property="Margin" Value="0, 0, 0, 12" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <Style Selector="TextBlock.section-header">
         <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Padding" Value="0" />

@@ -22,7 +22,7 @@
     <Design.DataContext>
         <statusDisplay:JobLogViewerViewModel />
     </Design.DataContext>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <userControls:CustomTitleBar Grid.Row="0" Title="{Binding Title}" TitleBarPressed="CustomTitleBarButtonPressed"
                                          CloseClick="CustomTitleBarCloseClicked" />

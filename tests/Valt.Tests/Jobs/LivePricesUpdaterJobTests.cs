@@ -41,7 +41,13 @@ public class LivePricesUpdaterJobTests : IntegrationTest
             InitialAmount = 5000m
         });
 
-        // Seed price data
+        // Seed price data (insert older 2010 seed record first, then newer 2023 record)
+        _priceDatabase.GetBitcoinData().Insert(new BitcoinDataEntity
+        {
+            Date = new DateOnly(2010, 7, 18).ToValtDateTime(),
+            Price = 0.05m
+        });
+
         _priceDatabase.GetBitcoinData().Insert(new BitcoinDataEntity
         {
             Date = new DateOnly(2023, 1, 1).ToValtDateTime(),
@@ -53,6 +59,13 @@ public class LivePricesUpdaterJobTests : IntegrationTest
             Currency = FiatCurrency.Usd.Code,
             Date = new DateOnly(2023, 1, 1).ToValtDateTime(),
             Price = 1m
+        });
+
+        _priceDatabase.GetFiatData().Insert(new FiatDataEntity
+        {
+            Currency = FiatCurrency.Brl.Code,
+            Date = new DateOnly(2010, 7, 18).ToValtDateTime(),
+            Price = 1.75m
         });
 
         _priceDatabase.GetFiatData().Insert(new FiatDataEntity
@@ -92,9 +105,21 @@ public class LivePricesUpdaterJobTests : IntegrationTest
 
         Assert.That(receivedValue, Is.Not.Null);
         Assert.That(receivedValue!.IsUpToDate, Is.False);
-        Assert.That(receivedValue.Btc.Items, Has.Some.Matches<BtcPrice.Item>(x => x.CurrencyCode == FiatCurrency.Usd.Code));
+        Assert.That(receivedValue.Btc.Items, Has.Some.Matches<BtcPrice.Item>(x =>
+            x.CurrencyCode == FiatCurrency.Usd.Code && x.Price == 10000m));
+        Assert.That(receivedValue.Btc.Items, Has.None.Matches<BtcPrice.Item>(x => x.Price == 0.05m));
         Assert.That(receivedValue.Fiat.Items, Has.Some.Matches<FiatUsdPrice.Item>(x => x.Currency.Code == FiatCurrency.Usd.Code));
-        Assert.That(receivedValue.Fiat.Items, Has.Some.Matches<FiatUsdPrice.Item>(x => x.Currency.Code == FiatCurrency.Brl.Code));
+        Assert.That(receivedValue.Fiat.Items, Has.Some.Matches<FiatUsdPrice.Item>(x =>
+            x.Currency.Code == FiatCurrency.Brl.Code && x.Price == 5m));
+    }
+
+    [Test]
+    public void Indicator_HttpClient_Should_Have_10_Second_Timeout()
+    {
+        var httpClientFactory = _serviceProvider.GetRequiredService<IHttpClientFactory>();
+        using var client = httpClientFactory.CreateClient(HttpClientNames.Indicator);
+
+        Assert.That(client.Timeout, Is.EqualTo(TimeSpan.FromSeconds(10)));
     }
 
     [Test]

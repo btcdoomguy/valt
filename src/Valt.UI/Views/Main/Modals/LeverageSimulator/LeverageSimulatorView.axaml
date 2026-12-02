@@ -51,7 +51,7 @@
     <Design.DataContext>
         <vm:LeverageSimulatorViewModel />
     </Design.DataContext>
-    <Border Name="MainBorder" Focusable="True">
+    <Border Name="MainBorder" Classes="modal-container" Focusable="True">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.LeverageSimulator_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"

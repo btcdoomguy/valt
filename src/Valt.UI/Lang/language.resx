@@ -306,7 +306,7 @@
         <value>Enter search term...</value>
     </data>
     <data name="Transactions.AddTransaction" xml:space="preserve">
-        <value>+ Add transaction</value>
+        <value>Add transaction</value>
     </data>
     <data name="Transactions.Columns.Date" xml:space="preserve">
         <value>Date</value>

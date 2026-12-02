@@ -25,7 +25,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <userControls:CustomTitleBar Grid.Row="0" Title="{Binding WindowTitle}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -61,13 +61,23 @@
                     Margin="10"
                     Padding="10">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-                    <Button Content="{x:Static lang:language.OkButton}"
-                            Command="{Binding OkCommand}"
-                            Classes="primary"
-                            Width="100" />
-                    <Button Content="{x:Static lang:language.CancelButton}"
+                    <Button Command="{Binding OkCommand}"
+                            HorizontalContentAlignment="Center"
+                            MinWidth="100">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static lang:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="secondary"
                             Command="{Binding CancelCommand}"
-                            Width="100" />
+                            HorizontalContentAlignment="Center"
+                            MinWidth="100">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static lang:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

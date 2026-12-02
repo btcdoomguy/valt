@@ -25,19 +25,96 @@
         <converters:WealthOverviewPeriodConverter x:Key="WealthOverviewPeriodConverter" />
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,*">
-        <Grid Grid.Row="0" IsVisible="{Binding !IsSecureModeEnabled}" Margin="0,8,16,0">
-            <Button Classes="transparent"
-                    Padding="4"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Command="{Binding OpenReportsCategoryFilterConfigCommand}"
-                    ToolTip.Tip="{x:Static lang:language.Reports_CategoryFilter_Tooltip}">
-                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8B8;" FontSize="18"
-                           Foreground="{DynamicResource Text300Brush}" />
-            </Button>
-        </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding !IsSecureModeEnabled}" Margin="0, 8, 0, 0">
         <StackPanel Margin="16">
+            <!-- Reports Action & Simulation Toolbar -->
+            <Border Classes="card" Margin="0,0,0,12" Padding="14,10" IsVisible="{Binding !IsSecureModeEnabled}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <!-- Left: Current / Simulated BTC Price & Simulation Badge -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource Background700Brush}"
+                                BorderBrush="{DynamicResource Background500Brush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,4"
+                                VerticalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                       Text="&#xEBC5;"
+                                       FontSize="15"
+                                       Foreground="{DynamicResource Accent200Brush}"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{x:Static lang:language.Reports_FixedPriceBar_CurrentPrice}"
+                                   VerticalAlignment="Center"
+                                   FontSize="{DynamicResource FontSizeSmall}"
+                                   Foreground="{DynamicResource Text300Brush}" />
+                        <TextBlock Text="{Binding CurrentBtcPriceFormatted}"
+                                   VerticalAlignment="Center"
+                                   FontFamily="{DynamicResource GeistMono}"
+                                   FontSize="{DynamicResource FontSizeMedium}"
+                                   Foreground="{DynamicResource Text100Brush}" />
+                        <Border Background="{DynamicResource WarningBrush}"
+                                CornerRadius="4"
+                                Padding="6,2"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsCustomPriceActive}">
+                            <TextBlock Text="SIMULAÇÃO"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource BackgroundBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: Simulation Actions & Category Filter -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Command="{Binding ResetFixedPriceCommand}"
+                                IsEnabled="{Binding IsCustomPriceActive}"
+                                Classes="secondary">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xF053;"
+                                           FontSize="{DynamicResource FontSizeMedium}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{x:Static lang:language.Reports_ResetButton}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding OpenFixedPriceConfigCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xEA4B;"
+                                           FontSize="{DynamicResource FontSizeMedium}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{Binding SimulateButtonText}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
+                        <Border Width="1"
+                                Height="20"
+                                Background="{DynamicResource Background600Brush}"
+                                Margin="4,0"
+                                VerticalAlignment="Center" />
+                        <Button Classes="secondary"
+                                Command="{Binding OpenReportsCategoryFilterConfigCommand}"
+                                ToolTip.Tip="{x:Static lang:language.Reports_CategoryFilter_Tooltip}">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE429;"
+                                           FontSize="{DynamicResource FontSizeMedium}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                                <TextBlock Text="{x:Static lang:language.Reports_ByCategories_Filters}"
+                                           VerticalAlignment="Center"
+                                           Padding="0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!--Summary-->
             <Expander Classes="section" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" IsExpanded="True">
                 <Expander.Header>
@@ -48,42 +125,6 @@
                 </Expander.Header>
                 
                 <StackPanel>
-                    <!-- Fixed Price Bar -->
-                    <Border Classes="card" Margin="0,0,0,12" IsVisible="{Binding !IsSecureModeEnabled}">
-                        <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" Margin="12,8">
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                <Border Background="{DynamicResource WarningBrush}" 
-                                        CornerRadius="4" 
-                                        Padding="4,2" 
-                                        IsVisible="{Binding IsCustomPriceActive}">
-                                    <TextBlock Text="SIMULAÇÃO" 
-                                               FontSize="10" 
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource BackgroundBrush}" />
-                                </Border>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="24,0">
-                                <TextBlock Text="{x:Static lang:language.Reports_FixedPriceBar_CurrentPrice}" 
-                                           VerticalAlignment="Center"
-                                           FontSize="{DynamicResource FontSizeSmall}"
-                                           Foreground="{DynamicResource Text300Brush}" />
-                                <TextBlock Text="{Binding CurrentBtcPriceFormatted}" 
-                                           VerticalAlignment="Center"
-                                           FontSize="{DynamicResource FontSizeMedium}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource Text100Brush}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="24,0,0,0">
-                                <Button Content="{x:Static lang:language.Reports_ResetButton}"
-                                        Command="{Binding ResetFixedPriceCommand}"
-                                        IsEnabled="{Binding IsCustomPriceActive}"
-                                        Classes="secondary" />
-                                <Button Content="{Binding SimulateButtonText}"
-                                        Command="{Binding OpenFixedPriceConfigCommand}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    
                     <reports1:DashboardGridPanel>
                     <!-- Wealth Dashboard -->
                     <Grid MinHeight="150"
@@ -216,10 +257,10 @@
                     </StackPanel>
                     <Grid MinHeight="500">
                         <Border Background="{DynamicResource Background900Brush}"
-                                BorderBrush="{DynamicResource Background700Brush}"
+                                BorderBrush="{DynamicResource Background600Brush}"
                                 BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="10"
+                                CornerRadius="6"
+                                Padding="14"
                                 IsVisible="{Binding !IsWealthOverviewLoading}">
                             <avalonia:CartesianChart
                                 x:Name="WealthOverviewChart"
@@ -246,10 +287,10 @@
                 </StackPanel>
             </Expander>
             <!--Monthly totals group-->
-            <Border BorderBrush="{DynamicResource Background700Brush}"
+            <Border BorderBrush="{DynamicResource Background600Brush}"
                     BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="12"
+                    CornerRadius="6"
+                    Padding="14"
                     Background="{DynamicResource Background800Brush}">
                 <StackPanel>
                     <userControls:DateCalendarSelector HorizontalContentAlignment="Center"
@@ -286,14 +327,18 @@
                                         IsReadOnly="True">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{x:Static lang:language.Reports_MonthlyTotals_Date}"
+                                                                FontFamily="{DynamicResource GeistMono}"
                                                                 Binding="{Binding MonthYearFormatted}">
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Bitcoin" Binding="{Binding BtcTotalFormatted}"></DataGridTextColumn>
+                                            <DataGridTextColumn Header="Bitcoin"
+                                                                FontFamily="{DynamicResource GeistMono}"
+                                                                Binding="{Binding BtcTotalFormatted}"></DataGridTextColumn>
                                             <DataGridTemplateColumn
                                                 Header="{x:Static lang:language.Reports_MonthlyTotals_PreviousMonth}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding BtcMonthlyChangeFormatted}"
                                                                    Foreground="{Binding BtcMonthlyChangeColor}">
                                                         </TextBlock>
@@ -305,6 +350,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding BtcYearlyChangeFormatted}"
                                                                    Foreground="{Binding BtcYearlyChangeColor}">
                                                         </TextBlock>
@@ -313,10 +359,12 @@
                                             </DataGridTemplateColumn>
                                             <DataGridTextColumn
                                                 Header="{x:Static lang:language.Reports_MonthlyTotals_AssetsColumn}"
+                                                FontFamily="{DynamicResource GeistMono}"
                                                 Binding="{Binding AssetsTotalFormatted}">
                                             </DataGridTextColumn>
                                             <DataGridTextColumn
                                                 Header="{x:Static lang:language.Reports_MonthlyTotals_TotalWealth}"
+                                                FontFamily="{DynamicResource GeistMono}"
                                                 Binding="{Binding FiatTotalIncludingAssetsFormatted}">
                                             </DataGridTextColumn>
                                             <DataGridTemplateColumn
@@ -324,6 +372,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding FiatMonthlyChangeFormatted}"
                                                                    Foreground="{Binding FiatMonthlyChangeColor}">
                                                         </TextBlock>
@@ -335,6 +384,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding FiatYearlyChangeFormatted}"
                                                                    Foreground="{Binding FiatYearlyChangeColor}">
                                                         </TextBlock>
@@ -344,7 +394,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_AllIncomeInFiat}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding AllIncomeInFiatFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding AllIncomeInFiatFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -352,7 +404,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_AllExpensesInFiat}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding AllExpensesInFiatFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding AllExpensesInFiatFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -360,7 +414,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_Income}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding IncomeFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding IncomeFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -368,7 +424,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_Expenses}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding ExpensesFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding ExpensesFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -377,6 +435,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding BitcoinPurchasedFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
@@ -385,7 +444,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_BitcoinSold}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding BitcoinSoldFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding BitcoinSoldFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -393,7 +454,9 @@
                                             <DataGridTemplateColumn Header="{x:Static lang:language.Reports_MonthlyTotals_BitcoinIncome}">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
-                                                        <TextBlock Classes="only-text" Text="{Binding BitcoinIncomeFormatted}">
+                                                        <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
+                                                                   Text="{Binding BitcoinIncomeFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -402,6 +465,7 @@
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate DataType="models:MonthlyReportItemViewModel">
                                                         <TextBlock Classes="only-text"
+                                                                   FontFamily="{DynamicResource GeistMono}"
                                                                    Text="{Binding BitcoinExpensesFormatted}">
                                                         </TextBlock>
                                                     </DataTemplate>
@@ -416,10 +480,10 @@
                             </Grid>
                             <Grid MinHeight="500">
                                 <Border Background="{DynamicResource Background900Brush}"
-                                        BorderBrush="{DynamicResource Background700Brush}"
+                                        BorderBrush="{DynamicResource Background600Brush}"
                                         BorderThickness="1"
-                                        CornerRadius="4"
-                                        Padding="10"
+                                        CornerRadius="6"
+                                        Padding="14"
                                         IsVisible="{Binding !IsMonthlyTotalsLoading}">
                                     <avalonia:CartesianChart
                                         x:Name="MonthlyTotalsChart"
@@ -483,10 +547,10 @@
                                     </Border>
                                     <Panel IsVisible="{Binding !HasNoFixedExpenses}">
                                         <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background700Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="10"
+                                                CornerRadius="6"
+                                                Padding="14"
                                                 IsVisible="{Binding !IsFixedVsVariableEmpty}">
                                             <avalonia:CartesianChart
                                                 x:Name="FixedVsVariableChart"
@@ -543,10 +607,10 @@
                                 <Panel IsVisible="{Binding !IsBtcMetricsLoading}">
                                     <Panel IsVisible="{Binding !IsBtcMetricsError}">
                                         <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background700Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="10"
+                                                CornerRadius="6"
+                                                Padding="14"
                                                 IsVisible="{Binding !IsBtcMetricsEmpty}">
                                             <avalonia:CartesianChart
                                                 x:Name="BtcDenominatedMetricsChart"
@@ -627,10 +691,10 @@
                                 <Panel IsVisible="{Binding !IsStackVelocityLoading}">
                                     <Panel IsVisible="{Binding !IsStackVelocityError}">
                                         <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background700Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="10"
+                                                CornerRadius="6"
+                                                Padding="14"
                                                 IsVisible="{Binding !IsStackVelocityEmpty}">
                                             <avalonia:CartesianChart
                                                 x:Name="StackVelocityChart"
@@ -712,10 +776,10 @@
                                 <Panel IsVisible="{Binding !IsLoanReportsLoading}">
                                     <Panel IsVisible="{Binding !IsLoanReportsError}">
                                         <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background700Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="10"
+                                                CornerRadius="6"
+                                                Padding="14"
                                                 IsVisible="{Binding !IsLoanReportsEmpty}">
                                             <avalonia:CartesianChart
                                                 x:Name="LoanCostChart"
@@ -785,10 +849,10 @@
                                 <Panel IsVisible="{Binding !IsLoanReportsLoading}">
                                     <Panel IsVisible="{Binding !IsLoanReportsError}">
                                         <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background700Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
                                                 BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="10"
+                                                CornerRadius="6"
+                                                Padding="14"
                                                 IsVisible="{Binding !IsLoanReportsEmpty}">
                                             <avalonia:CartesianChart
                                                 x:Name="LiquidationDistanceChart"
@@ -881,11 +945,11 @@
                     <Grid ColumnDefinitions="300, *" MinHeight="600">
                         <Border Grid.Column="0"
                                 Background="{DynamicResource Background900Brush}"
-                                BorderBrush="{DynamicResource Background700Brush}"
+                                BorderBrush="{DynamicResource Background600Brush}"
                                 BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="10"
-                                Margin="0, 0, 10, 0">
+                                CornerRadius="6"
+                                Padding="14"
+                                Margin="0, 0, 12, 0">
                             <StackPanel Orientation="Vertical" Spacing="10">
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0"
@@ -932,13 +996,14 @@
                                            Margin="0,0,0,8" />
                                 <Panel>
                                     <Border Background="{DynamicResource Background900Brush}"
-                                            BorderBrush="{DynamicResource Background700Brush}"
+                                            BorderBrush="{DynamicResource Background600Brush}"
                                             BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="10"
+                                            CornerRadius="6"
+                                            Padding="14"
                                             IsVisible="{Binding !IsSpendingByCategoriesLoading}">
                                         <StackPanel Orientation="Vertical">
                                             <TextBlock Text="{Binding ExpensesByCategoryChartData.TotalText}"
+                                                       FontFamily="{DynamicResource GeistMono}"
                                                        FontSize="{DynamicResource FontSizeMedium}"
                                                        Foreground="{DynamicResource Text200Brush}"
                                                        HorizontalAlignment="Right"
@@ -972,13 +1037,14 @@
                                            Margin="0,0,0,8" />
                                 <Panel>
                                     <Border Background="{DynamicResource Background900Brush}"
-                                            BorderBrush="{DynamicResource Background700Brush}"
+                                            BorderBrush="{DynamicResource Background600Brush}"
                                             BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="10"
+                                            CornerRadius="6"
+                                            Padding="14"
                                             IsVisible="{Binding !IsIncomeByCategoriesLoading}">
                                         <StackPanel Orientation="Vertical">
                                             <TextBlock Text="{Binding IncomeByCategoryChartData.TotalText}"
+                                                       FontFamily="{DynamicResource GeistMono}"
                                                        FontSize="{DynamicResource FontSizeMedium}"
                                                        Foreground="{DynamicResource Text200Brush}"
                                                        HorizontalAlignment="Right"

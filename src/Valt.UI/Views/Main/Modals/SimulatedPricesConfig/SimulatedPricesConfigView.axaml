@@ -22,7 +22,7 @@
     <Design.DataContext>
         <simulatedPricesConfig:SimulatedPricesConfigViewModel />
     </Design.DataContext>
-    <Border>
+    <Border Classes="modal-container">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.SimulatedPrices_Config_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -105,13 +105,24 @@
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-                <Button Width="100" Content="{x:Static local:language.SaveButton}" HorizontalContentAlignment="Center"
+                <Button MinWidth="100" HorizontalContentAlignment="Center"
                         Command="{Binding SaveCommand}"
-                        IsDefault="True" />
-                <Button Width="100" Content="{x:Static local:language.CancelButton}"
+                        IsDefault="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.SaveButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="100"
+                        Classes="secondary"
                         HorizontalContentAlignment="Center"
                         Command="{Binding CancelCommand}"
-                        IsCancel="True" />
+                        IsCancel="True">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

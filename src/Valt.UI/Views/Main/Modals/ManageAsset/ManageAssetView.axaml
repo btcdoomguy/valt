@@ -25,7 +25,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <StackPanel Orientation="Vertical">
             <userControls:CustomTitleBar Title="{x:Static local:language.ManageAsset_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -81,12 +81,17 @@
                                                   SelectedValueBinding="{Binding Value}"
                                                   Width="160" />
                                         <Button Grid.Column="4"
-                                                Content="{x:Static local:language.ManageAsset_CheckSymbol}"
+                                                Classes="secondary"
                                                 Command="{Binding CheckSymbolCommand}"
                                                 IsVisible="{Binding ShowCheckSymbolButton}"
                                                 IsEnabled="{Binding !IsCheckingSymbol}"
-                                                Width="80"
-                                                HorizontalContentAlignment="Center" />
+                                                MinWidth="80"
+                                                HorizontalContentAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8B6;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                                <TextBlock Text="{x:Static local:language.ManageAsset_CheckSymbol}" VerticalAlignment="Center" Padding="0" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
                                     <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0"
                                                 IsVisible="{Binding SymbolValidationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -213,12 +218,17 @@
                                                   SelectedValueBinding="{Binding Value}"
                                                   Width="160" />
                                         <Button Grid.Column="4"
-                                                Content="{x:Static local:language.ManageAsset_CheckSymbol}"
+                                                Classes="secondary"
                                                 Command="{Binding CheckSymbolCommand}"
                                                 IsVisible="{Binding ShowCheckSymbolButton}"
                                                 IsEnabled="{Binding !IsCheckingSymbol}"
-                                                Width="80"
-                                                HorizontalContentAlignment="Center" />
+                                                MinWidth="80"
+                                                HorizontalContentAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8B6;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                                <TextBlock Text="{x:Static local:language.ManageAsset_CheckSymbol}" VerticalAlignment="Center" Padding="0" />
+                                            </StackPanel>
+                                        </Button>
                                     </Grid>
                                     <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,4,0,0"
                                                 IsVisible="{Binding SymbolValidationMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -376,10 +386,20 @@
                                                 VerticalAlignment="Top"
                                                 Spacing="10"
                                                 IsVisible="{Binding ShowLoanStateActions}">
-                                        <Button Content="{x:Static local:language.Assets_LoanStateHistory}"
-                                                Command="{Binding OpenLoanStateHistoryCommand}" />
-                                        <Button Content="{x:Static local:language.Assets_UpdateLoanState}"
-                                                Command="{Binding UpdateLoanStateCommand}" />
+                                        <Button Classes="secondary"
+                                                Command="{Binding OpenLoanStateHistoryCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE889;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                                <TextBlock Text="{x:Static local:language.Assets_LoanStateHistory}" VerticalAlignment="Center" Padding="0" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="secondary"
+                                                Command="{Binding UpdateLoanStateCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                                <TextBlock Text="{x:Static local:language.Assets_UpdateLoanState}" VerticalAlignment="Center" Padding="0" />
+                                            </StackPanel>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
 
@@ -592,8 +612,18 @@
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"
                         Margin="0, 0, 0, 0">
-                <Button Width="100" Content="{x:Static local:language.OkButton}" HorizontalContentAlignment="Center" Command="{Binding OkCommand}" />
-                <Button Width="100" Content="{x:Static local:language.CancelButton}" HorizontalContentAlignment="Center" Command="{Binding CancelCommand}" />
+                <Button MinWidth="100" HorizontalContentAlignment="Center" Command="{Binding OkCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="100" Classes="secondary" HorizontalContentAlignment="Center" Command="{Binding CancelCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
     </Border>

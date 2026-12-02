@@ -220,6 +220,14 @@ public class BtcLoansPanelViewModelTests
         var nextRepaymentRow = vm.Data.Rows.First(r => r.LeftText == language.Reports_BtcLoans_NextRepayment);
         var expectedDate = new DateOnly(2025, 2, 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
         Assert.That(nextRepaymentRow.RightText, Is.EqualTo($"{expectedDate} (17 days)"));
+        Assert.That(nextRepaymentRow.Tooltip, Is.Not.Null);
+        Assert.That(nextRepaymentRow.Tooltip!.Lines, Has.Count.EqualTo(1));
+
+        var avgLtvRow = vm.Data.Rows.First(r => r.LeftText == language.Reports_BtcLoans_AvgLtv);
+        Assert.That(avgLtvRow.Tooltip, Is.Not.Null);
+        Assert.That(avgLtvRow.Tooltip!.Lines[0].Runs[0].Text, Is.EqualTo(language.Reports_BtcLoans_AvgLtv_Tooltip));
+        Assert.That(closestLiquidationPriceRow.Tooltip, Is.Not.Null);
+        Assert.That(closestLiquidationPriceRow.Tooltip!.Lines[0].Runs[0].Text, Is.EqualTo(language.Reports_BtcLoans_ClosestLiquidationPrice_Tooltip));
     }
 
     [Test]

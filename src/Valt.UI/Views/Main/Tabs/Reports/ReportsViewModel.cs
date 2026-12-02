@@ -686,21 +686,25 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
                 }
             }
 
-            AllTimeHighData = new DashboardData(language.Reports_AllTimeHigh_Title, rows, Icon: "\uE8E5");
+            await RunOnUiThread(() =>
+            {
+                AllTimeHighData = new DashboardData(language.Reports_AllTimeHigh_Title, rows, Icon: "\uE8E5");
+                IsAllTimeHighLoading = false;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching all time high data");
-            AllTimeHighData = new DashboardData(language.Reports_AllTimeHigh_Title,
-                new ObservableCollection<RowItem>
-                {
-                    new(language.Error, ex.Message)
-                },
-                Icon: "\uE8E5");
-        }
-        finally
-        {
-            IsAllTimeHighLoading = false;
+            await RunOnUiThread(() =>
+            {
+                AllTimeHighData = new DashboardData(language.Reports_AllTimeHigh_Title,
+                    new ObservableCollection<RowItem>
+                    {
+                        new(language.Error, ex.Message)
+                    },
+                    Icon: "\uE8E5");
+                IsAllTimeHighLoading = false;
+            });
         }
     }
 
@@ -772,21 +776,25 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
 
             rows.Add(new RowItem(language.Reports_Statistics_WealthCoverage, statisticsData.WealthCoverageFormatted, TooltipContent.Text(language.Reports_Statistics_WealthCoverage_Tooltip)));
 
-            StatisticsData = new DashboardData(language.Reports_Statistics_Title, rows, Icon: "\uE4FC");
+            await RunOnUiThread(() =>
+            {
+                StatisticsData = new DashboardData(language.Reports_Statistics_Title, rows, Icon: "\uE4FC");
+                IsStatisticsLoading = false;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching statistics data");
-            StatisticsData = new DashboardData(language.Reports_Statistics_Title,
-                new ObservableCollection<RowItem>
-                    {
-                        new(language.Error, ex.Message)
-                    },
-                Icon: "\uE4FC");
-        }
-        finally
-        {
-            IsStatisticsLoading = false;
+            await RunOnUiThread(() =>
+            {
+                StatisticsData = new DashboardData(language.Reports_Statistics_Title,
+                    new ObservableCollection<RowItem>
+                        {
+                            new(language.Error, ex.Message)
+                        },
+                    Icon: "\uE4FC");
+                IsStatisticsLoading = false;
+            });
         }
     }
 

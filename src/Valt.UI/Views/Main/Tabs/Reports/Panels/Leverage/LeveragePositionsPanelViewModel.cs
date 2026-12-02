@@ -53,7 +53,7 @@ public partial class LeveragePositionsPanelViewModel : DashboardPanelViewModel, 
     {
         try
         {
-            IsLoading = true;
+            await RunOnUiThreadAsync(() => IsLoading = true);
 
             var assets = await _queryDispatcher.DispatchAsync(new GetVisibleAssetsQuery());
 
@@ -64,8 +64,11 @@ public partial class LeveragePositionsPanelViewModel : DashboardPanelViewModel, 
 
             if (leveragedPositions.Count == 0)
             {
-                IsVisible = false;
-                IsLoading = false;
+                await RunOnUiThreadAsync(() =>
+                {
+                    IsVisible = false;
+                    IsLoading = false;
+                });
                 return;
             }
 
@@ -190,17 +193,20 @@ public partial class LeveragePositionsPanelViewModel : DashboardPanelViewModel, 
                 rows.Add(new RowItem(language.Reports_LeveragePositions_BtcPriceToHitAth,
                     CurrencyDisplay.FormatFiat(requiredBtcPriceLeveraged.Value, fiatCurrency.Code)));
 
-            SetData(language.Reports_LeveragePositions_Title, rows, "\uEA0B");
-            IsVisible = true;
+            await RunOnUiThreadAsync(() =>
+            {
+                SetData(language.Reports_LeveragePositions_Title, rows, "\uEA0B");
+                IsVisible = true;
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating leverage positions data");
-            IsVisible = false;
+            await RunOnUiThreadAsync(() => IsVisible = false);
         }
         finally
         {
-            IsLoading = false;
+            await RunOnUiThreadAsync(() => IsLoading = false);
         }
     }
 

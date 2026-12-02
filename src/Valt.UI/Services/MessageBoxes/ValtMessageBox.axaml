@@ -18,14 +18,19 @@
         <StackPanel Orientation="Vertical" Margin="0">
             <!-- Title Bar -->
             <Border Background="{DynamicResource ModalTopBarBackground}"
+                    BorderBrush="{DynamicResource Background600Brush}"
+                    BorderThickness="0, 0, 0, 1"
+                    CornerRadius="5,5,0,0"
+                    ClipToBounds="True"
                     Height="30"
                     PointerPressed="TitleBar_OnPointerPressed">
                 <Grid>
                     <TextBlock x:Name="TitleText"
+                               Classes="titlebar-text"
                                Text=""
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               Foreground="{DynamicResource Text100Brush}" />
+                               Foreground="{DynamicResource TitleBarForegroundBrush}" />
                 </Grid>
             </Border>
 
@@ -54,6 +59,41 @@
                         HorizontalAlignment="Center"
                         Spacing="10"
                         Margin="0, 0, 0, 15">
+                <StackPanel.Styles>
+                    <Style Selector="Button.accent">
+                        <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="x:String">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </Setter>
+                    </Style>
+                    <Style Selector="Button:not(.accent)">
+                        <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Background500Brush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+                        <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="x:String">
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" Padding="0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </Setter>
+                    </Style>
+                    <Style Selector="Button:not(.accent):pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource Background600Brush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+                    </Style>
+                    <Style Selector="Button:not(.accent):pressed /template/ ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource Background500Brush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Background400Brush}" />
+                    </Style>
+                </StackPanel.Styles>
             </StackPanel>
         </StackPanel>
     </Border>

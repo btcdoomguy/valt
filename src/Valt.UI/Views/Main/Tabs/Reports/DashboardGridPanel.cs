@@ -10,13 +10,13 @@ namespace Valt.UI.Views.Main.Tabs.Reports;
 public class DashboardGridPanel : Panel
 {
     public static readonly StyledProperty<double> ItemWidthProperty =
-        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(ItemWidth), 320d);
+        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(ItemWidth), 340d);
 
     public static readonly StyledProperty<double> HorizontalSpacingProperty =
-        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(HorizontalSpacing), 10d);
+        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(HorizontalSpacing), 12d);
 
     public static readonly StyledProperty<double> VerticalSpacingProperty =
-        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(VerticalSpacing), 10d);
+        AvaloniaProperty.Register<DashboardGridPanel, double>(nameof(VerticalSpacing), 12d);
 
     public static readonly StyledProperty<int> MinColumnsProperty =
         AvaloniaProperty.Register<DashboardGridPanel, int>(nameof(MinColumns), 3);

@@ -220,7 +220,7 @@
         <value>Carregando transações…</value>
     </data>
     <data name="Transactions.AddTransaction" xml:space="preserve">
-        <value>+ Nova transação</value>
+        <value>Nova transação</value>
     </data>
     <data name="Transactions.Columns.Category" xml:space="preserve">
         <value>Categoria</value>

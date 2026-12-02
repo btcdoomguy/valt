@@ -26,7 +26,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <userControls:CustomTitleBar Grid.Row="0" Title="{x:Static lang:language.ManageFixedExpenses_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -80,12 +80,14 @@
                                         Binding="{Binding Currency}">
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Amount}" Width="150"
+                                        FontFamily="{DynamicResource GeistMono}"
                                         Binding="{Binding Amount}">
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Period}" Width="80"
                                         Binding="{Binding Period}">
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Day}" Width="60"
+                                        FontFamily="{DynamicResource GeistMono}"
                                         Binding="{Binding Day}">
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="{x:Static lang:language.FixedExpenses_Columns_Enabled}" Width="70"
@@ -96,13 +98,22 @@
                     <ContextMenu>
                         <MenuItem Header="{x:Static lang:language.Transactions_Menu_Edit}"
                                   Command="{Binding EditFixedExpenseCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE3C9;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="{x:Static lang:language.FixedExpenseHistory_ViewHistory}"
                                   Command="{Binding ViewHistoryCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE889;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{x:Static lang:language.Transactions_Menu_Delete}"
                                   Command="{Binding DeleteFixedExpenseCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE872;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
                 </DataGrid.ContextMenu>
@@ -143,10 +154,12 @@
                            Margin="0,0,15,4" />
                     <Label Grid.Row="1" Grid.Column="1"
                            Content="{Binding MonthlyExpenses}"
+                           FontFamily="{DynamicResource GeistMono}"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,4" />
                     <Label Grid.Row="1" Grid.Column="2"
                            Content="{Binding MonthlyExpensesSats}"
+                           FontFamily="{DynamicResource GeistMono}"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,4" />
 
@@ -158,9 +171,11 @@
                            Margin="0,0,15,0" />
                     <Label Grid.Row="2" Grid.Column="1"
                            Content="{Binding YearlyExpenses}"
+                           FontFamily="{DynamicResource GeistMono}"
                            HorizontalAlignment="Center" />
                     <Label Grid.Row="2" Grid.Column="2"
                            Content="{Binding YearlyExpensesSats}"
+                           FontFamily="{DynamicResource GeistMono}"
                            HorizontalAlignment="Center" />
                 </Grid>
             </Border>

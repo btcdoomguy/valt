@@ -21,7 +21,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <userControls:CustomTitleBar Grid.Row="0" Title="{Binding WindowTitle}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
@@ -39,7 +39,6 @@
                         <TextBlock Text="{Binding GoalName}"
                                    FontSize="{DynamicResource FontSizeNormal}"
                                    FontWeight="SemiBold"
-                                   FontFamily="{DynamicResource Geist}"
                                    MaxWidth="360"
                                    TextTrimming="CharacterEllipsis"
                                    VerticalAlignment="Center" />
@@ -47,18 +46,15 @@
                             <TextBlock Text="{x:Static lang:language.GoalSummary_PeriodLabel}"
                                        FontSize="{DynamicResource FontSizeNormal}"
                                        Foreground="{DynamicResource Text400Brush}"
-                                       FontFamily="{DynamicResource Geist}"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="{Binding PeriodLabel}"
                                        FontSize="{DynamicResource FontSizeNormal}"
-                                       FontFamily="{DynamicResource Geist}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                             <TextBlock Text="{x:Static lang:language.GoalSummary_TotalLabel}"
                                        FontSize="{DynamicResource FontSizeNormal}"
                                        Foreground="{DynamicResource Text400Brush}"
-                                       FontFamily="{DynamicResource Geist}"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="{Binding FinalTotalFormatted}"
                                        FontSize="{DynamicResource FontSizeLarge}"
@@ -81,14 +77,13 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{x:Static lang:language.Transactions_Columns_Date}" Width="90"
                                             FontSize="{DynamicResource FontSizeSmall}"
-                                            FontFamily="{DynamicResource Geist}"
+                                            FontFamily="{DynamicResource GeistMono}"
                                             Binding="{Binding DateFormatted}" />
                         <DataGridTemplateColumn Header="{x:Static lang:language.Transactions_Columns_Description}" Width="*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate DataType="goalSummary:GoalSummaryViewModel+RowItemViewModel">
                                     <TextBlock Text="{Binding Description}"
                                                FontSize="{DynamicResource FontSizeSmall}"
-                                               FontFamily="{DynamicResource Geist}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Center" />
                                 </DataTemplate>
@@ -99,7 +94,6 @@
                                 <DataTemplate DataType="goalSummary:GoalSummaryViewModel+RowItemViewModel">
                                     <TextBlock Text="{Binding AccountName}"
                                                FontSize="{DynamicResource FontSizeSmall}"
-                                               FontFamily="{DynamicResource Geist}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Center" />
                                 </DataTemplate>
@@ -110,7 +104,6 @@
                                 <DataTemplate DataType="goalSummary:GoalSummaryViewModel+RowItemViewModel">
                                     <TextBlock Text="{Binding CategoryName}"
                                                FontSize="{DynamicResource FontSizeSmall}"
-                                               FontFamily="{DynamicResource Geist}"
                                                TextTrimming="CharacterEllipsis"
                                                VerticalAlignment="Center" />
                                 </DataTemplate>
@@ -159,11 +152,9 @@
                         <TextBlock Text="{x:Static lang:language.GoalSummary_EmptyTitle}"
                                    FontSize="{DynamicResource FontSizeSmall}"
                                    FontWeight="SemiBold"
-                                   FontFamily="{DynamicResource Geist}"
                                    Foreground="{DynamicResource Text400Brush}" />
                         <TextBlock Text="{x:Static lang:language.GoalSummary_EmptyMessage}"
                                    FontSize="{DynamicResource FontSizeSmall}"
-                                   FontFamily="{DynamicResource Geist}"
                                    Foreground="{DynamicResource Text400Brush}" />
                     </StackPanel>
                 </Border>
@@ -175,10 +166,15 @@
                     Margin="12"
                     Padding="10">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="{x:Static lang:language.GoalSummary_Close}"
+                    <Button Classes="secondary"
                             HorizontalContentAlignment="Center"
                             Command="{Binding CloseCommand}"
-                            Width="100" />
+                            MinWidth="100">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
+                            <TextBlock Text="{x:Static lang:language.GoalSummary_Close}" VerticalAlignment="Center" Padding="0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

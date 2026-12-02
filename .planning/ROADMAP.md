@@ -11,7 +11,7 @@
 - ✅ **v0.11 Documentation Site Sync** — Phase 54 (shipped 2026-10-30)
 - ✅ **v0.12 Codebase Performance, Architecture & Readability Refactoring** — Phase 55 (completed 2026-11-23)
 - ✅ **v0.13 Bitcoin 4-Year Cycle Spiral Chart** — Phase 56 (completed 2026-11-24)
-- 🚧 **v0.14 UI Look & Feel Overhaul** — Phase 57 (in progress)
+- ✅ **v0.14 UI Look & Feel Overhaul** — Phase 57 (completed 2026-11-30)
 
 ## Phases
 
@@ -77,9 +77,9 @@ Phases 46-48 (Cost-Over-Time Schedule, Prefill from Existing BTC Loan Asset, MCP
 
 - [x] **Phase 56: Bitcoin 4-Year Cycle Spiral Chart in Price History** — Add an interactive 4-year cycle logarithmic spiral chart to the Price History modal for BTC, with a chart mode toggle (Line Chart vs. 4-Year Cycle Spiral), radial year axes, log10 price rings ($0.001 to $1M), halving markers, and hover tooltips — completed 2026-11-24
 
-### 🚧 v0.14 UI Look & Feel Overhaul (Phase 57) — IN PROGRESS
+### ✅ v0.14 UI Look & Feel Overhaul (Phase 57) — COMPLETED 2026-11-30
 
-- [ ] **Phase 57: UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout** — Comprehensive visual and ergonomic upgrade across Valt.UI: elevated window borders and title bar chrome, refined typography/spacing/input/DataGrid styles, Material Design icons on action and dialog buttons across tabs and modals, redesigned Transactions tab layout (wealth card, account list header/items, toolbar, right-hand Fixed Expenses & Goals panels), and elevated Reports tab data presentation (summary bar, KPI dashboard cards, chart framing, and Monthly Totals grid)
+- [x] **Phase 57: UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout** — Comprehensive visual and ergonomic upgrade across Valt.UI: elevated window borders and title bar chrome, refined typography/spacing/input/DataGrid styles, Material Design icons on action and dialog buttons across tabs and modals, redesigned Transactions tab layout (wealth card, account list header/items, toolbar, right-hand Fixed Expenses & Goals panels), and elevated Reports tab data presentation (summary bar, KPI dashboard cards, chart framing, and Monthly Totals grid) — completed 2026-11-30
 
 ## Phase Details
 
@@ -398,9 +398,9 @@ _Note: 52-02 (UI: assets grid column + Monthly Totals chart with assets series) 
 | 54. Documentation Site Sync — Features Since July 2026 | v0.11 | 6/6 | Complete | 2026-10-30 |
 | 55. Codebase Performance, Architecture & Readability Refactoring | v0.12 | 6/6 | Complete | 2026-11-23 |
 | 56. Bitcoin 4-Year Cycle Spiral Chart in Price History | v0.13 | 1/1 | Complete | 2026-11-24 |
-| 57. UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout | v0.14 | 0/TBD | In Progress | - |
+| 57. UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout | v0.14 | 4/4 | Complete | 2026-11-30 |
 
-**Total phases:** 22 (19 complete, 0 active, 3 removed/paused)  
+**Total phases:** 22 (20 complete, 0 active, 2 removed/paused)  
 **v0.8 plans:** 3/3 executed (phases 46-48 removed 2026-10-26)  
 **v0.8 requirements:** SIM-01..SIM-13 (SIM-10..SIM-13 dropped with phases 46-48)  
 **v0.9 plans:** 11/11 executed (roadmap defined 2026-10-06)  
@@ -519,7 +519,16 @@ _Note: 52-02 (UI: assets grid column + Monthly Totals chart with assets series) 
   4. **Transactions Tab Layout & Visual Hierarchy**: The 3-column Transactions view (`TransactionsView`, `TransactionListView`, `AccountItemControl`, `FixedExpensesPanelView`, `GoalsPanelView`) has aligned top spacing, an upgraded Total Wealth summary card with clear visual separation between BTC stack, fiat, assets, total wealth, and BTC ratio, a cleaner Accounts panel header with labeled/icon action bar and refined `AccountItemControl` cards, a balanced center toolbar (search input with search glyph, centered `DateCalendarSelector`, prominent `+ Add Transaction` CTA button) above a cleaner `DataGrid`, and cohesive right-column cards for Current Month header, Fixed Expenses panel, and Goals panel.
   5. **Reports Tab Data Presentation & Hierarchy**: The Reports tab (`ReportsView`, `DashboardDataUserControl`, `DashboardGridPanel`) presents financial data with stronger hierarchy and scannability: an integrated top toolbar/simulation bar combining the BTC price simulation strip and category filter configuration button, redesigned `DashboardDataUserControl` KPI cards (340px width, distinct header badge/icon, improved row padding, clear typographic contrast between left metric labels in `Geist` and right tabular values in `GeistMono`, subtle hover feedback for clickable/tooltip rows), polished chart containers and filter bars across Wealth Overview, Monthly Totals, Fixed vs Variable, BTC Metrics, Stack Velocity, Loans & Leverage, and By Categories sections, and a cleaner Monthly Totals `DataGrid` with right-aligned numeric columns and clear column header styling.
 
-**Plans**: TBD
+**Plans**: 4/4 plans executed
+**Wave 1**
+- [x] 57-01-PLAN.md — Foundation: Window borders, 34px CustomTitleBar chrome, global typography & control styles (`Border.card`, `Button.secondary`, DataGrid, inputs), bordered pill `DateCalendarSelector`, and `MainView` menu icons (D-01, D-02, D-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 57-02-PLAN.md — Transactions tab 3-column layout: Total Wealth card hierarchy, unified Accounts header bar, 2-row `AccountItemControl`, 56px center toolbar with `+ Add Transaction` icon button, 44px Month/Year right-column pill, and Fixed Expenses / Goals panels polish (D-02, D-03, D-04)
+- [x] 57-03-PLAN.md — Reports tab data presentation & secondary tabs: integrated simulation & Category Filter toolbar, 340px `DashboardDataUserControl` KPI cards (`DashboardGridPanel` 340d/12d), elevated chart cards, `MonthlyTotalsGrid` `GeistMono` alignment, and `AvgPriceView` / `AssetsView` action button icons (D-02, D-03, D-05)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 57-04-PLAN.md — Modal windows border framing & dialog button icons across `ValtMessageBox` and all modals in `src/Valt.UI/Views/Main/Modals/` (D-01, D-02, D-03)
 
 **UI hint**: yes
 

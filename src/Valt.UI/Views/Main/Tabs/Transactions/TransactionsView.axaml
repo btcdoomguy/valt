@@ -24,58 +24,61 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid x:Name="MainLayoutGrid">
+    <Grid x:Name="MainLayoutGrid" Margin="12, 10, 12, 10">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="300" MinWidth="100" /> <!-- Left Column -->
             <ColumnDefinition Width="*" MinWidth="300" />   <!-- Center Column -->
-            <ColumnDefinition Width="2" />
+            <ColumnDefinition Width="4" />
             <ColumnDefinition Width="270" MinWidth="270" />   <!-- Right Column -->
         </Grid.ColumnDefinitions>
 
         <!-- Left Column -->
-        <Panel Grid.Column="0" Margin="10, 0, 0, 0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="130" />
-                    <RowDefinition Height="*" /> <!-- List -->
-                </Grid.RowDefinitions>
-
+        <Panel Grid.Column="0">
+            <Grid RowDefinitions="Auto, *">
                 <!-- Total wealth -->
                 <Border Grid.Row="0"
+                        Margin="0, 0, 0, 10"
                         Background="{DynamicResource Background900Brush}"
-                        BorderBrush="{DynamicResource Background700Brush}"
-                        Padding="10, 4"
+                        BorderBrush="{DynamicResource Background600Brush}"
+                        Padding="12, 10"
                         BorderThickness="1"
-                        CornerRadius="5">
+                        CornerRadius="6">
                     <Border.Styles>
                         <Style Selector="TextBlock.wealth-label">
-                            <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
-                            <Setter Property="FontWeight" Value="Medium" />
+                            <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
                             <Setter Property="VerticalAlignment" Value="Center" />
                         </Style>
                         <Style Selector="TextBlock.wealth-value">
-                            <Setter Property="FontSize" Value="{DynamicResource FontSizeNormal}" />
+                            <Setter Property="FontFamily" Value="{DynamicResource GeistMono}" />
+                            <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
                             <Setter Property="HorizontalAlignment" Value="Right" />
                             <Setter Property="VerticalAlignment" Value="Center" />
                             <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
                         </Style>
                     </Border.Styles>
 
-                    <StackPanel Orientation="Vertical" Spacing="2">
-                        <!-- My Stack (BTC) - highlighted -->
-                        <Grid ColumnDefinitions="Auto, *" Height="22">
+                    <StackPanel Orientation="Vertical" Spacing="4">
+                        <!-- My Stack (BTC) - highlighted primary row -->
+                        <Grid ColumnDefinitions="Auto, *" MinHeight="24">
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
+                                       FontSize="{DynamicResource FontSizeNormal}"
                                        Foreground="{DynamicResource Accent300Brush}"
                                        Text="{x:Static local:language.Transactions_MyStack}" />
                             <TextBlock Grid.Column="1"
                                        Classes="wealth-value"
+                                       FontSize="{DynamicResource FontSizeMedium}"
                                        Foreground="{DynamicResource Accent200Brush}"
                                        Text="{Binding DisplayWealthInSats}" />
                         </Grid>
 
+                        <!-- Subtle 1px horizontal divider -->
+                        <Border Height="1"
+                                Margin="0, 2"
+                                Background="{DynamicResource Background700Brush}" />
+
                         <!-- My Other (Fiat) -->
-                        <Grid ColumnDefinitions="Auto, *" Height="22"
+                        <Grid ColumnDefinitions="Auto, *" MinHeight="20"
                               Opacity="{Binding IsRatesLive, Converter={StaticResource BoolToOpacityConverter}}">
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
@@ -87,7 +90,7 @@
                         </Grid>
 
                         <!-- My Assets -->
-                        <Grid ColumnDefinitions="Auto, *" Height="22"
+                        <Grid ColumnDefinitions="Auto, *" MinHeight="20"
                               Opacity="{Binding IsRatesLive, Converter={StaticResource BoolToOpacityConverter}}">
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
@@ -99,7 +102,7 @@
                         </Grid>
 
                         <!-- Total in Fiat -->
-                        <Grid ColumnDefinitions="Auto, *" Height="22"
+                        <Grid ColumnDefinitions="Auto, *" MinHeight="20"
                               Opacity="{Binding IsRatesLive, Converter={StaticResource BoolToOpacityConverter}}">
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
@@ -110,45 +113,88 @@
                                        Text="{Binding DisplayAllWealthInFiat}" />
                         </Grid>
 
-                        <!-- BTC Ratio -->
-                        <Grid ColumnDefinitions="Auto, *" Height="22">
+                        <!-- BTC Ratio with accent pill badge -->
+                        <Grid ColumnDefinitions="Auto, *" MinHeight="22" Margin="0, 2, 0, 0">
                             <TextBlock Grid.Column="0"
                                        Classes="wealth-label"
                                        Foreground="{DynamicResource Text400Brush}"
                                        Text="{x:Static local:language.Transactions_Ratio}" />
-                            <TextBlock Grid.Column="1"
-                                       Classes="wealth-value"
-                                       Foreground="{DynamicResource Accent300Brush}"
-                                       Text="{Binding DisplayWealthInBtcRatio}" />
+                            <Border Grid.Column="1"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource Background800Brush}"
+                                    BorderBrush="{DynamicResource Accent600Brush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="6, 2">
+                                <TextBlock Classes="wealth-value"
+                                           Foreground="{DynamicResource Accent200Brush}"
+                                           Text="{Binding DisplayWealthInBtcRatio}" />
+                            </Border>
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- Accounts List -->
-                <Grid Grid.Row="1" RowDefinitions="30, *" Margin="0, 0, 0, 10">
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0, 7, 3, 0">
-                        <Button Classes="panel-header-icon"
-                                Margin="4, 0, -1, 0"
-                                CornerRadius="0"
-                                ToolTip.Tip="{x:Static local:language.Transactions_AddNew}"
-                                Content="&#xE145;">
-                            <Button.Flyout>
-                                <MenuFlyout>
-                                    <MenuItem Header="{x:Static local:language.Transactions_AddAccount}"
-                                              Command="{Binding AddAccountCommand}" />
-                                    <MenuItem Header="{x:Static local:language.Transactions_AddAccountGroup}"
-                                              Command="{Binding AddAccountGroupCommand}" />
-                                </MenuFlyout>
-                            </Button.Flyout>
-                        </Button>
-                        <Button Classes="panel-header-icon"
-                                ToolTip.Tip="{x:Static local:language.Transactions_ViewAllAccounts}"
-                                Command="{Binding SelectAllAccountsCommand}"
-                                Content="&#xE8F4;" />
-                    </StackPanel>
+                <Grid Grid.Row="1" RowDefinitions="Auto, *">
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource Background800Brush}"
+                            BorderBrush="{DynamicResource Background500Brush}"
+                            BorderThickness="1"
+                            CornerRadius="6, 6, 0, 0"
+                            Padding="10, 6">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        VerticalAlignment="Center">
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE850;"
+                                           FontSize="{DynamicResource FontSizeMedium}"
+                                           Foreground="{DynamicResource Accent300Brush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock FontSize="{DynamicResource FontSizeSmall}"
+                                           Foreground="{DynamicResource Text100Brush}"
+                                           Text="{x:Static local:language.Reports_SpendingByCategories_Accounts}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Spacing="4">
+                                <Button Classes="panel-header-icon"
+                                        CornerRadius="4"
+                                        Width="26"
+                                        Height="26"
+                                        Margin="0"
+                                        ToolTip.Tip="{x:Static local:language.Transactions_AddNew}"
+                                        Content="&#xE145;">
+                                    <Button.Flyout>
+                                        <MenuFlyout>
+                                            <MenuItem Header="{x:Static local:language.Transactions_AddAccount}"
+                                                      Command="{Binding AddAccountCommand}" />
+                                            <MenuItem Header="{x:Static local:language.Transactions_AddAccountGroup}"
+                                                      Command="{Binding AddAccountGroupCommand}" />
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                                <Button Classes="panel-header-icon"
+                                        CornerRadius="4"
+                                        Width="26"
+                                        Height="26"
+                                        Margin="0"
+                                        ToolTip.Tip="{x:Static local:language.Transactions_ViewAllAccounts}"
+                                        Command="{Binding SelectAllAccountsCommand}"
+                                        Content="&#xE8F4;" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                     <ListBox Grid.Row="1"
                              x:Name="AccountsList"
                              Classes="accounts"
+                             BorderThickness="1, 0, 1, 1"
+                             CornerRadius="0, 0, 6, 6"
                              ItemsSource="{Binding AccountListItems}"
                              SelectedItem="{Binding SelectedAccount, Mode=OneWay}"
                              SelectionMode="Single"
@@ -156,7 +202,7 @@
                         <ListBox.Styles>
                             <!-- Override padding for account items -->
                             <Style Selector="ListBoxItem">
-                                <Setter Property="Padding" Value="5,5,5,0" />
+                                <Setter Property="Padding" Value="6, 4" />
                             </Style>
                         </ListBox.Styles>
                         <ListBox.DataTemplates>
@@ -165,8 +211,8 @@
                                 <Border BorderThickness="0, 0, 0, 1"
                                         BorderBrush="{DynamicResource Background600Brush}"
                                         Background="{DynamicResource Background800Brush}"
-                                        Padding="8,4"
-                                        Margin="0,0,0,0">
+                                        Padding="8, 5"
+                                        Margin="0, 0, 0, 0">
                                     <Border.ContextMenu>
                                         <ContextMenu x:DataType="models:AccountGroupHeaderViewModel">
                                             <MenuItem Header="{x:Static local:language.Transactions_EditGroup}"
@@ -192,6 +238,7 @@
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding FormattedTotal}"
+                                                   FontFamily="{DynamicResource GeistMono}"
                                                    FontSize="{DynamicResource FontSizeSmall}"
                                                    Foreground="{DynamicResource Text100Brush}"
                                                    VerticalAlignment="Center"
@@ -253,34 +300,57 @@
         <ContentControl x:Name="SubContentControl"
                         Content="{Binding SubContent}"
                         Grid.Column="1"
+                        Margin="10, 0, 6, 0"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch" />
 
         <!-- GridSplitter -->
         <GridSplitter Grid.Column="2"
-                      Width="2"
-                      Background="{DynamicResource Background800Color}"
+                      Width="4"
+                      CornerRadius="2"
+                      Background="Transparent"
                       ResizeDirection="Columns"
-                      ResizeBehavior="PreviousAndNext" />
+                      ResizeBehavior="PreviousAndNext">
+            <GridSplitter.Styles>
+                <Style Selector="GridSplitter:pointerover">
+                    <Setter Property="Background" Value="{DynamicResource Background500Brush}" />
+                </Style>
+            </GridSplitter.Styles>
+        </GridSplitter>
 
         <!-- Right Column -->
-        <Panel Grid.Column="3">
-            <Grid x:Name="RightPanelGrid" Margin="0, 0, 10, 10">
+        <Panel Grid.Column="3" Margin="6, 0, 0, 0">
+            <Grid x:Name="RightPanelGrid">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="80" />
+                    <RowDefinition Height="44" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="8" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <!-- Current Month/Year Header -->
-                <TextBlock Grid.Row="0"
-                           Text="{Binding CurrentMonthYearDisplay}"
-                           FontSize="{DynamicResource FontSizeMedium}"
-                           FontWeight="SemiBold"
-                           FontFamily="{DynamicResource GeistMono}"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Bottom"
-                           Margin="0, 0, 0, 8" />
+                <!-- Current Month/Year Header Card -->
+                <Border Grid.Row="0"
+                        Height="44"
+                        Margin="0, 0, 0, 6"
+                        Background="{DynamicResource Background800Brush}"
+                        BorderBrush="{DynamicResource Background600Brush}"
+                        BorderThickness="0"
+                        CornerRadius="6"
+                        Padding="12, 8">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                   Text="&#xEBCC;"
+                                   FontSize="{DynamicResource FontSizeMedium}"
+                                   Foreground="{DynamicResource Accent300Brush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CurrentMonthYearDisplay}"
+                                   FontSize="{DynamicResource FontSizeNormal}"
+                                   Foreground="{DynamicResource Text100Brush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
 
                 <!-- Fixed Expenses Panel -->
                 <vm1:FixedExpensesPanelView Grid.Row="1" x:Name="FixedExpensesPanel" DataContext="{x:Null}" />
@@ -288,9 +358,16 @@
                 <!-- GridSplitter between panels -->
                 <GridSplitter Grid.Row="2"
                               Height="4"
+                              CornerRadius="2"
                               Background="Transparent"
                               ResizeDirection="Rows"
-                              ResizeBehavior="PreviousAndNext" />
+                              ResizeBehavior="PreviousAndNext">
+                    <GridSplitter.Styles>
+                        <Style Selector="GridSplitter:pointerover">
+                            <Setter Property="Background" Value="{DynamicResource Background500Brush}" />
+                        </Style>
+                    </GridSplitter.Styles>
+                </GridSplitter>
 
                 <!-- Goals Panel -->
                 <vm1:GoalsPanelView Grid.Row="3" x:Name="GoalsPanel" DataContext="{x:Null}" />

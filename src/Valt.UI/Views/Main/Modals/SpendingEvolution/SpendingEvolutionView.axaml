@@ -24,7 +24,7 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border>
+    <Border Classes="modal-container">
         <Grid RowDefinitions="Auto, *, Auto">
             <!-- Row 0: Title Bar -->
             <userControls:CustomTitleBar Grid.Row="0"
@@ -50,9 +50,17 @@
                                 <Button.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="{x:Static local:language.SpendingEvolution_SaveAsDefault}"
-                                                  Command="{Binding SaveFilterCommand}" />
+                                                  Command="{Binding SaveFilterCommand}">
+                                            <MenuItem.Icon>
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="{x:Static local:language.SpendingEvolution_LoadDefault}"
-                                                  Command="{Binding LoadFilterCommand}" />
+                                                  Command="{Binding LoadFilterCommand}">
+                                            <MenuItem.Icon>
+                                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xF053;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                            </MenuItem.Icon>
+                                        </MenuItem>
                                     </ContextMenu>
                                 </Button.ContextMenu>
                                 <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8B8;" FontSize="16"
@@ -118,6 +126,7 @@
                                        FontSize="{DynamicResource FontSizeSmall}"
                                        Foreground="{DynamicResource Text400Brush}" />
                             <TextBlock Text="{Binding FiatIncreasePercentText}"
+                                       FontFamily="{DynamicResource GeistMono}"
                                        FontSize="{DynamicResource FontSizeXLarge}"
                                        FontWeight="Bold"
                                        Foreground="{Binding FiatIncreaseBrush}" />
@@ -129,6 +138,7 @@
                                        FontSize="{DynamicResource FontSizeSmall}"
                                        Foreground="{DynamicResource Text400Brush}" />
                             <TextBlock Text="{Binding BtcIncreasePercentText}"
+                                       FontFamily="{DynamicResource GeistMono}"
                                        FontSize="{DynamicResource FontSizeXLarge}"
                                        FontWeight="Bold"
                                        Foreground="{Binding BtcIncreaseBrush}" />
