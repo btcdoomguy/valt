@@ -96,7 +96,7 @@
                             </Border>
                             <!-- Name and amount (two lines) -->
                             <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="6, 0, 0, 0" Spacing="1">
-                                <TextBlock FontSize="{DynamicResource FontSizeNormal}"
+                                <TextBlock FontSize="{DynamicResource FontSizeSmall}"
                                            Text="{Binding Name}"
                                            Foreground="{Binding TextColor}"
                                            TextTrimming="CharacterEllipsis" />
