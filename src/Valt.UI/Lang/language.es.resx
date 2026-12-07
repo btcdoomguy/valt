@@ -2761,6 +2761,24 @@
     <data name="Reports.Indicators.BtcDominance" xml:space="preserve">
         <value>Dominancia BTC</value>
     </data>
+    <data name="Reports.Indicators.Ma200W" xml:space="preserve">
+        <value>Múltiplo MA 200S</value>
+    </data>
+    <data name="Reports.Indicators.MonthlyRsi" xml:space="preserve">
+        <value>RSI Mensual (14M)</value>
+    </data>
+    <data name="Reports.Indicators.PiCycleTop" xml:space="preserve">
+        <value>Pi Cycle Top</value>
+    </data>
+    <data name="Reports.Indicators.PowerLaw" xml:space="preserve">
+        <value>Ley de Potencia</value>
+    </data>
+    <data name="Reports.Indicators.AthDrawdown" xml:space="preserve">
+        <value>Caída desde ATH (BTC)</value>
+    </data>
+    <data name="Reports.Indicators.PuellMultiple" xml:space="preserve">
+        <value>Múltiplo de Puell</value>
+    </data>
     <data name="Reports.Indicators.StaleTooltip" xml:space="preserve">
         <value>Los datos pueden estar desactualizados</value>
     </data>

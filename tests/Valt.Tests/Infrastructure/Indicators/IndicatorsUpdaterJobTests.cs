@@ -1,3 +1,4 @@
+using LiteDB;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -5,6 +6,7 @@ using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Infra.Crawlers.Indicators;
 using Valt.Infra.DataAccess;
 using Valt.Infra.Kernel.BackgroundJobs;
+using Valt.Infra.Modules.DataSources.Bitcoin;
 using Valt.App.Kernel.Notifications;
 
 namespace Valt.Tests.Infrastructure.Indicators;
@@ -187,6 +189,37 @@ public class IndicatorsUpdaterJobTests
             s.MayerMultiple != null &&
             s.MayerMultiple.Multiple == 1.42m &&
             s.RainbowChart == null));
+    }
+
+    [Test]
+    public async Task RunAsync_WithLocalPriceHistory_ComputesLocalIndicatorsAndFallsBackForMayerMultiple()
+    {
+        // External providers all fail (offline scenario)
+        _bitcoinComProvider.GetMayerMultipleAsync().ThrowsAsync(new HttpRequestException("offline"));
+        _bitcoinComProvider.GetRainbowChartAsync().ThrowsAsync(new HttpRequestException("offline"));
+        _fearAndGreedProvider.GetAsync().ThrowsAsync(new HttpRequestException("offline"));
+        _dominanceProvider.GetAsync().ThrowsAsync(new HttpRequestException("offline"));
+        _indicatorCache.GetLatest().Returns((IndicatorSnapshot?)null);
+
+        // Provide 1400 days of historical BTC prices in mocked collection
+        var start = new DateTime(2021, 5, 1, 12, 0, 0, DateTimeKind.Utc);
+        var entries = Enumerable.Range(0, 1400)
+            .Select(i => new BitcoinDataEntity { Date = start.AddDays(i), Price = 50_000m })
+            .ToList();
+        var btcCollection = Substitute.For<ILiteCollection<BitcoinDataEntity>>();
+        btcCollection.FindAll().Returns(entries);
+        _priceDatabase.GetBitcoinData().Returns(btcCollection);
+
+        await _job.RunAsync(CancellationToken.None);
+
+        _indicatorCache.Received(1).Save(Arg.Is<IndicatorSnapshot>(s =>
+            s.MayerMultiple != null && s.MayerMultiple.Multiple == 1.00m &&
+            s.Ma200W != null && s.Ma200W.Multiple == 1.00m &&
+            s.MonthlyRsi != null &&
+            s.PiCycleTop != null && s.PiCycleTop.Ratio == 0.50m &&
+            s.PowerLaw != null &&
+            s.AthDrawdown != null && s.AthDrawdown.DrawdownPercent == 0m &&
+            s.PuellMultiple != null));
     }
 
     private void SetupAllProvidersSuccess()

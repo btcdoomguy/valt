@@ -32,7 +32,13 @@ public class IndicatorCacheTests : DatabaseTest
             MayerMultiple = new MayerMultipleData(1.42m, 65000m, 45000m),
             RainbowChart = new RainbowChartData("Accumulate", 65000m),
             FearAndGreed = new FearAndGreedData(72, "Greed"),
-            BitcoinDominance = new BitcoinDominanceData(54.2m)
+            BitcoinDominance = new BitcoinDominanceData(54.2m),
+            Ma200W = new Ma200WData(1.85m, 65000m, 35135m),
+            MonthlyRsi = new MonthlyRsiData(64.5m),
+            PiCycleTop = new PiCycleTopData(0.72m, 62000m, 86111m),
+            PowerLaw = new PowerLawData(70000m, -7.1m),
+            AthDrawdown = new AthDrawdownData(-12.5m, 74285m, new DateOnly(2025, 1, 20), 40),
+            PuellMultiple = new PuellMultipleData(1.15m, 29250000m, 25434782m)
         };
 
         _cache.Save(snapshot);
@@ -55,6 +61,28 @@ public class IndicatorCacheTests : DatabaseTest
 
             Assert.That(loaded.BitcoinDominance, Is.Not.Null);
             Assert.That(loaded.BitcoinDominance!.DominancePercent, Is.EqualTo(54.2m));
+
+            Assert.That(loaded.Ma200W, Is.Not.Null);
+            Assert.That(loaded.Ma200W!.Multiple, Is.EqualTo(1.85m));
+            Assert.That(loaded.Ma200W.Ma200W, Is.EqualTo(35135m));
+
+            Assert.That(loaded.MonthlyRsi, Is.Not.Null);
+            Assert.That(loaded.MonthlyRsi!.Value, Is.EqualTo(64.5m));
+
+            Assert.That(loaded.PiCycleTop, Is.Not.Null);
+            Assert.That(loaded.PiCycleTop!.Ratio, Is.EqualTo(0.72m));
+
+            Assert.That(loaded.PowerLaw, Is.Not.Null);
+            Assert.That(loaded.PowerLaw!.FairValue, Is.EqualTo(70000m));
+            Assert.That(loaded.PowerLaw.DeviationPercent, Is.EqualTo(-7.1m));
+
+            Assert.That(loaded.AthDrawdown, Is.Not.Null);
+            Assert.That(loaded.AthDrawdown!.DrawdownPercent, Is.EqualTo(-12.5m));
+            Assert.That(loaded.AthDrawdown.AthDate, Is.EqualTo(new DateOnly(2025, 1, 20)));
+            Assert.That(loaded.AthDrawdown.DaysSinceAth, Is.EqualTo(40));
+
+            Assert.That(loaded.PuellMultiple, Is.Not.Null);
+            Assert.That(loaded.PuellMultiple!.Multiple, Is.EqualTo(1.15m));
         });
     }
 
