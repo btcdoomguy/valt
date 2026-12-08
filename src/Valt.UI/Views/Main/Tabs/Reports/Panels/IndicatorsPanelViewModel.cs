@@ -80,6 +80,72 @@ public partial class IndicatorsPanelViewModel : DashboardPanelViewModel
                 ]),
                 Url: "https://www.coingecko.com/en/global-charts"));
 
+        if (snapshot.Ma200W is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_Ma200W,
+                $"{snapshot.Ma200W.Multiple:F2}x",
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun($"200W MA: ${snapshot.Ma200W.Ma200W:N0}", Bold: true)]),
+                    new TooltipLine([new TooltipRun("\u2264 1.1x", Bold: true), new TooltipRun(": accumulation zone")]),
+                    new TooltipLine([new TooltipRun("1.1\u20132.5x", Bold: true), new TooltipRun(": mid-cycle")]),
+                    new TooltipLine([new TooltipRun("> 2.5x", Bold: true), new TooltipRun(": overextended")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForMa200WMultiple(snapshot.Ma200W.Multiple)));
+
+        if (snapshot.MonthlyRsi is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_MonthlyRsi,
+                snapshot.MonthlyRsi.Value.ToString("F1"),
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun("14-month Wilder RSI", Bold: true)]),
+                    new TooltipLine([new TooltipRun("\u2264 45", Bold: true), new TooltipRun(": oversold (buy)")]),
+                    new TooltipLine([new TooltipRun("45\u201375", Bold: true), new TooltipRun(": neutral / trend")]),
+                    new TooltipLine([new TooltipRun("\u2265 75", Bold: true), new TooltipRun(": overbought (top zone)")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForMonthlyRsi(snapshot.MonthlyRsi.Value)));
+
+        if (snapshot.PiCycleTop is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_PiCycleTop,
+                snapshot.PiCycleTop.Ratio.ToString("F2"),
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun($"111DMA: ${snapshot.PiCycleTop.Ma111:N0} / 2\u00D7350DMA: ${snapshot.PiCycleTop.Ma350X2:N0}", Bold: true)]),
+                    new TooltipLine([new TooltipRun("< 0.70", Bold: true), new TooltipRun(": far from cycle top")]),
+                    new TooltipLine([new TooltipRun("0.70\u20130.90", Bold: true), new TooltipRun(": warming up")]),
+                    new TooltipLine([new TooltipRun("\u2265 1.00", Bold: true), new TooltipRun(": cycle top signal")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForPiCycleRatio(snapshot.PiCycleTop.Ratio)));
+
+        if (snapshot.PowerLaw is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_PowerLaw,
+                $"{snapshot.PowerLaw.DeviationPercent:+0.0;-0.0;0.0}%",
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun($"Fair value: ${snapshot.PowerLaw.FairValue:N0}", Bold: true)]),
+                    new TooltipLine([new TooltipRun("\u2264 -20%", Bold: true), new TooltipRun(": undervalued")]),
+                    new TooltipLine([new TooltipRun("-20% to +50%", Bold: true), new TooltipRun(": fair corridor")]),
+                    new TooltipLine([new TooltipRun("> +50%", Bold: true), new TooltipRun(": overheated")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForPowerLawDeviation(snapshot.PowerLaw.DeviationPercent)));
+
+        if (snapshot.AthDrawdown is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_AthDrawdown,
+                $"{snapshot.AthDrawdown.DrawdownPercent:0.0}% ({snapshot.AthDrawdown.DaysSinceAth}d)",
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun($"ATH: ${snapshot.AthDrawdown.AthPrice:N0} ({snapshot.AthDrawdown.AthDate:yyyy-MM-dd})", Bold: true)]),
+                    new TooltipLine([new TooltipRun("\u2264 -50%", Bold: true), new TooltipRun(": deep drawdown")]),
+                    new TooltipLine([new TooltipRun("-20% to -50%", Bold: true), new TooltipRun(": correction")]),
+                    new TooltipLine([new TooltipRun("> -20%", Bold: true), new TooltipRun(": near ATH")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForBtcAthDrawdown(snapshot.AthDrawdown.DrawdownPercent)));
+
+        if (snapshot.PuellMultiple is not null)
+            rows.Add(new RowItem(language.Reports_Indicators_PuellMultiple,
+                snapshot.PuellMultiple.Multiple.ToString("F2"),
+                Tooltip: new TooltipContent([
+                    new TooltipLine([new TooltipRun("Daily issuance vs 365d MA (est.)", Bold: true)]),
+                    new TooltipLine([new TooltipRun("\u2264 0.5", Bold: true), new TooltipRun(": undervalued (buy)")]),
+                    new TooltipLine([new TooltipRun("0.5\u20132.5", Bold: true), new TooltipRun(": normal")]),
+                    new TooltipLine([new TooltipRun("> 2.5", Bold: true), new TooltipRun(": overheated (sell)")]),
+                ]),
+                RightTextForeground: DashboardDataBrushes.ForPuellMultiple(snapshot.PuellMultiple.Multiple)));
+
         var isStale = !snapshot.IsUpToDate;
         SetData(language.Reports_Indicators_Title, rows, "\uE6C4", isStale);
     }

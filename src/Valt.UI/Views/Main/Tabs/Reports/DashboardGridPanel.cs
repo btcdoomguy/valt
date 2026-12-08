@@ -1,8 +1,6 @@
 using System;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data.Converters;
 using Avalonia.VisualTree;
 
 namespace Valt.UI.Views.Main.Tabs.Reports;
@@ -23,8 +21,6 @@ public class DashboardGridPanel : Panel
 
     public static readonly AttachedProperty<int> RowSpanProperty =
         AvaloniaProperty.RegisterAttached<DashboardGridPanel, Control, int>("RowSpan", 1);
-
-    public static readonly IValueConverter IsLargeToRowSpanConverter = new IsLargeRowSpanConverter();
 
     static DashboardGridPanel()
     {
@@ -79,34 +75,29 @@ public class DashboardGridPanel : Panel
         var columns = Math.Max(minCols, (int)((availableWidth + hSpacing) / (itemWidth + hSpacing)));
         _columns = columns;
 
-        var visibleChildren = 0;
-        foreach (var child in Children)
-        {
-            if (!child.IsVisible) continue;
-            visibleChildren++;
-        }
-
         if (_placements.Length < Children.Count)
             _placements = new (int, int)[Children.Count];
 
         var childMeasure = new Size(itemWidth, double.PositiveInfinity);
         double maxSingleRowHeight = 0;
+        var totalVisibleSpan = 0;
         foreach (var child in Children)
         {
             if (!child.IsVisible) continue;
             child.Measure(childMeasure);
             var span = Math.Max(1, GetRowSpan(child));
-            var approx = child.DesiredSize.Height / span;
+            totalVisibleSpan += span;
+            var approx = Math.Max(0, (child.DesiredSize.Height - (span - 1) * vSpacing) / span);
             if (approx > maxSingleRowHeight)
                 maxSingleRowHeight = approx;
         }
 
         if (maxSingleRowHeight <= 0)
-            maxSingleRowHeight = 150;
+            maxSingleRowHeight = 75;
 
-        _rowHeight = maxSingleRowHeight + 20;
+        _rowHeight = maxSingleRowHeight + 10;
 
-        var occupancy = new bool[columns, Math.Max(1, visibleChildren * 2 + 2)];
+        var occupancy = new bool[columns, Math.Max(1, totalVisibleSpan + 2)];
         var totalRows = 0;
 
         for (var i = 0; i < Children.Count; i++)
@@ -204,14 +195,5 @@ public class DashboardGridPanel : Panel
         var width = _columns * itemWidth + (_columns - 1) * hSpacing;
         var height2 = maxRow <= 0 ? 0 : maxRow * _rowHeight + (maxRow - 1) * vSpacing;
         return new Size(width, height2);
-    }
-
-    private sealed class IsLargeRowSpanConverter : IValueConverter
-    {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => value is true ? 2 : 1;
-
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => throw new NotSupportedException();
     }
 }

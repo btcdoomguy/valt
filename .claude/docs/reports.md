@@ -559,7 +559,27 @@ src/Valt.UI/Views/Main/Tabs/Reports/
 ├── LoanCostChartData.cs
 ├── LiquidationDistanceChartData.cs
 ├── Panels/
-│   └── BurnRatePanelViewModel.cs
+│   ├── BurnRatePanelViewModel.cs
+│   └── IndicatorsPanelViewModel.cs
 └── Models/
     └── MonthlyReportItemViewModel.cs
 ```
+
+## Bitcoin Price & Cycle Indicators
+
+Displayed in the Reports tab's **Indicators** card (`IndicatorsPanelViewModel`), refreshed by `IndicatorsUpdaterJob` (every 120s), cached in `prices.db` (`IndicatorSnapshotEntity`), and exposed via MCP (`IndicatorTools.GetBitcoinIndicators`).
+
+### External Indicators
+- **Mayer Multiple** (`charts.bitcoin.com/api/v1/charts/mayer`, with automatic local 200DMA fallback)
+- **Rainbow Chart** (`charts.bitcoin.com/api/v1/charts/rainbow`)
+- **Fear & Greed Index** (`alternative.me`)
+- **BTC Dominance** (CoinGecko)
+
+### Locally Computed Indicators (`Valt.Core/Modules/Indicators/BitcoinPriceIndicatorsCalculator.cs`)
+Calculated purely from `datasource_bitcoin` daily USD closes in `prices.db` (plus live BTC price when available) with zero external API calls:
+- **200W MA Multiple**: `Price / SMA(1400d)`
+- **Monthly RSI (14M)**: 14-period Wilder RSI over calendar month-end closes
+- **Pi Cycle Top**: `SMA(111d) / (2 × SMA(350d))`
+- **Power Law**: Deviation % from Giovanni Santostasi's Bitcoin Power Law fair value
+- **BTC ATH Drawdown**: `%` below all-time high USD price and days elapsed since ATH
+- **Puell Multiple**: Deterministic daily issuance USD (`144 × blockSubsidy × price`) divided by its 365-day moving average

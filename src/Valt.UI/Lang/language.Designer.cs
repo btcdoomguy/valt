@@ -5469,6 +5469,42 @@ namespace Valt.UI.Lang {
             }
         }
         
+        public static string Reports_Indicators_Ma200W {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.Ma200W", resourceCulture);
+            }
+        }
+        
+        public static string Reports_Indicators_MonthlyRsi {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.MonthlyRsi", resourceCulture);
+            }
+        }
+        
+        public static string Reports_Indicators_PiCycleTop {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.PiCycleTop", resourceCulture);
+            }
+        }
+        
+        public static string Reports_Indicators_PowerLaw {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.PowerLaw", resourceCulture);
+            }
+        }
+        
+        public static string Reports_Indicators_AthDrawdown {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.AthDrawdown", resourceCulture);
+            }
+        }
+        
+        public static string Reports_Indicators_PuellMultiple {
+            get {
+                return ResourceManager.GetString("Reports.Indicators.PuellMultiple", resourceCulture);
+            }
+        }
+        
         public static string Reports_Indicators_StaleTooltip {
             get {
                 return ResourceManager.GetString("Reports.Indicators.StaleTooltip", resourceCulture);

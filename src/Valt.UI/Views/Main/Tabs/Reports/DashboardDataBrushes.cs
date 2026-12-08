@@ -63,4 +63,46 @@ public static class DashboardDataBrushes
             _ => TransactionGridResources.Debt
         };
     }
+
+    public static IBrush ForMa200WMultiple(decimal multiple) => multiple switch
+    {
+        <= 1.1m => TransactionGridResources.Credit,
+        <= 2.5m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
+
+    public static IBrush ForMonthlyRsi(decimal rsi) => rsi switch
+    {
+        <= 45m => TransactionGridResources.Credit,
+        < 75m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
+
+    public static IBrush ForPiCycleRatio(decimal ratio) => ratio switch
+    {
+        < 0.70m => TransactionGridResources.Credit,
+        < 0.90m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
+
+    public static IBrush ForPowerLawDeviation(decimal deviationPercent) => deviationPercent switch
+    {
+        <= -20m => TransactionGridResources.Credit,
+        <= 50m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
+
+    public static IBrush ForBtcAthDrawdown(decimal drawdownPercent) => drawdownPercent switch
+    {
+        <= -50m => TransactionGridResources.Credit,
+        <= -20m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
+
+    public static IBrush ForPuellMultiple(decimal multiple) => multiple switch
+    {
+        <= 0.5m => TransactionGridResources.Credit,
+        <= 2.5m => TransactionGridResources.Warning,
+        _ => TransactionGridResources.Debt
+    };
 }

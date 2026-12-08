@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Valt.Core.Kernel.Abstractions.Time;
+using Valt.Core.Modules.Indicators;
 using Valt.Infra.DataAccess;
 using Valt.Infra.Kernel.BackgroundJobs;
 using Valt.App.Kernel.Notifications;
@@ -76,20 +77,76 @@ internal class IndicatorsUpdaterJob : IBackgroundJob
 
         await Task.WhenAll(mayerTask, rainbowTask, fearGreedTask, dominanceTask);
 
+        var fetchedMayer = await mayerTask;
+        var fetchedRainbow = await rainbowTask;
+        var fetchedFearGreed = await fearGreedTask;
+        var fetchedDominance = await dominanceTask;
+
+        // Compute local price-derived indicators from prices.db (using live price if available)
+        var livePrice = fetchedMayer?.Price ?? fetchedRainbow?.Price;
+        var local = ComputeLocalIndicators(livePrice);
+
+        var localMayer = local?.MayerMultiple is { } lm
+            ? new MayerMultipleData(lm.Multiple, lm.Price, lm.Ma200)
+            : null;
+
         var snapshot = new IndicatorSnapshot
         {
             LastUpdatedUtc = _clock.GetCurrentDateTimeUtc(),
             IsUpToDate = true,
-            MayerMultiple = await mayerTask ?? previousSnapshot?.MayerMultiple,
-            RainbowChart = await rainbowTask ?? previousSnapshot?.RainbowChart,
-            FearAndGreed = await fearGreedTask ?? previousSnapshot?.FearAndGreed,
-            BitcoinDominance = await dominanceTask ?? previousSnapshot?.BitcoinDominance
+            MayerMultiple = fetchedMayer ?? localMayer ?? previousSnapshot?.MayerMultiple,
+            RainbowChart = fetchedRainbow ?? previousSnapshot?.RainbowChart,
+            FearAndGreed = fetchedFearGreed ?? previousSnapshot?.FearAndGreed,
+            BitcoinDominance = fetchedDominance ?? previousSnapshot?.BitcoinDominance,
+            Ma200W = local?.Ma200W is { } ma200W
+                ? new Ma200WData(ma200W.Multiple, ma200W.Price, ma200W.Ma200W)
+                : previousSnapshot?.Ma200W,
+            MonthlyRsi = local?.MonthlyRsi is { } rsi
+                ? new MonthlyRsiData(rsi.Value)
+                : previousSnapshot?.MonthlyRsi,
+            PiCycleTop = local?.PiCycleTop is { } pi
+                ? new PiCycleTopData(pi.Ratio, pi.Ma111, pi.Ma350X2)
+                : previousSnapshot?.PiCycleTop,
+            PowerLaw = local?.PowerLaw is { } pl
+                ? new PowerLawData(pl.FairValue, pl.DeviationPercent)
+                : previousSnapshot?.PowerLaw,
+            AthDrawdown = local?.AthDrawdown is { } ath
+                ? new AthDrawdownData(ath.DrawdownPercent, ath.AthPrice, ath.AthDate, ath.DaysSinceAth)
+                : previousSnapshot?.AthDrawdown,
+            PuellMultiple = local?.PuellMultiple is { } puell
+                ? new PuellMultipleData(puell.Multiple, puell.DailyIssuanceUsd, puell.Ma365IssuanceUsd)
+                : previousSnapshot?.PuellMultiple
         };
 
         _indicatorCache.Save(snapshot);
         await _notificationPublisher.PublishAsync(new IndicatorsUpdatedMessage(snapshot));
 
         _logger.LogInformation("[IndicatorsUpdaterJob] Indicator update completed successfully");
+    }
+
+    private BitcoinPriceIndicatorsResult? ComputeLocalIndicators(decimal? livePrice)
+    {
+        try
+        {
+            var btcCollection = _priceDatabase.GetBitcoinData();
+            if (btcCollection is null)
+                return null;
+
+            var prices = btcCollection.FindAll()
+                .Select(x => new DailyBtcPrice(DateOnly.FromDateTime(x.Date.ToUniversalTime()), x.Price))
+                .ToList();
+
+            if (prices.Count == 0)
+                return null;
+
+            var todayUtc = DateOnly.FromDateTime(_clock.GetCurrentDateTimeUtc());
+            return BitcoinPriceIndicatorsCalculator.Calculate(prices, livePrice, todayUtc);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "[IndicatorsUpdaterJob] Failed to compute local price indicators");
+            return null;
+        }
     }
 
     private async Task<T?> SafeFetchAsync<T>(Func<Task<T>> fetcher, string indicatorName) where T : class

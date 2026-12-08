@@ -219,7 +219,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Valt is a personal budget management desktop application for bitcoiners, built with .NET 9 and Avalonia UI. It tracks fiat and bitcoin accounts, transactions, and displays values in bitcoin terms.
+Valt is a personal budget management desktop application for bitcoiners, built with .NET 11 and Avalonia UI. It tracks fiat and bitcoin accounts, transactions, and displays values in bitcoin terms.
 
 ## Module Documentation
 
