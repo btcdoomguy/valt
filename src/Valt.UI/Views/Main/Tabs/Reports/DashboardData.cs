@@ -9,7 +9,15 @@ public record DashboardData(string Title, ObservableCollection<RowItem> Rows, IC
 {
     public bool HasConfiguration => ConfigureCommand is not null;
 
-    public bool IsLarge => Rows.Count(r => !r.IsSeparator) > 8;
+    public int RowSpan => Rows.Count(r => !r.IsSeparator) switch
+    {
+        <= 3 => 1,
+        <= 7 => 2,
+        <= 11 => 3,
+        _ => 4
+    };
+
+    public bool IsLarge => RowSpan > 2;
 
     public static DashboardData Empty => new(string.Empty, new ObservableCollection<RowItem>());
 

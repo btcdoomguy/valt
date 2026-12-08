@@ -127,8 +127,8 @@
                 <StackPanel>
                     <reports1:DashboardGridPanel>
                     <!-- Wealth Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding WealthData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding WealthData.RowSpan}">
                         <Panel IsVisible="{Binding !IsWealthLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding WealthData}" />
                         </Panel>
@@ -137,8 +137,8 @@
                                    IsVisible="{Binding IsWealthLoading}" />
                     </Grid>
                     <!-- All Time High Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding AllTimeHighData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding AllTimeHighData.RowSpan}">
                         <Panel IsVisible="{Binding !IsAllTimeHighLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding AllTimeHighData}" />
                         </Panel>
@@ -147,8 +147,8 @@
                                    IsVisible="{Binding IsAllTimeHighLoading}" />
                     </Grid>
                     <!-- BTC Stack Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding BtcStackData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding BtcStackData.RowSpan}">
                         <Panel IsVisible="{Binding !IsBtcStackLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding BtcStackData}" />
                         </Panel>
@@ -157,8 +157,8 @@
                                    IsVisible="{Binding IsBtcStackLoading}" />
                     </Grid>
                     <!-- Statistics Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding StatisticsData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding StatisticsData.RowSpan}">
                         <Panel IsVisible="{Binding !IsStatisticsLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding StatisticsData}" />
                         </Panel>
@@ -167,9 +167,9 @@
                                    IsVisible="{Binding IsStatisticsLoading}" />
                     </Grid>
                     <!-- Burn Rate Dashboard -->
-                    <Grid MinHeight="150"
+                    <Grid MinHeight="75"
                           IsVisible="{Binding IsBurnRateVisible}"
-                          reports1:DashboardGridPanel.RowSpan="{Binding BurnRateData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                          reports1:DashboardGridPanel.RowSpan="{Binding BurnRateData.RowSpan}">
                         <Panel IsVisible="{Binding !IsBurnRateLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding BurnRateData}" />
                         </Panel>
@@ -178,8 +178,8 @@
                                    IsVisible="{Binding IsBurnRateLoading}" />
                     </Grid>
                     <!-- Indicators Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding IndicatorsData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding IndicatorsData.RowSpan}">
                         <Panel IsVisible="{Binding !IsIndicatorsLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding IndicatorsData}" />
                         </Panel>
@@ -188,8 +188,8 @@
                                    IsVisible="{Binding IsIndicatorsLoading}" />
                     </Grid>
                     <!-- Simulated Prices Dashboard -->
-                    <Grid MinHeight="150"
-                          reports1:DashboardGridPanel.RowSpan="{Binding SimulatedPricesData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                    <Grid MinHeight="75"
+                          reports1:DashboardGridPanel.RowSpan="{Binding SimulatedPricesData.RowSpan}">
                         <Panel IsVisible="{Binding !IsSimulatedPricesLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding SimulatedPricesData}" />
                         </Panel>
@@ -198,9 +198,9 @@
                                    IsVisible="{Binding IsSimulatedPricesLoading}" />
                     </Grid>
                     <!-- Leverage Positions Dashboard -->
-                    <Grid MinHeight="150"
+                    <Grid MinHeight="75"
                           IsVisible="{Binding IsLeveragePositionsVisible}"
-                          reports1:DashboardGridPanel.RowSpan="{Binding LeveragePositionsData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                          reports1:DashboardGridPanel.RowSpan="{Binding LeveragePositionsData.RowSpan}">
                         <Panel IsVisible="{Binding !IsLeveragePositionsLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding LeveragePositionsData}" />
                         </Panel>
@@ -209,9 +209,9 @@
                                    IsVisible="{Binding IsLeveragePositionsLoading}" />
                     </Grid>
                     <!-- BTC Loans Dashboard -->
-                    <Grid MinHeight="150"
+                    <Grid MinHeight="75"
                           IsVisible="{Binding IsBtcLoansVisible}"
-                          reports1:DashboardGridPanel.RowSpan="{Binding BtcLoansData.IsLarge, Converter={x:Static reports1:DashboardGridPanel.IsLargeToRowSpanConverter}}">
+                          reports1:DashboardGridPanel.RowSpan="{Binding BtcLoansData.RowSpan}">
                         <Panel IsVisible="{Binding !IsBtcLoansLoading}">
                             <reports1:DashboardDataUserControl DataContext="{Binding BtcLoansData}" />
                         </Panel>
