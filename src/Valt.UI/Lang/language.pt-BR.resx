@@ -3248,4 +3248,64 @@
     <data name="Reports_LoanReports_ErrorBody" xml:space="preserve">
         <value>Verifique seu arquivo de dados ou tente novamente. Se o problema persistir, reinicie o aplicativo.</value>
     </data>
+    <data name="CreateDatabase_Breadcrumb_Step1" xml:space="preserve">
+        <value>1. Banco de Dados</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step2" xml:space="preserve">
+        <value>2. Idioma</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step3" xml:space="preserve">
+        <value>3. Moedas</value>
+    </data>
+    <data name="CreateDatabase_Back" xml:space="preserve">
+        <value>Voltar</value>
+    </data>
+    <data name="CreateDatabase_Next" xml:space="preserve">
+        <value>Próximo</value>
+    </data>
+    <data name="CreateDatabase_Finish" xml:space="preserve">
+        <value>Concluir</value>
+    </data>
+    <data name="CreateDatabase_Step1_Heading" xml:space="preserve">
+        <value>Arquivo do banco de dados e criptografia</value>
+    </data>
+    <data name="CreateDatabase_Step1_Description" xml:space="preserve">
+        <value>O Valt armazena seus dados financeiros localmente em um único arquivo .valt criptografado no seu dispositivo — sem servidores na nuvem ou contas online. Escolha onde salvar o arquivo e defina uma senha forte (pelo menos 6 caracteres).</value>
+    </data>
+    <data name="CreateDatabase_Step1_PasswordWarning" xml:space="preserve">
+        <value>Seu banco de dados é criptografado com esta senha. Se você perdê-la, não será possível recuperar os dados — guarde uma cópia segura em um gerenciador de senhas ou backup offline.</value>
+    </data>
+    <data name="CreateDatabase_FilePath_Watermark" xml:space="preserve">
+        <value>Escolha um local para o seu arquivo .valt...</value>
+    </data>
+    <data name="CreateDatabase_Validation_PathRequired" xml:space="preserve">
+        <value>Informe um caminho válido para salvar o arquivo do banco de dados.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordRequired" xml:space="preserve">
+        <value>A senha é obrigatória.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordMinLength" xml:space="preserve">
+        <value>A senha deve ter pelo menos 6 caracteres.</value>
+    </data>
+    <data name="CreateDatabase_Validation_ConfirmPasswordRequired" xml:space="preserve">
+        <value>Por favor, confirme sua senha.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordsDoNotMatch" xml:space="preserve">
+        <value>As senhas não coincidem.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Heading" xml:space="preserve">
+        <value>Idioma dos dados iniciais</value>
+    </data>
+    <data name="CreateDatabase_Step2_Description" xml:space="preserve">
+        <value>Ao criar um novo banco de dados, o Valt configura grupos de contas iniciais, contas iniciais (USD e BTC) e 11 categorias iniciais (como Alimentação, Moradia, Transporte e Salário). Escolha o idioma usado para nomear esses itens iniciais.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Hint" xml:space="preserve">
+        <value>Isso afeta apenas os nomes das categorias e contas iniciais criadas neste banco de dados. É separado do idioma da interface do aplicativo, que pode ser alterado a qualquer momento em Configurações.</value>
+    </data>
+    <data name="CreateDatabase_Step3_Heading" xml:space="preserve">
+        <value>Moedas fiduciárias</value>
+    </data>
+    <data name="CreateDatabase_Step3_Description" xml:space="preserve">
+        <value>As moedas fiduciárias selecionadas aparecem ao criar contas, registrar transações e visualizar conversões de preço. O USD é sempre incluído como moeda de referência base, e você pode adicionar ou remover moedas a qualquer momento em Configurações.</value>
+    </data>
 </root>

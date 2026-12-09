@@ -3251,4 +3251,64 @@
     <data name="Reports_LoanReports_DistanceSeries" xml:space="preserve">
         <value>Closest to liquidation</value>
     </data>
+    <data name="CreateDatabase_Breadcrumb_Step1" xml:space="preserve">
+        <value>1. Database</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step2" xml:space="preserve">
+        <value>2. Language</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step3" xml:space="preserve">
+        <value>3. Currencies</value>
+    </data>
+    <data name="CreateDatabase_Back" xml:space="preserve">
+        <value>Back</value>
+    </data>
+    <data name="CreateDatabase_Next" xml:space="preserve">
+        <value>Next</value>
+    </data>
+    <data name="CreateDatabase_Finish" xml:space="preserve">
+        <value>Finish</value>
+    </data>
+    <data name="CreateDatabase_Step1_Heading" xml:space="preserve">
+        <value>Database file &amp; encryption</value>
+    </data>
+    <data name="CreateDatabase_Step1_Description" xml:space="preserve">
+        <value>Valt stores your financial data locally in a single encrypted .valt file on your device — there are no cloud servers or online accounts. Choose where to save your file and set a strong password (at least 6 characters).</value>
+    </data>
+    <data name="CreateDatabase_Step1_PasswordWarning" xml:space="preserve">
+        <value>Your database is encrypted with this password. If you lose it, your data cannot be recovered — keep a safe copy in a password manager or offline backup.</value>
+    </data>
+    <data name="CreateDatabase_FilePath_Watermark" xml:space="preserve">
+        <value>Choose a location for your .valt file...</value>
+    </data>
+    <data name="CreateDatabase_Validation_PathRequired" xml:space="preserve">
+        <value>Please choose a valid file path for the database.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordRequired" xml:space="preserve">
+        <value>Password is required.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordMinLength" xml:space="preserve">
+        <value>Password must be at least 6 characters long.</value>
+    </data>
+    <data name="CreateDatabase_Validation_ConfirmPasswordRequired" xml:space="preserve">
+        <value>Please confirm your password.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordsDoNotMatch" xml:space="preserve">
+        <value>Passwords do not match.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Heading" xml:space="preserve">
+        <value>Initial data language</value>
+    </data>
+    <data name="CreateDatabase_Step2_Description" xml:space="preserve">
+        <value>When creating a new database, Valt sets up starter account groups, starter accounts (USD and BTC), and 11 starter categories (such as Food, Housing, Transport, and Paycheck). Choose the language used to name these initial items.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Hint" xml:space="preserve">
+        <value>This only affects the names of starter categories and accounts created in this database. It is separate from the app interface language, which you can change anytime in Settings.</value>
+    </data>
+    <data name="CreateDatabase_Step3_Heading" xml:space="preserve">
+        <value>Fiat currencies</value>
+    </data>
+    <data name="CreateDatabase_Step3_Description" xml:space="preserve">
+        <value>Selected fiat currencies appear when creating accounts, recording transactions, and viewing price conversions. USD is always included as the base reference currency, and you can add or remove currencies anytime in Settings.</value>
+    </data>
 </root>
