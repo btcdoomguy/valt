@@ -3311,4 +3311,61 @@
     <data name="CreateDatabase_Step3_Description" xml:space="preserve">
         <value>Selected fiat currencies appear when creating accounts, recording transactions, and viewing price conversions. USD is always included as the base reference currency, and you can add or remove currencies anytime in Settings.</value>
     </data>
+    <data name="BitcoinQuote_01" xml:space="preserve">
+        <value>If you don't believe me or don't get it, I don't have time to try to convince you, sorry.</value>
+    </data>
+    <data name="BitcoinQuote_02" xml:space="preserve">
+        <value>The root problem with conventional currency is all the trust that's required to make it work.</value>
+    </data>
+    <data name="BitcoinQuote_03" xml:space="preserve">
+        <value>Lost coins only make everyone else's coins worth slightly more. Think of it as a donation to everyone.</value>
+    </data>
+    <data name="BitcoinQuote_04" xml:space="preserve">
+        <value>The Times 03/Jan/2009 Chancellor on brink of second bailout for banks</value>
+    </data>
+    <data name="BitcoinQuote_05" xml:space="preserve">
+        <value>Running bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_06" xml:space="preserve">
+        <value>Bitcoin seems to be a very promising idea. I like the idea of basing security on the assumption that the CPU power of honest participants outweighs that of the attacker.</value>
+    </data>
+    <data name="BitcoinQuote_07" xml:space="preserve">
+        <value>I see Bitcoin as ultimately becoming a reserve currency for banks, playing much the same role as gold did in the early days of banking.</value>
+    </data>
+    <data name="BitcoinQuote_08" xml:space="preserve">
+        <value>For Bitcoin to succeed and become secure, bitcoins must become vastly more expensive.</value>
+    </data>
+    <data name="BitcoinQuote_09" xml:space="preserve">
+        <value>Gold is Stone Age tech. Bitcoin is gold for the next millennia.</value>
+    </data>
+    <data name="BitcoinQuote_10" xml:space="preserve">
+        <value>Bitcoin talks, fiat bullshit walks.</value>
+    </data>
+    <data name="BitcoinQuote_11" xml:space="preserve">
+        <value>One Bitcoin is one Bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_12" xml:space="preserve">
+        <value>Bitcoin time is moving faster than Internet time.</value>
+    </data>
+    <data name="BitcoinQuote_13" xml:space="preserve">
+        <value>Bitcoin is the most conservative thing since at least Queen Victoria, if not outright Jesus. Bitcoin makes so-called ‘progressive’ tax schemes unworkable. Bitcoin makes any sort of public welfare untenable.</value>
+    </data>
+    <data name="BitcoinQuote_14" xml:space="preserve">
+        <value>Bitcoin is not here for you to opine about it. Bitcoin is here to profoundly and oft times painfully change your life. Whether you agree or not, whether you give permission or not... Nobody asked you.</value>
+    </data>
+    <data name="BitcoinQuote_15" xml:space="preserve">
+        <value>Bitcoin is fate. It operates completely outside of any human agency.</value>
+    </data>
+    <data name="BitcoinQuote_16" xml:space="preserve">
+        <value>I AM HODLING</value>
+    </data>
+    <data name="BitcoinQuote_17" xml:space="preserve">
+        <value>Not your keys, not your coins.</value>
+    </data>
+    <data name="BitcoinQuote_18" xml:space="preserve">
+        <value>A money that is easy to produce is no money at all, and easy money does not make a society richer; on the contrary, it makes it poorer.</value>
+    </data>
+    <data name="BitcoinQuote_19" xml:space="preserve">
+        <value>History shows it is not possible to insulate yourself from the consequences of others holding money that is harder than yours.</value>
+    </data>
 </root>

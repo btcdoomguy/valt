@@ -7,6 +7,7 @@ using Valt.Infra.Modules.Budget.Categories;
 using Valt.UI.Base;
 using Valt.UI.Handlers;
 using Valt.UI.Services;
+using Valt.UI.Services.BitcoinQuotes;
 using Valt.UI.Services.FontScaling;
 using Valt.UI.Services.Theming;
 using Valt.UI.State;
@@ -164,6 +165,7 @@ public static class Extensions
 
         //other
         services.AddSingleton<IInitialCategoryNameLanguageProvider, InitialCategoryNameLanguageProvider>();
+        services.AddSingleton<IBitcoinQuoteProvider, BitcoinQuoteProvider>();
 
 
         //factory method for modals

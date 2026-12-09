@@ -6578,5 +6578,119 @@ namespace Valt.UI.Lang {
                 return ResourceManager.GetString("CreateDatabase_Step3_Description", resourceCulture);
             }
         }
+        
+        public static string BitcoinQuote_01 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_01", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_02 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_02", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_03 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_03", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_04 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_04", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_05 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_05", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_06 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_06", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_07 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_07", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_08 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_08", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_09 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_09", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_10 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_10", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_11 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_11", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_12 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_12", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_13 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_13", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_14 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_14", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_15 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_15", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_16 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_16", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_17 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_17", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_18 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_18", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_19 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_19", resourceCulture);
+            }
+        }
     }
 }
