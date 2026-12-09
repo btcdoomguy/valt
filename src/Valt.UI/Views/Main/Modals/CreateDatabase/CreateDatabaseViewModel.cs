@@ -236,9 +236,6 @@ public partial class CreateDatabaseViewModel : ValtModalValidatorViewModel
     }
 
     [RelayCommand]
-    private void Ok() => GoNext();
-
-    [RelayCommand]
     private void Cancel()
     {
         CloseWindow?.Invoke();
