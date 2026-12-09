@@ -26,6 +26,7 @@ using Valt.Infra.Settings;
 using Valt.UI.Base;
 using Valt.UI.Lang;
 using Valt.UI.Services;
+using Valt.UI.Services.BitcoinQuotes;
 using Valt.UI.Services.LocalStorage;
 using Valt.UI.Services.MessageBoxes;
 using Valt.UI.State;
@@ -59,6 +60,12 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     private readonly ILocalStorageService _localStorageService = null!;
     private readonly AccountsTotalState _accountsTotalState = null!;
     private readonly FilterState _filterState = null!;
+    private readonly IBitcoinQuoteProvider _bitcoinQuoteProvider;
+    private Timer? _quoteRotationTimer;
+    private int _currentQuoteIndex = -1;
+    private volatile bool _disposed;
+
+    public static readonly TimeSpan QuoteRotationInterval = TimeSpan.FromMinutes(5);
 
     public Window? Window { get; set; }
 
@@ -90,6 +97,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         SelectedTabComponent?.TabName == MainViewTabNames.AssetsPageContent;
 
     [ObservableProperty] private string _statusDisplay = string.Empty;
+    [ObservableProperty] private string _currentQuote = string.Empty;
 
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _loadingMessage = string.Empty;
@@ -157,11 +165,14 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _dbLifecycle = null!;
         _currencySettings = new CurrencySettings(null!, null!);
         _updateIndicatorViewModel = new UpdateIndicatorViewModel();
+        _bitcoinQuoteProvider = new BitcoinQuoteProvider();
 
         HasDatabaseOpen = true;
         _currencySettings.MainFiatCurrency = FiatCurrency.Brl.Code;
         SelectedTabComponent = _pageFactory.Create(MainViewTabNames.TransactionsPageContent);
         IsOffline = true;
+        _currentQuoteIndex = 0;
+        CurrentQuote = _bitcoinQuoteProvider.FormatQuote(0);
     }
 
     public MainViewModel(IPageFactory pageFactory,
@@ -182,7 +193,8 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         TabRefreshState tabRefreshState,
         ILocalStorageService localStorageService,
         AccountsTotalState accountsTotalState,
-        FilterState filterState)
+        FilterState filterState,
+        IBitcoinQuoteProvider? bitcoinQuoteProvider = null)
     {
         _pageFactory = pageFactory;
         _modalLauncher = modalLauncher;
@@ -202,6 +214,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _localStorageService = localStorageService;
         _accountsTotalState = accountsTotalState;
         _filterState = filterState;
+        _bitcoinQuoteProvider = bitcoinQuoteProvider ?? new BitcoinQuoteProvider();
 
         _mcpServerState.PropertyChanged += McpServerStateOnPropertyChanged;
         
@@ -238,6 +251,40 @@ public partial class MainViewModel : ValtViewModel, IDisposable
             {
                 await _mcpServerService.StopAsync();
             }
+        });
+
+        WeakReferenceMessenger.Default.Register<CultureChangedMessage>(this, (recipient, message) =>
+        {
+            RefreshCurrentQuote();
+        });
+
+        RotateQuote();
+        _quoteRotationTimer = new Timer(_ => OnQuoteRotationTick(), null, QuoteRotationInterval, QuoteRotationInterval);
+    }
+
+    public void RotateQuote()
+    {
+        _currentQuoteIndex = _bitcoinQuoteProvider.PickNextIndex(_currentQuoteIndex >= 0 ? _currentQuoteIndex : null);
+        CurrentQuote = _bitcoinQuoteProvider.FormatQuote(_currentQuoteIndex);
+    }
+
+    public void RefreshCurrentQuote()
+    {
+        if (_currentQuoteIndex >= 0)
+        {
+            CurrentQuote = _bitcoinQuoteProvider.FormatQuote(_currentQuoteIndex);
+        }
+    }
+
+    private void OnQuoteRotationTick()
+    {
+        if (_disposed)
+            return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_disposed)
+                RotateQuote();
         });
     }
 
@@ -660,6 +707,10 @@ public partial class MainViewModel : ValtViewModel, IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
+        _quoteRotationTimer?.Dispose();
+        _quoteRotationTimer = null;
+
         // Unregister from WeakReferenceMessenger
         WeakReferenceMessenger.Default.UnregisterAll(this);
 

@@ -292,6 +292,7 @@ public partial class SettingsViewModel : ValtModalViewModel
         }
 
         await _localStorageService.ChangeCultureAsync(CurrentCulture);
+        WeakReferenceMessenger.Default.Send(new CultureChangedMessage(CurrentCulture));
         await _localStorageService.ChangeMcpServerEnabledAsync(McpServerEnabled);
 
         WeakReferenceMessenger.Default.Send(new McpFeatureEnabledChanged(McpServerEnabled));

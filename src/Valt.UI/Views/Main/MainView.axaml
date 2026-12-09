@@ -478,13 +478,24 @@
                 BorderBrush="{DynamicResource Background700Brush}">
             <Grid
                 Classes="footer"
-                ColumnDefinitions="*, 200">
+                ColumnDefinitions="Auto, *, Auto">
                 <userControls1:UpdateIndicator Grid.Column="0"
                                                DataContext="{Binding UpdateIndicator}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center"
                                                Margin="10, 0, 0, 0" />
-                <Button Grid.Column="1"
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CurrentQuote}"
+                           ToolTip.Tip="{Binding CurrentQuote}"
+                           FontSize="11"
+                           Foreground="{DynamicResource Text300Brush}"
+                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="NoWrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Center"
+                           Margin="16, 0" />
+                <Button Grid.Column="2"
                         Classes="transparent link"
                         FontSize="12"
                         HorizontalAlignment="Right"
