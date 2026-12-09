@@ -262,6 +262,16 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _quoteRotationTimer = new Timer(_ => OnQuoteRotationTick(), null, QuoteRotationInterval, QuoteRotationInterval);
     }
 
+    [RelayCommand]
+    private void NextQuote()
+    {
+        RotateQuote();
+        if (!_disposed)
+        {
+            _quoteRotationTimer?.Change(QuoteRotationInterval, QuoteRotationInterval);
+        }
+    }
+
     public void RotateQuote()
     {
         _currentQuoteIndex = _bitcoinQuoteProvider.PickNextIndex(_currentQuoteIndex >= 0 ? _currentQuoteIndex : null);

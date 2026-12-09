@@ -185,6 +185,15 @@ public class BitcoinQuoteProviderTests
             Assert.That(viewModel.CurrentQuote, Is.EqualTo(rotatedEnglishQuote));
             Assert.That(viewModel.CurrentQuote, Is.Not.EqualTo(initialEnglishQuote));
 
+            // Clicking the quote via NextQuoteCommand should pick a new non-repeating quote (index 0)
+            viewModel.NextQuoteCommand.Execute(null);
+            Assert.That(viewModel.CurrentQuote, Is.EqualTo(initialEnglishQuote));
+            Assert.That(viewModel.CurrentQuote, Is.Not.EqualTo(rotatedEnglishQuote));
+
+            // Rotate back to index 1 for the culture-switch check
+            viewModel.NextQuoteCommand.Execute(null);
+            Assert.That(viewModel.CurrentQuote, Is.EqualTo(rotatedEnglishQuote));
+
             // Switching culture + sending CultureChangedMessage should refresh the SAME quote (index 1)
             language.Culture = new CultureInfo("pt-BR");
             WeakReferenceMessenger.Default.Send(new CultureChangedMessage("pt-BR"));
