@@ -129,7 +129,7 @@ public partial class CreateDatabaseViewModel : ValtModalValidatorViewModel
         };
     }
 
-    internal static string ResolveDefaultLanguage(string? appCulture = null)
+    public static string ResolveDefaultLanguage(string? appCulture = null)
     {
         var candidate = !string.IsNullOrWhiteSpace(appCulture)
             ? appCulture
