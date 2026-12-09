@@ -5,11 +5,11 @@
         xmlns:userControls="clr-namespace:Valt.UI.UserControls"
         xmlns:local="clr-namespace:Valt.UI.Lang"
         xmlns:createDatabase1="clr-namespace:Valt.UI.Views.Main.Modals.CreateDatabase"
-        mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="640"
-        Width="640"
-        Height="640"
-        MinWidth="640"
-        MinHeight="640"
+        mc:Ignorable="d" d:DesignWidth="660" d:DesignHeight="670"
+        Width="660"
+        Height="670"
+        MinWidth="660"
+        MinHeight="670"
         CanResize="False"
         x:Class="Valt.UI.Views.Main.Modals.CreateDatabase.CreateDatabaseView"
         Title="{x:Static local:language.CreateDatabaseTitle}"
@@ -97,12 +97,12 @@
             <!-- Row 2: Active Step Content Area -->
             <Border Grid.Row="2"
                     Classes="form-fields-area"
-                    Margin="16,14,16,14"
-                    Padding="20,18">
+                    Margin="16,12,16,12"
+                    Padding="20,14">
                 <Grid>
                     <!-- Step 1: Database File & Encryption -->
                     <ScrollViewer IsVisible="{Binding IsStep1}" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="{x:Static local:language.CreateDatabase_Step1_Heading}"
                                        FontSize="{DynamicResource FontSizeMedium}"
                                        Foreground="{DynamicResource Text100Brush}" />
@@ -117,7 +117,7 @@
                                     BorderBrush="{DynamicResource SemanticWarning400Brush}"
                                     BorderThickness="3,0,0,0"
                                     CornerRadius="4"
-                                    Padding="12,10">
+                                    Padding="12,8">
                                 <Grid ColumnDefinitions="Auto,*">
                                     <TextBlock Grid.Column="0"
                                                FontFamily="{DynamicResource MaterialDesign}"
@@ -135,7 +135,7 @@
                             </Border>
 
                             <!-- File Path Field -->
-                            <StackPanel Spacing="4" Margin="0,2,0,0">
+                            <StackPanel Spacing="3" Margin="0,2,0,0">
                                 <TextBlock Text="{x:Static local:language.CreateDatabase_FilePath}"
                                            FontSize="{DynamicResource FontSizeSmall}"
                                            Foreground="{DynamicResource Text200Brush}" />
@@ -157,7 +157,7 @@
                             </StackPanel>
 
                             <!-- Password Field -->
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="3">
                                 <TextBlock Text="{x:Static local:language.CreateDatabase_Password}"
                                            FontSize="{DynamicResource FontSizeSmall}"
                                            Foreground="{DynamicResource Text200Brush}" />
@@ -172,7 +172,7 @@
                             </StackPanel>
 
                             <!-- Confirm Password Field -->
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="3">
                                 <TextBlock Text="{x:Static local:language.CreateDatabase_ConfirmPassword}"
                                            FontSize="{DynamicResource FontSizeSmall}"
                                            Foreground="{DynamicResource Text200Brush}" />
@@ -249,7 +249,7 @@
                                                            Title="{x:Static local:language.CreateDatabase_FiatCurrencies_SelectTitle}"
                                                            DisplayMemberPath="DisplayName"
                                                            VerticalAlignment="Stretch"
-                                                           MaxListHeight="270"
+                                                           MaxListHeight="300"
                                                            ItemsSource="{Binding AvailableFiatCurrencies}"
                                                            SelectedItems="{Binding SelectedFiatCurrencies}" />
                     </Grid>
