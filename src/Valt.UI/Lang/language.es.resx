@@ -3248,4 +3248,121 @@
     <data name="Reports_LoanReports_ErrorBody" xml:space="preserve">
         <value>Verifica tu archivo de datos o inténtalo de nuevo. Si el problema persiste, reinicia la aplicación.</value>
     </data>
+    <data name="CreateDatabase_Breadcrumb_Step1" xml:space="preserve">
+        <value>1. Base de Datos</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step2" xml:space="preserve">
+        <value>2. Idioma</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step3" xml:space="preserve">
+        <value>3. Monedas</value>
+    </data>
+    <data name="CreateDatabase_Back" xml:space="preserve">
+        <value>Atrás</value>
+    </data>
+    <data name="CreateDatabase_Next" xml:space="preserve">
+        <value>Siguiente</value>
+    </data>
+    <data name="CreateDatabase_Finish" xml:space="preserve">
+        <value>Finalizar</value>
+    </data>
+    <data name="CreateDatabase_Step1_Heading" xml:space="preserve">
+        <value>Archivo de base de datos y cifrado</value>
+    </data>
+    <data name="CreateDatabase_Step1_Description" xml:space="preserve">
+        <value>Valt guarda tus datos financieros localmente en un único archivo .valt cifrado en tu dispositivo — sin servidores en la nube ni cuentas en línea. Elige dónde guardar tu archivo y establece una contraseña segura (al menos 6 caracteres).</value>
+    </data>
+    <data name="CreateDatabase_Step1_PasswordWarning" xml:space="preserve">
+        <value>Tu base de datos está cifrada con esta contraseña. Si la pierdes, no podrás recuperar tus datos — guarda una copia segura en un gestor de contraseñas o respaldo sin conexión.</value>
+    </data>
+    <data name="CreateDatabase_FilePath_Watermark" xml:space="preserve">
+        <value>Elige una ubicación para tu archivo .valt...</value>
+    </data>
+    <data name="CreateDatabase_Validation_PathRequired" xml:space="preserve">
+        <value>Por favor, elige una ruta válida para el archivo de la base de datos.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordRequired" xml:space="preserve">
+        <value>La contraseña es obligatoria.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordMinLength" xml:space="preserve">
+        <value>La contraseña debe tener al menos 6 caracteres.</value>
+    </data>
+    <data name="CreateDatabase_Validation_ConfirmPasswordRequired" xml:space="preserve">
+        <value>Por favor, confirma tu contraseña.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordsDoNotMatch" xml:space="preserve">
+        <value>Las contraseñas no coinciden.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Heading" xml:space="preserve">
+        <value>Idioma de los datos iniciales</value>
+    </data>
+    <data name="CreateDatabase_Step2_Description" xml:space="preserve">
+        <value>Al crear una nueva base de datos, Valt configura grupos de cuentas iniciales, cuentas iniciales (USD y BTC) y 11 categorías iniciales (como Alimentación, Vivienda, Transporte y Salario). Elige el idioma usado para nombrar estos elementos iniciales.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Hint" xml:space="preserve">
+        <value>Esto solo afecta los nombres de las categorías y cuentas iniciales creadas en esta base de datos. Es independiente del idioma de la interfaz de la aplicación, que puedes cambiar en cualquier momento en Configuración.</value>
+    </data>
+    <data name="CreateDatabase_Step3_Heading" xml:space="preserve">
+        <value>Monedas fiduciarias</value>
+    </data>
+    <data name="CreateDatabase_Step3_Description" xml:space="preserve">
+        <value>Las monedas fiduciarias seleccionadas aparecen al crear cuentas, registrar transacciones y ver conversiones de precios. USD siempre se incluye como moneda de referencia base, y puedes agregar o quitar monedas en cualquier momento en Configuración.</value>
+    </data>
+    <data name="BitcoinQuote_01" xml:space="preserve">
+        <value>Si no me crees o no lo entiendes, no tengo tiempo para intentar convencerte, lo siento.</value>
+    </data>
+    <data name="BitcoinQuote_02" xml:space="preserve">
+        <value>El problema de raíz de la moneda convencional es toda la confianza que se requiere para hacerla funcionar.</value>
+    </data>
+    <data name="BitcoinQuote_03" xml:space="preserve">
+        <value>Las monedas perdidas solo hacen que las monedas de todos los demás valgan un poco más. Piénsalo como una donación para todos.</value>
+    </data>
+    <data name="BitcoinQuote_04" xml:space="preserve">
+        <value>The Times 03/Ene/2009 Canciller al borde del segundo rescate a los bancos</value>
+    </data>
+    <data name="BitcoinQuote_05" xml:space="preserve">
+        <value>Ejecutando bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_06" xml:space="preserve">
+        <value>Bitcoin parece ser una idea muy prometedora. Me gusta la idea de basar la seguridad en la suposición de que el poder de CPU de los participantes honestos supera al del atacante.</value>
+    </data>
+    <data name="BitcoinQuote_07" xml:space="preserve">
+        <value>Veo a Bitcoin convirtiéndose en última instancia en una moneda de reserva para los bancos, desempeñando un papel muy similar al que tuvo el oro en los inicios de la banca.</value>
+    </data>
+    <data name="BitcoinQuote_08" xml:space="preserve">
+        <value>Para que Bitcoin tenga éxito y se vuelva seguro, los bitcoins deben volverse muchísimo más caros.</value>
+    </data>
+    <data name="BitcoinQuote_09" xml:space="preserve">
+        <value>El oro es tecnología de la Edad de Piedra. Bitcoin es el oro para los próximos milenios.</value>
+    </data>
+    <data name="BitcoinQuote_10" xml:space="preserve">
+        <value>Bitcoin habla, la palabrería fiat sobra.</value>
+    </data>
+    <data name="BitcoinQuote_11" xml:space="preserve">
+        <value>Un Bitcoin es un Bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_12" xml:space="preserve">
+        <value>El tiempo de Bitcoin avanza más rápido que el tiempo de Internet.</value>
+    </data>
+    <data name="BitcoinQuote_13" xml:space="preserve">
+        <value>Bitcoin es lo más conservador desde al menos la Reina Victoria, si no directamente desde Jesús. Bitcoin hace inviables los llamados regímenes fiscales ‘progresivos’. Bitcoin hace insostenible cualquier tipo de asistencialismo público.</value>
+    </data>
+    <data name="BitcoinQuote_14" xml:space="preserve">
+        <value>Bitcoin no está aquí para que opines sobre él. Bitcoin está aquí para cambiar tu vida profundamente y, muchas veces, dolorosamente. Estés de acuerdo o no, des permiso o no... Nadie te preguntó.</value>
+    </data>
+    <data name="BitcoinQuote_15" xml:space="preserve">
+        <value>Bitcoin es destino. Opera completamente fuera de cualquier intervención humana.</value>
+    </data>
+    <data name="BitcoinQuote_16" xml:space="preserve">
+        <value>ESTOY HACIENDO HODL</value>
+    </data>
+    <data name="BitcoinQuote_17" xml:space="preserve">
+        <value>Si no son tus llaves, no son tus monedas.</value>
+    </data>
+    <data name="BitcoinQuote_18" xml:space="preserve">
+        <value>Un dinero fácil de producir no es dinero en absoluto, y el dinero fácil no hace más rica a una sociedad; al contrario, la empobrece.</value>
+    </data>
+    <data name="BitcoinQuote_19" xml:space="preserve">
+        <value>La historia demuestra que no es posible aislarse de las consecuencias de que otros posean un dinero más duro que el tuyo.</value>
+    </data>
 </root>

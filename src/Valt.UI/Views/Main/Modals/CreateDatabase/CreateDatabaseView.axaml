@@ -5,11 +5,12 @@
         xmlns:userControls="clr-namespace:Valt.UI.UserControls"
         xmlns:local="clr-namespace:Valt.UI.Lang"
         xmlns:createDatabase1="clr-namespace:Valt.UI.Views.Main.Modals.CreateDatabase"
-        mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="660"
-        MinWidth="620"
-        MaxWidth="620"
-        MinHeight="660"
-        SizeToContent="Height"
+        mc:Ignorable="d" d:DesignWidth="660" d:DesignHeight="670"
+        Width="660"
+        Height="670"
+        MinWidth="660"
+        MinHeight="670"
+        CanResize="False"
         x:Class="Valt.UI.Views.Main.Modals.CreateDatabase.CreateDatabaseView"
         Title="{x:Static local:language.CreateDatabaseTitle}"
         x:DataType="createDatabase1:CreateDatabaseViewModel"
@@ -20,116 +21,307 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseEmptyCommand}" />
     </Window.KeyBindings>
+    <Window.Styles>
+        <Style Selector="Button.wizard-step">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text400Brush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.wizard-step.active">
+            <Setter Property="Foreground" Value="{DynamicResource Accent300Brush}" />
+        </Style>
+        <Style Selector="Button.wizard-step.completed">
+            <Setter Property="Foreground" Value="{DynamicResource Text200Brush}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.wizard-step.completed:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource Text100Brush}" />
+        </Style>
+        <Style Selector="TextBlock.wizard-step">
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text400Brush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.wizard-step.active">
+            <Setter Property="Foreground" Value="{DynamicResource Accent300Brush}" />
+        </Style>
+    </Window.Styles>
     <Border Classes="modal-container">
-        <DockPanel>
-            <userControls:CustomTitleBar DockPanel.Dock="Top"
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <!-- Row 0: Custom Title Bar -->
+            <userControls:CustomTitleBar Grid.Row="0"
                                          Title="{x:Static local:language.CreateDatabaseTitle}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
                                          CloseClick="CustomTitleBarCloseClicked" />
-            <!-- Buttons docked to bottom -->
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"
-                        Margin="0, 10, 0, 10">
-                <Button MinWidth="100" HorizontalContentAlignment="Center" Command="{Binding OkCommand}"
-                        IsDefault="False">
-                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CA;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
-                        <TextBlock Text="{x:Static local:language.OkButton}" VerticalAlignment="Center" Padding="0" />
-                    </StackPanel>
-                </Button>
-                <Button MinWidth="100"
-                        Classes="secondary"
-                        HorizontalContentAlignment="Center"
-                        Command="{Binding CancelCommand}"
-                        IsCancel="True">
-                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5CD;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" Padding="0" />
-                        <TextBlock Text="{x:Static local:language.CancelButton}" VerticalAlignment="Center" Padding="0" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-            <!-- Scrollable form content fills remaining space -->
-            <Border Classes="form-fields-area">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="15" Margin="15">
-                        <TextBlock TextWrapping="Wrap">
-                            <TextBlock Text="{x:Static local:language.CreateDatabase_TextLine1}"></TextBlock>
-                            <LineBreak />
-                            <TextBlock Text="{x:Static local:language.CreateDatabase_TextLine2}"></TextBlock>
-                            <LineBreak />
-                            <LineBreak />
-                            <TextBlock Foreground="{DynamicResource Accent300Brush}" Text="{x:Static local:language.CreateDatabase_TextLine3}"></TextBlock>
-                        </TextBlock>
-                        <!-- File path Field -->
-                        <DockPanel>
-                            <TextBlock Width="180" TextAlignment="Right" Margin="0,0,5,0"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Center"
-                                       Text="{x:Static local:language.CreateDatabase_FilePath}"
-                                       TextWrapping="Wrap" />
-                            <DockPanel VerticalAlignment="Center">
-                                <Button DockPanel.Dock="Right" Classes="icon-only transparent" Content="&#xE2C8;"
-                                        Command="{Binding SaveDatabaseFileCommand}" />
-                                <TextBox VerticalAlignment="Center" Text="{Binding Path}" />
-                            </DockPanel>
-                        </DockPanel>
 
-                        <!-- Password Field -->
-                        <DockPanel>
-                            <TextBlock Width="180" TextAlignment="Right" Margin="0,0,5,0"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Center"
-                                       Text="{x:Static local:language.CreateDatabase_Password}"
-                                       TextWrapping="Wrap" />
-                            <TextBox PasswordChar="*" Text="{Binding Password}" VerticalAlignment="Center" />
-                        </DockPanel>
+            <!-- Row 1: Minimal Text Breadcrumb Header -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource Background900Brush}"
+                    BorderBrush="{DynamicResource Background600Brush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="20,10">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <Button Classes="transparent wizard-step"
+                            Classes.active="{Binding IsStep1}"
+                            Classes.completed="{Binding IsStep1Completed}"
+                            Command="{Binding GoToStepCommand}"
+                            CommandParameter="{x:Static createDatabase1:CreateDatabaseStep.Database}"
+                            Content="{x:Static local:language.CreateDatabase_Breadcrumb_Step1}" />
+                    <TextBlock Text="›"
+                               FontSize="{DynamicResource FontSizeSmall}"
+                               Foreground="{DynamicResource Text400Brush}"
+                               VerticalAlignment="Center" />
+                    <Button Classes="transparent wizard-step"
+                            Classes.active="{Binding IsStep2}"
+                            Classes.completed="{Binding IsStep2Completed}"
+                            Command="{Binding GoToStepCommand}"
+                            CommandParameter="{x:Static createDatabase1:CreateDatabaseStep.Language}"
+                            Content="{x:Static local:language.CreateDatabase_Breadcrumb_Step2}" />
+                    <TextBlock Text="›"
+                               FontSize="{DynamicResource FontSizeSmall}"
+                               Foreground="{DynamicResource Text400Brush}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Classes="wizard-step"
+                               Classes.active="{Binding IsStep3}"
+                               Text="{x:Static local:language.CreateDatabase_Breadcrumb_Step3}" />
+                </StackPanel>
+            </Border>
 
-                        <!-- Confirm Password Field -->
-                        <DockPanel>
-                            <TextBlock Width="180" TextAlignment="Right" Margin="0,0,5,0"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Center"
-                                       Text="{x:Static local:language.CreateDatabase_ConfirmPassword}"
-                                       TextWrapping="Wrap" />
-                            <TextBox PasswordChar="*" Text="{Binding ConfirmPassword}"
-                                     VerticalAlignment="Center" />
-                        </DockPanel>
+            <!-- Row 2: Active Step Content Area -->
+            <Border Grid.Row="2"
+                    Classes="form-fields-area"
+                    Margin="16,12,16,12"
+                    Padding="20,14">
+                <Grid>
+                    <!-- Step 1: Database File & Encryption -->
+                    <ScrollViewer IsVisible="{Binding IsStep1}" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_Step1_Heading}"
+                                       FontSize="{DynamicResource FontSizeMedium}"
+                                       Foreground="{DynamicResource Text100Brush}" />
 
-                        <!-- Initial Data Language Field -->
-                        <DockPanel>
-                            <TextBlock Width="180" TextAlignment="Right" Margin="0,0,5,0"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Center"
-                                       Text="{x:Static local:language.CreateDatabase_InitialDataLanguage}"
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_Step1_Description}"
+                                       FontSize="{DynamicResource FontSizeSmall}"
+                                       Foreground="{DynamicResource Text200Brush}"
                                        TextWrapping="Wrap" />
+
+                            <!-- Irreversible Password Warning Callout -->
+                            <Border Background="{DynamicResource Background700Brush}"
+                                    BorderBrush="{DynamicResource SemanticWarning400Brush}"
+                                    BorderThickness="3,0,0,0"
+                                    CornerRadius="4"
+                                    Padding="12,8">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Grid.Column="0"
+                                               FontFamily="{DynamicResource MaterialDesign}"
+                                               Text="&#xE002;"
+                                               FontSize="18"
+                                               Foreground="{DynamicResource SemanticWarning300Brush}"
+                                               VerticalAlignment="Top"
+                                               Margin="0,1,10,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Static local:language.CreateDatabase_Step1_PasswordWarning}"
+                                               FontSize="{DynamicResource FontSizeSmall}"
+                                               Foreground="{DynamicResource Text100Brush}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+
+                            <!-- File Path Field -->
+                            <StackPanel Spacing="3" Margin="0,2,0,0">
+                                <TextBlock Text="{x:Static local:language.CreateDatabase_FilePath}"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           Foreground="{DynamicResource Text200Brush}" />
+                                <DockPanel VerticalAlignment="Center">
+                                    <Button DockPanel.Dock="Right"
+                                            Classes="icon-only transparent"
+                                            Content="&#xE2C8;"
+                                            Margin="6,0,0,0"
+                                            Command="{Binding SaveDatabaseFileCommand}" />
+                                    <TextBox VerticalAlignment="Center"
+                                             Text="{Binding Path}"
+                                             PlaceholderText="{x:Static local:language.CreateDatabase_FilePath_Watermark}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding PathError}"
+                                           MinHeight="16"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource SemanticNegative300Brush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Password Field -->
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{x:Static local:language.CreateDatabase_Password}"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           Foreground="{DynamicResource Text200Brush}" />
+                                <TextBox PasswordChar="*"
+                                         Text="{Binding Password}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PasswordError}"
+                                           MinHeight="16"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource SemanticNegative300Brush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Confirm Password Field -->
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{x:Static local:language.CreateDatabase_ConfirmPassword}"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           Foreground="{DynamicResource Text200Brush}" />
+                                <TextBox PasswordChar="*"
+                                         Text="{Binding ConfirmPassword}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ConfirmPasswordError}"
+                                           MinHeight="16"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource SemanticNegative300Brush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Step 2: Initial Data Language -->
+                    <StackPanel IsVisible="{Binding IsStep2}" Spacing="16">
+                        <TextBlock Text="{x:Static local:language.CreateDatabase_Step2_Heading}"
+                                   FontSize="{DynamicResource FontSizeMedium}"
+                                   Foreground="{DynamicResource Text100Brush}" />
+
+                        <TextBlock Text="{x:Static local:language.CreateDatabase_Step2_Description}"
+                                   FontSize="{DynamicResource FontSizeSmall}"
+                                   Foreground="{DynamicResource Text200Brush}"
+                                   TextWrapping="Wrap" />
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_InitialDataLanguage}"
+                                       FontSize="{DynamicResource FontSizeSmall}"
+                                       Foreground="{DynamicResource Text200Brush}" />
                             <ComboBox ItemsSource="{Binding AvailableLanguages}"
                                       DisplayMemberBinding="{Binding Text}"
                                       SelectedValueBinding="{Binding Value}"
                                       SelectedValue="{Binding SelectedLanguage}"
-                                      Width="200" />
-                        </DockPanel>
+                                      Width="260"
+                                      HorizontalAlignment="Left" />
+                        </StackPanel>
 
-                        <!-- Fiat Currencies Field -->
-                        <DockPanel>
-                            <TextBlock Width="180" TextAlignment="Right" Margin="0,5,5,0"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Top"
-                                       Text="{x:Static local:language.CreateDatabase_FiatCurrencies}"
-                                       TextWrapping="Wrap" />
-                            <StackPanel Orientation="Vertical">
-                                <TextBlock FontStyle="Italic" FontSize="{DynamicResource FontSizeXSmall}" Margin="0,0,0,5"
-                                           Text="{x:Static local:language.CreateDatabase_FiatCurrencies_Info}" />
-                                <userControls:CheckboxListSelector
-                                    Title="{x:Static local:language.CreateDatabase_FiatCurrencies_SelectTitle}"
-                                    DisplayMemberPath="DisplayName"
-                                    Height="200"
-                                    MaxListHeight="200"
-                                    ItemsSource="{Binding AvailableFiatCurrencies}"
-                                    SelectedItems="{Binding SelectedFiatCurrencies}" />
-                            </StackPanel>
-                        </DockPanel>
+                        <!-- Info Hint Callout -->
+                        <Border Classes="hint-box"
+                                CornerRadius="4"
+                                Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <TextBlock Grid.Column="0"
+                                           FontFamily="{DynamicResource MaterialDesign}"
+                                           Text="&#xE88E;"
+                                           FontSize="18"
+                                           Foreground="{DynamicResource Secondary300Brush}"
+                                           VerticalAlignment="Top"
+                                           Margin="0,1,10,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{x:Static local:language.CreateDatabase_Step2_Hint}"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           Foreground="{DynamicResource Text100Brush}"
+                                           TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
                     </StackPanel>
-                </ScrollViewer>
+
+                    <!-- Step 3: Fiat Currencies -->
+                    <Grid IsVisible="{Binding IsStep3}" RowDefinitions="Auto,*">
+                        <StackPanel Grid.Row="0" Spacing="10" Margin="0,0,0,12">
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_Step3_Heading}"
+                                       FontSize="{DynamicResource FontSizeMedium}"
+                                       Foreground="{DynamicResource Text100Brush}" />
+
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_Step3_Description}"
+                                       FontSize="{DynamicResource FontSizeSmall}"
+                                       Foreground="{DynamicResource Text200Brush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <userControls:CheckboxListSelector Grid.Row="1"
+                                                           Title="{x:Static local:language.CreateDatabase_FiatCurrencies_SelectTitle}"
+                                                           DisplayMemberPath="DisplayName"
+                                                           VerticalAlignment="Stretch"
+                                                           MaxListHeight="300"
+                                                           ItemsSource="{Binding AvailableFiatCurrencies}"
+                                                           SelectedItems="{Binding SelectedFiatCurrencies}" />
+                    </Grid>
+                </Grid>
             </Border>
-        </DockPanel>
+
+            <!-- Row 3: Docked Footer Bar -->
+            <Border Grid.Row="3"
+                    Padding="16,12"
+                    Background="{DynamicResource Background900Brush}"
+                    BorderBrush="{DynamicResource Background600Brush}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,5,5">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <!-- Cancel on the left -->
+                    <Button Grid.Column="0"
+                            MinWidth="100"
+                            Classes="secondary"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding CancelCommand}"
+                            IsCancel="True">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                       Text="&#xE5CD;"
+                                       FontSize="{DynamicResource FontSizeMedium}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                            <TextBlock Text="{x:Static local:language.CancelButton}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Back on the right (hidden on Step 1) -->
+                    <Button Grid.Column="2"
+                            MinWidth="100"
+                            Classes="secondary"
+                            HorizontalContentAlignment="Center"
+                            Margin="0,0,10,0"
+                            Command="{Binding GoBackCommand}"
+                            IsVisible="{Binding CanGoBack}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                       Text="&#xE5C4;"
+                                       FontSize="{DynamicResource FontSizeMedium}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                            <TextBlock Text="{x:Static local:language.CreateDatabase_Back}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Primary Next / Finish on the right -->
+                    <Button Grid.Column="3"
+                            MinWidth="110"
+                            HorizontalContentAlignment="Center"
+                            Command="{Binding GoNextCommand}"
+                            IsDefault="True">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding NextButtonText}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                       Text="{Binding NextButtonIcon}"
+                                       FontSize="{DynamicResource FontSizeMedium}"
+                                       VerticalAlignment="Center"
+                                       Padding="0" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
     </Border>
 </Window>

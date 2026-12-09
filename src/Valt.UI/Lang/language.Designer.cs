@@ -6458,5 +6458,239 @@ namespace Valt.UI.Lang {
                 return ResourceManager.GetString("Reports_LoanReports_DistanceSeries", resourceCulture);
             }
         }
+        
+        public static string CreateDatabase_Breadcrumb_Step1 {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Breadcrumb_Step1", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Breadcrumb_Step2 {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Breadcrumb_Step2", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Breadcrumb_Step3 {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Breadcrumb_Step3", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Back {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Back", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Next {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Next", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Finish {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Finish", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step1_Heading {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step1_Heading", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step1_Description {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step1_Description", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step1_PasswordWarning {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step1_PasswordWarning", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_FilePath_Watermark {
+            get {
+                return ResourceManager.GetString("CreateDatabase_FilePath_Watermark", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Validation_PathRequired {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Validation_PathRequired", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Validation_PasswordRequired {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Validation_PasswordRequired", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Validation_PasswordMinLength {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Validation_PasswordMinLength", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Validation_ConfirmPasswordRequired {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Validation_ConfirmPasswordRequired", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Validation_PasswordsDoNotMatch {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Validation_PasswordsDoNotMatch", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step2_Heading {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step2_Heading", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step2_Description {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step2_Description", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step2_Hint {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step2_Hint", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step3_Heading {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step3_Heading", resourceCulture);
+            }
+        }
+        
+        public static string CreateDatabase_Step3_Description {
+            get {
+                return ResourceManager.GetString("CreateDatabase_Step3_Description", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_01 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_01", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_02 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_02", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_03 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_03", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_04 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_04", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_05 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_05", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_06 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_06", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_07 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_07", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_08 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_08", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_09 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_09", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_10 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_10", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_11 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_11", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_12 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_12", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_13 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_13", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_14 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_14", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_15 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_15", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_16 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_16", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_17 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_17", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_18 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_18", resourceCulture);
+            }
+        }
+        
+        public static string BitcoinQuote_19 {
+            get {
+                return ResourceManager.GetString("BitcoinQuote_19", resourceCulture);
+            }
+        }
     }
 }

@@ -425,18 +425,25 @@
                                        HorizontalAlignment="Center" />
                         </StackPanel>
                     </Border>
-                    <Border IsVisible="{Binding ShowPepe}" HorizontalAlignment="Right" Margin="0, 10, 4, 0"
-                            Width="100" Height="80"
+                    <Border IsVisible="{Binding ShowPepe}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0, 10, 10, 0"
+                            Width="80"
+                            Height="80"
                             ClipToBounds="True"
                             Background="{DynamicResource Background900Brush}"
-                            CornerRadius="5">
-                        <Border ClipToBounds="True">
-                            <StackPanel Margin="0, -18, 0, 0">
-                                <Image Source="{Binding PepeMoodImage}" Width="120"
-                                       Height="120"
-                                       HorizontalAlignment="Right" Margin="0, 5, 20, 0" Opacity="0.8">
-                                </Image>
-                            </StackPanel>
+                            BorderBrush="{DynamicResource Background600Brush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <Border CornerRadius="7"
+                                ClipToBounds="True"
+                                Padding="4, 4, 4, 0">
+                            <Image Source="{Binding PepeMoodImage}"
+                                   Stretch="Uniform"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
                         </Border>
                     </Border>
                 </StackPanel>
@@ -471,13 +478,30 @@
                 BorderBrush="{DynamicResource Background700Brush}">
             <Grid
                 Classes="footer"
-                ColumnDefinitions="*, 200">
+                ColumnDefinitions="Auto, *, Auto">
                 <userControls1:UpdateIndicator Grid.Column="0"
                                                DataContext="{Binding UpdateIndicator}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center"
                                                Margin="10, 0, 0, 0" />
                 <Button Grid.Column="1"
+                        Classes="transparent link"
+                        Padding="0"
+                        MinHeight="0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        VerticalAlignment="Center"
+                        Margin="16, 0"
+                        Cursor="Hand"
+                        Command="{Binding NextQuoteCommand}"
+                        ToolTip.Tip="{Binding CurrentQuote}">
+                    <TextBlock Text="{Binding CurrentQuote}"
+                               FontSize="11"
+                               TextTrimming="CharacterEllipsis"
+                               TextWrapping="NoWrap"
+                               TextAlignment="Center" />
+                </Button>
+                <Button Grid.Column="2"
                         Classes="transparent link"
                         FontSize="12"
                         HorizontalAlignment="Right"

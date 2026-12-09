@@ -3251,4 +3251,121 @@
     <data name="Reports_LoanReports_DistanceSeries" xml:space="preserve">
         <value>Closest to liquidation</value>
     </data>
+    <data name="CreateDatabase_Breadcrumb_Step1" xml:space="preserve">
+        <value>1. Database</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step2" xml:space="preserve">
+        <value>2. Language</value>
+    </data>
+    <data name="CreateDatabase_Breadcrumb_Step3" xml:space="preserve">
+        <value>3. Currencies</value>
+    </data>
+    <data name="CreateDatabase_Back" xml:space="preserve">
+        <value>Back</value>
+    </data>
+    <data name="CreateDatabase_Next" xml:space="preserve">
+        <value>Next</value>
+    </data>
+    <data name="CreateDatabase_Finish" xml:space="preserve">
+        <value>Finish</value>
+    </data>
+    <data name="CreateDatabase_Step1_Heading" xml:space="preserve">
+        <value>Database file &amp; encryption</value>
+    </data>
+    <data name="CreateDatabase_Step1_Description" xml:space="preserve">
+        <value>Valt stores your financial data locally in a single encrypted .valt file on your device — there are no cloud servers or online accounts. Choose where to save your file and set a strong password (at least 6 characters).</value>
+    </data>
+    <data name="CreateDatabase_Step1_PasswordWarning" xml:space="preserve">
+        <value>Your database is encrypted with this password. If you lose it, your data cannot be recovered — keep a safe copy in a password manager or offline backup.</value>
+    </data>
+    <data name="CreateDatabase_FilePath_Watermark" xml:space="preserve">
+        <value>Choose a location for your .valt file...</value>
+    </data>
+    <data name="CreateDatabase_Validation_PathRequired" xml:space="preserve">
+        <value>Please choose a valid file path for the database.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordRequired" xml:space="preserve">
+        <value>Password is required.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordMinLength" xml:space="preserve">
+        <value>Password must be at least 6 characters long.</value>
+    </data>
+    <data name="CreateDatabase_Validation_ConfirmPasswordRequired" xml:space="preserve">
+        <value>Please confirm your password.</value>
+    </data>
+    <data name="CreateDatabase_Validation_PasswordsDoNotMatch" xml:space="preserve">
+        <value>Passwords do not match.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Heading" xml:space="preserve">
+        <value>Initial data language</value>
+    </data>
+    <data name="CreateDatabase_Step2_Description" xml:space="preserve">
+        <value>When creating a new database, Valt sets up starter account groups, starter accounts (USD and BTC), and 11 starter categories (such as Food, Housing, Transport, and Paycheck). Choose the language used to name these initial items.</value>
+    </data>
+    <data name="CreateDatabase_Step2_Hint" xml:space="preserve">
+        <value>This only affects the names of starter categories and accounts created in this database. It is separate from the app interface language, which you can change anytime in Settings.</value>
+    </data>
+    <data name="CreateDatabase_Step3_Heading" xml:space="preserve">
+        <value>Fiat currencies</value>
+    </data>
+    <data name="CreateDatabase_Step3_Description" xml:space="preserve">
+        <value>Selected fiat currencies appear when creating accounts, recording transactions, and viewing price conversions. USD is always included as the base reference currency, and you can add or remove currencies anytime in Settings.</value>
+    </data>
+    <data name="BitcoinQuote_01" xml:space="preserve">
+        <value>If you don't believe me or don't get it, I don't have time to try to convince you, sorry.</value>
+    </data>
+    <data name="BitcoinQuote_02" xml:space="preserve">
+        <value>The root problem with conventional currency is all the trust that's required to make it work.</value>
+    </data>
+    <data name="BitcoinQuote_03" xml:space="preserve">
+        <value>Lost coins only make everyone else's coins worth slightly more. Think of it as a donation to everyone.</value>
+    </data>
+    <data name="BitcoinQuote_04" xml:space="preserve">
+        <value>The Times 03/Jan/2009 Chancellor on brink of second bailout for banks</value>
+    </data>
+    <data name="BitcoinQuote_05" xml:space="preserve">
+        <value>Running bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_06" xml:space="preserve">
+        <value>Bitcoin seems to be a very promising idea. I like the idea of basing security on the assumption that the CPU power of honest participants outweighs that of the attacker.</value>
+    </data>
+    <data name="BitcoinQuote_07" xml:space="preserve">
+        <value>I see Bitcoin as ultimately becoming a reserve currency for banks, playing much the same role as gold did in the early days of banking.</value>
+    </data>
+    <data name="BitcoinQuote_08" xml:space="preserve">
+        <value>For Bitcoin to succeed and become secure, bitcoins must become vastly more expensive.</value>
+    </data>
+    <data name="BitcoinQuote_09" xml:space="preserve">
+        <value>Gold is Stone Age tech. Bitcoin is gold for the next millennia.</value>
+    </data>
+    <data name="BitcoinQuote_10" xml:space="preserve">
+        <value>Bitcoin talks, fiat bullshit walks.</value>
+    </data>
+    <data name="BitcoinQuote_11" xml:space="preserve">
+        <value>One Bitcoin is one Bitcoin.</value>
+    </data>
+    <data name="BitcoinQuote_12" xml:space="preserve">
+        <value>Bitcoin time is moving faster than Internet time.</value>
+    </data>
+    <data name="BitcoinQuote_13" xml:space="preserve">
+        <value>Bitcoin is the most conservative thing since at least Queen Victoria, if not outright Jesus. Bitcoin makes so-called ‘progressive’ tax schemes unworkable. Bitcoin makes any sort of public welfare untenable.</value>
+    </data>
+    <data name="BitcoinQuote_14" xml:space="preserve">
+        <value>Bitcoin is not here for you to opine about it. Bitcoin is here to profoundly and oft times painfully change your life. Whether you agree or not, whether you give permission or not... Nobody asked you.</value>
+    </data>
+    <data name="BitcoinQuote_15" xml:space="preserve">
+        <value>Bitcoin is fate. It operates completely outside of any human agency.</value>
+    </data>
+    <data name="BitcoinQuote_16" xml:space="preserve">
+        <value>I AM HODLING</value>
+    </data>
+    <data name="BitcoinQuote_17" xml:space="preserve">
+        <value>Not your keys, not your coins.</value>
+    </data>
+    <data name="BitcoinQuote_18" xml:space="preserve">
+        <value>A money that is easy to produce is no money at all, and easy money does not make a society richer; on the contrary, it makes it poorer.</value>
+    </data>
+    <data name="BitcoinQuote_19" xml:space="preserve">
+        <value>History shows it is not possible to insulate yourself from the consequences of others holding money that is harder than yours.</value>
+    </data>
 </root>
