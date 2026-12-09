@@ -158,7 +158,7 @@
                                         Command="{Binding SaveDatabaseFileCommand}" />
                                 <TextBox VerticalAlignment="Center"
                                          Text="{Binding Path}"
-                                         Watermark="{x:Static local:language.CreateDatabase_FilePath_Watermark}" />
+                                         PlaceholderText="{x:Static local:language.CreateDatabase_FilePath_Watermark}" />
                             </DockPanel>
                             <TextBlock IsVisible="{Binding HasPathError}"
                                        Text="{Binding PathError}"
