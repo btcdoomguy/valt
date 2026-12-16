@@ -80,6 +80,13 @@
                                           DisplayMemberBinding="{Binding DisplayName}"
                                           SelectedItem="{Binding SelectedFontScale}" Width="200" />
                             </DockPanel>
+                            <DockPanel>
+                                <TextBlock Width="220" TextAlignment="Right" Margin="0,0,5,0"
+                                           VerticalAlignment="Center"
+                                           Text="{x:Static local:language.Settings_AlwaysShowPepe}"
+                                           TextWrapping="Wrap" />
+                                <CheckBox IsChecked="{Binding AlwaysShowPepe}" />
+                            </DockPanel>
                         </StackPanel>
                     </TabItem>
 

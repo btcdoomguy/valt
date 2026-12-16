@@ -48,6 +48,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     private readonly CurrencySettings _currencySettings;
     private readonly BackgroundJobManager? _backgroundJobManager;
     private readonly LiveRatesViewModel _liveRatesViewModel = null!;
+    private readonly LiveRateState _liveRateState = null!;
     private readonly UpdateIndicatorViewModel _updateIndicatorViewModel;
     private readonly ICsvExportService _csvExportService = null!;
     private readonly IClock _clock = null!;
@@ -203,6 +204,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _backgroundJobManager = backgroundJobManager;
         _liveRatesViewModel = liveRatesViewModel;
         _updateIndicatorViewModel = updateIndicatorViewModel;
+        _liveRateState = liveRateState;
         _csvExportService = csvExportService;
         _clock = clock;
         _logger = logger;
@@ -224,17 +226,16 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         
         WeakReferenceMessenger.Default.Register<LivePriceUpdated>(this, (recipient, message) =>
         {
-            var percentage = liveRateState.PreviousBitcoinPrice.HasValue
-                ? liveRateState.BitcoinPrice / liveRateState.PreviousBitcoinPrice.Value : 0m;
+            UpdatePepeFromLiveRate();
+            IsOffline = _liveRateState.IsOffline;
+        });
 
-            Crashing = percentage <= 0.95m;
-            Down = percentage <= 0.97m && !Crashing;
-            Pumping = percentage >= 1.05m;
-            Up = percentage >= 1.03m && !Pumping;
-
-            UpdatePepeImage();
-
-            IsOffline = liveRateState.IsOffline;
+        WeakReferenceMessenger.Default.Register<SettingsChangedMessage>(this, (recipient, message) =>
+        {
+            if (message.PropertyName == nameof(DisplaySettings.AlwaysShowPepe))
+            {
+                UpdatePepeFromLiveRate();
+            }
         });
 
         WeakReferenceMessenger.Default.Register<McpDataChangedNotification>(this, (recipient, message) =>
@@ -687,17 +688,60 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         await _dbLifecycle.CloseDatabasesAsync();
     }
     
-    private void UpdatePepeImage()
+    public static string? ResolvePepeAssetName(decimal currentPrice, decimal? previousPrice, bool alwaysShowPepe)
     {
-        var assetName = (Pumping, Crashing, Up, Down) switch
-        {
-            (true,  _,     _,     _) => "veryhappy.webp",
-            (_,     true,  _,     _) => "veryunhappy.webp",
-            (_,     _,     true,  _) => "happy.webp",
-            (_,     _,     _,     true) => "unhappy.webp",
-            _ => null
-        };
+        if (!previousPrice.HasValue || previousPrice.Value <= 0m || currentPrice <= 0m)
+            return null;
 
+        var ratio = currentPrice / previousPrice.Value;
+
+        if (ratio <= 0.95m)
+            return "veryunhappy.webp";
+        if (ratio <= 0.97m)
+            return "unhappy.webp";
+        if (ratio >= 1.05m)
+            return "veryhappy.webp";
+        if (ratio >= 1.03m)
+            return "happy.webp";
+
+        if (!alwaysShowPepe)
+            return null;
+
+        return ratio <= 1.0m ? "bored.webp" : "relaxed.webp";
+    }
+
+    private void UpdatePepeFromLiveRate()
+    {
+        var hasValidPrice = _liveRateState.PreviousBitcoinPrice.HasValue
+            && _liveRateState.PreviousBitcoinPrice.Value > 0m
+            && _liveRateState.BitcoinPrice > 0m;
+
+        if (hasValidPrice)
+        {
+            var percentage = _liveRateState.BitcoinPrice / _liveRateState.PreviousBitcoinPrice!.Value;
+            Crashing = percentage <= 0.95m;
+            Down = percentage <= 0.97m && !Crashing;
+            Pumping = percentage >= 1.05m;
+            Up = percentage >= 1.03m && !Pumping;
+        }
+        else
+        {
+            Crashing = false;
+            Down = false;
+            Pumping = false;
+            Up = false;
+        }
+
+        var assetName = ResolvePepeAssetName(
+            _liveRateState.BitcoinPrice,
+            _liveRateState.PreviousBitcoinPrice,
+            _displaySettings.AlwaysShowPepe);
+
+        UpdatePepeImage(assetName);
+    }
+
+    private void UpdatePepeImage(string? assetName)
+    {
         var oldImage = PepeMoodImage;
 
         if (assetName is null)

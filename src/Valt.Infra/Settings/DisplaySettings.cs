@@ -26,9 +26,18 @@ public partial class DisplaySettings : BaseSettings
         set => SetProperty(ref _mcpServerPort, Math.Clamp(value, 1024, 65535));
     }
 
+    private bool _alwaysShowPepe;
+    [PersistableSetting]
+    public bool AlwaysShowPepe
+    {
+        get => _alwaysShowPepe;
+        set => SetProperty(ref _alwaysShowPepe, value);
+    }
+
     protected sealed override void LoadDefaults()
     {
         ShowHiddenAccounts = false;
         McpServerPort = 5200;
+        AlwaysShowPepe = false;
     }
 }

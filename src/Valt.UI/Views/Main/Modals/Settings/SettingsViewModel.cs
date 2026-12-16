@@ -46,6 +46,7 @@ public partial class SettingsViewModel : ValtModalViewModel
 
     [ObservableProperty] private string _mainFiatCurrency = string.Empty;
     [ObservableProperty] private bool _showHiddenAccounts;
+    [ObservableProperty] private bool _alwaysShowPepe;
     [ObservableProperty] private string _currentCulture = string.Empty;
     [ObservableProperty] private ThemeDefinition? _selectedTheme;
     [ObservableProperty] private FontScaleItem? _selectedFontScale;
@@ -115,6 +116,7 @@ public partial class SettingsViewModel : ValtModalViewModel
         //Design-time constructor
         MainFiatCurrency = "BRL";
         ShowHiddenAccounts = false;
+        AlwaysShowPepe = false;
         CurrentCulture = "en-US";
         SelectedFontScale = FontScaleItem.All.First(x => x.Scale == FontScale.Medium);
         McpServerEnabled = false;
@@ -149,6 +151,7 @@ public partial class SettingsViewModel : ValtModalViewModel
 
         MainFiatCurrency = _currencySettings.MainFiatCurrency;
         ShowHiddenAccounts = _displaySettings.ShowHiddenAccounts;
+        AlwaysShowPepe = _displaySettings.AlwaysShowPepe;
         CurrentCulture = _localStorageService.LoadCulture();
         SelectedTheme = _themeService.AvailableThemes.FirstOrDefault(t => t.Name == _themeService.CurrentTheme)
                         ?? _themeService.AvailableThemes.First();
@@ -268,6 +271,7 @@ public partial class SettingsViewModel : ValtModalViewModel
         _currencySettings.Save();
 
         _displaySettings.ShowHiddenAccounts = ShowHiddenAccounts;
+        _displaySettings.AlwaysShowPepe = AlwaysShowPepe;
         _displaySettings.McpServerPort = McpServerPort;
         _displaySettings.Save();
 
