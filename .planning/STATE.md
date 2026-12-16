@@ -4,10 +4,10 @@ milestone: v0.9
 current_phase: 58
 status: executed
 stopped_at: Completed 58-02-PLAN.md
-last_updated: "2026-12-09T19:19:38.669Z"
-last_activity: 2026-12-09
+last_updated: "2026-12-16T20:52:51.223Z"
+last_activity: 2026-12-16
 last_activity_desc: Phase 58 executed (58-01)
-state_head: a37581ee34b2bdd80ebb100654ed878158fa97af
+state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
 progress:
   total_phases: 0
   completed_phases: 0
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-30)
 Phase: 58
 Plan: 2/2 executed
 Status: Executed (ready for UAT re-check)
-Last activity: 2026-12-09 - Completed quick task 261209-nak: Add randomized Bitcoin quotes rotating every 5 minutes in bottom status bar middle with translations
+Last activity: 2026-12-16 - Completed quick task 261216-ol9: Add bored and relaxed Pepe icons with Always show pepe setting on Configurations page
 
 ## Performance Metrics
 
@@ -366,6 +366,8 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261208-nug | Replace Pepe BTC price variation icons with new images | 2026-12-08 | 679eb8c | [261208-nug-replace-pepe-btc-price-variation-icons-w](./quick/261208-nug-replace-pepe-btc-price-variation-icons-w/) |
 | 261209-gad | Improve the presentation of the pepe frog box | 2026-12-09 | 6e6b770 | [261209-gad-improve-the-presentation-of-the-pepe-fro](./quick/261209-gad-improve-the-presentation-of-the-pepe-fro/) |
 | 261209-nak | Add randomized Bitcoin quotes rotating every 5 minutes in bottom status bar middle with translations | 2026-12-09 | 3d20a07 | [261209-nak-add-bitcoin-quotes-to-status-bar](./quick/261209-nak-add-bitcoin-quotes-to-status-bar/) |
+| 261215-p48 | add a new theme for Christmas! Use green, red and snow white as main colors, and be creative about the tones | 2026-12-16 | 42a3cce | [261215-p48-add-a-new-theme-for-christmas-use-green-](./quick/261215-p48-add-a-new-theme-for-christmas-use-green-/) |
+| 261216-ol9 | Add bored and relaxed Pepe icons with Always show pepe setting on Configurations page | 2026-12-16 | 0d70d8d | [261216-ol9-add-two-new-pepe-icons-bored-and-relaxed](./quick/261216-ol9-add-two-new-pepe-icons-bored-and-relaxed/) |
 
 ## Deferred Items
 

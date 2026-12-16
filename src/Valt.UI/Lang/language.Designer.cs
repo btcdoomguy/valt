@@ -4395,6 +4395,12 @@ namespace Valt.UI.Lang {
             }
         }
         
+        public static string Settings_AlwaysShowPepe {
+            get {
+                return ResourceManager.GetString("Settings_AlwaysShowPepe", resourceCulture);
+            }
+        }
+        
         public static string Menu_Tools {
             get {
                 return ResourceManager.GetString("Menu_Tools", resourceCulture);

@@ -2214,6 +2214,9 @@
     <data name="Settings_FontScale_Large" xml:space="preserve">
         <value>Large</value>
     </data>
+    <data name="Settings_AlwaysShowPepe" xml:space="preserve">
+        <value>Always show pepe</value>
+    </data>
     <data name="Menu_Tools" xml:space="preserve">
         <value>Tools</value>
     </data>

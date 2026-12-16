@@ -12,6 +12,7 @@
 - ✅ **v0.12 Codebase Performance, Architecture & Readability Refactoring** — Phase 55 (completed 2026-11-23)
 - ✅ **v0.13 Bitcoin 4-Year Cycle Spiral Chart** — Phase 56 (completed 2026-11-24)
 - ✅ **v0.14 UI Look & Feel Overhaul** — Phase 57 (completed 2026-11-30)
+- ✅ **v0.15 New Database Onboarding Wizard** — Phase 58 (executed 2026-12-09)
 
 ## Phases
 
@@ -80,6 +81,10 @@ Phases 46-48 (Cost-Over-Time Schedule, Prefill from Existing BTC Loan Asset, MCP
 ### ✅ v0.14 UI Look & Feel Overhaul (Phase 57) — COMPLETED 2026-11-30
 
 - [x] **Phase 57: UI Look & Feel Overhaul — Icons, Typography, Window Borders, Reports & Transactions Layout** — Comprehensive visual and ergonomic upgrade across Valt.UI: elevated window borders and title bar chrome, refined typography/spacing/input/DataGrid styles, Material Design icons on action and dialog buttons across tabs and modals, redesigned Transactions tab layout (wealth card, account list header/items, toolbar, right-hand Fixed Expenses & Goals panels), and elevated Reports tab data presentation (summary bar, KPI dashboard cards, chart framing, and Monthly Totals grid) — completed 2026-11-30
+
+### ✅ v0.15 New Database Onboarding Wizard (Phase 58) — EXECUTED 2026-12-09
+
+- [x] **Phase 58: New Database Onboarding Wizard** — Convert the single-screen Create New Database modal into a guided 3-step wizard (`Next → Next → Finish`) with rich explanatory descriptions per step: Step 1 (database file path & password), Step 2 (initial data language preselected from current app language), Step 3 (currency selector), then Finish.
 
 ## Phase Details
 
@@ -532,5 +537,28 @@ _Note: 52-02 (UI: assets grid column + Monthly Totals chart with assets series) 
 
 **UI hint**: yes
 
+### Phase 58: New Database Onboarding Wizard
+
+**Goal**: Improve onboarding for new users and users creating a new database by replacing the crowded single-screen Create New Database dialog with a clear, guided 3-step wizard (`Next → Next → Finish`) that explains each step in plain language: Step 1 (database file path and password), Step 2 (initial data language, preselected from current app language), and Step 3 (currency selector)
+**Depends on**: Phase 57
+**Requirements**: TBD
+**Success Criteria** (what must be TRUE):
+
+  1. The Create New Database modal presents a 3-step wizard with a clear step progress indicator and Back / Next / Finish / Cancel navigation.
+  2. Step 1 guides the user through choosing the `.valt` database file path and setting/confirming the encryption password, with clear explanatory copy and step-level validation before advancing.
+  3. Step 2 guides the user through choosing the initial data language (default categories/accounts), preselected based on the current application language, with clear explanation of what it affects.
+  4. Step 3 guides the user through selecting their fiat currencies (explaining USD's mandatory role and how currencies are used), then completes database creation on Finish.
+  5. All new wizard copy, labels, and validation messages are localized in English (`language.resx`), Portuguese (`language.pt-BR.resx`), and Spanish (`language.es.resx`), and `dotnet test` passes.
+
+**Plans**: 2/2 plans executed
+
+**Wave 1**
+- [x] 58-01-PLAN.md — 3-step onboarding wizard (tri-locale resources + CreateDatabaseViewModel step state, Step 1 validation & app-language preselection + fixed 640x560 CreateDatabaseView.axaml + CreateDatabaseViewModelTests) (SC-1..SC-5 / D-01..D-05)
+
+**Gap Closure** *(from 58-UAT.md)*
+- [x] 58-02-PLAN.md — Restore native Valt GeistMono typography/modal font scale, increase fixed height to 640×640, reserve fixed Step 1 error slots (zero layout shift), and add ScrollViewer safety net
+
+**UI hint**: yes
+
 ---
-*Last updated: 2026-11-26 — Phase 57 added for v0.14 UI Look & Feel Overhaul*
+*Last updated: 2026-12-09 — Phase 58 gap closure 58-02 executed (2/2 plans)*
