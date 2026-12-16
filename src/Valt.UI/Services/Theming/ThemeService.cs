@@ -31,7 +31,8 @@ public class ThemeService : IThemeService
         new ThemeDefinition("SunsetBlaze", "Sunset Blaze", "Dark", SunsetBlazeTheme.Palette),
         new ThemeDefinition("MochaBrew", "Mocha Brew", "Dark", MochaBrewTheme.Palette),
         new ThemeDefinition("CopperForge", "Copper Forge", "Dark", CopperForgeTheme.Palette),
-        new ThemeDefinition("Pepe", "Pepe", "Dark", PepeTheme.Palette)
+        new ThemeDefinition("Pepe", "Pepe", "Dark", PepeTheme.Palette),
+        new ThemeDefinition("Christmas", "Christmas", "Dark", ChristmasTheme.Palette)
     ];
 
     private readonly ILocalStorageService _localStorageService;
