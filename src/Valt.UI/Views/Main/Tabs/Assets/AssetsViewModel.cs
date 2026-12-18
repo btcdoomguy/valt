@@ -15,6 +15,7 @@ using Valt.App.Modules.Assets.Commands.DeleteAsset;
 using Valt.App.Modules.Assets.Commands.DeleteAssetGroup;
 using Valt.App.Modules.Assets.Commands.EditAssetGroup;
 using Valt.App.Modules.Assets.Commands.MarkAssetAsSold;
+using Valt.App.Modules.Assets.Commands.RefreshLiquidityPool;
 using Valt.App.Modules.Assets.Commands.MoveAssetToGroup;
 using Valt.App.Modules.Assets.Commands.RepayLoan;
 using Valt.App.Modules.Assets.Commands.SetAssetIncludeInNetWorth;
@@ -561,6 +562,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         {
             AssetTypes.LeveragedPosition => GenerateLeveragedPositionNotes(asset),
             AssetTypes.RealEstate => GenerateRealEstateNotes(asset),
+            AssetTypes.LiquidityPool => $"{asset.PoolPairFormatted} ({asset.PoolNetworkProtocolFormatted})",
             _ => GenerateBasicAssetNotes(asset)
         };
     }
@@ -586,6 +588,29 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         var identifier = !string.IsNullOrEmpty(asset.Symbol) ? asset.Symbol : asset.Name;
         return string.Format(language.Assets_Sell_Notes_Basic,
             identifier, asset.AcquisitionPriceFormatted);
+    }
+
+    [RelayCommand]
+    private async Task RefreshLiquidityPool(AssetViewModel? asset)
+    {
+        if (IsSecureModeEnabled || asset is null || !asset.IsLiquidityPool)
+            return;
+
+        var result = await _commandDispatcher.DispatchAsync(new RefreshLiquidityPoolCommand
+        {
+            AssetId = asset.Id
+        });
+
+        if (result.IsFailure)
+        {
+            var ownerWindow = GetUserControlOwnerWindow?.Invoke();
+            if (ownerWindow is not null)
+                await MessageBoxHelper.ShowErrorAsync(language.Error, result.Error!.Message, ownerWindow);
+            return;
+        }
+
+        await LoadAssetsAsync();
+        NotifyAssetSummaryUpdated();
     }
 
     [RelayCommand]

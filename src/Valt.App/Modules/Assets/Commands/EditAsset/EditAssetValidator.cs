@@ -1,4 +1,5 @@
 using Valt.App.Kernel.Validation;
+using Valt.App.Modules.Assets.Commands.CreateLiquidityPool;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.Core.Modules.Assets;
 
@@ -47,6 +48,21 @@ internal sealed class EditAssetValidator : IValidator<EditAssetCommand>
 
             case BtcLendingDetailsInputDTO btcLending:
                 ValidateBtcLendingDetails(btcLending, builder);
+                break;
+
+            case LiquidityPoolDetailsInputDTO liquidityPool:
+                CreateLiquidityPoolValidator.ValidatePoolFields(
+                    (LiquidityPoolProtocol)liquidityPool.Protocol,
+                    (LiquidityPoolNetwork)liquidityPool.Network,
+                    liquidityPool.PositionTokenId,
+                    liquidityPool.CurrencyCode,
+                    liquidityPool.CustomRpcUrl,
+                    liquidityPool.InitialDepositValue,
+                    liquidityPool.InitialToken0Amount,
+                    liquidityPool.InitialToken1Amount,
+                    liquidityPool.RealizedFeesValue,
+                    builder,
+                    prefix: "Details.");
                 break;
 
             default:

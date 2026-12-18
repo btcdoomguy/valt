@@ -591,6 +591,107 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Section 3b: Liquidity Pool Fields -->
+                        <Border Classes="form-section" IsVisible="{Binding ShowLiquidityPoolFields}">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="form-section-header" Text="{x:Static local:language.Assets_Type_LiquidityPool}" />
+
+                                <Grid ColumnDefinitions="250, 20, 250">
+                                    <StackPanel Grid.Column="0" Classes="form-field">
+                                        <TextBlock Text="{x:Static local:language.Assets_LP_Protocol}" />
+                                        <ComboBox ItemsSource="{Binding AvailablePoolProtocols}"
+                                                  SelectedValue="{Binding SelectedPoolProtocol}"
+                                                  SelectedValueBinding="{Binding Value}"
+                                                  DisplayMemberBinding="{Binding Text}"
+                                                  Width="250" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Classes="form-field">
+                                        <TextBlock Text="{x:Static local:language.Assets_LP_Network}" />
+                                        <ComboBox ItemsSource="{Binding AvailablePoolNetworks}"
+                                                  SelectedValue="{Binding SelectedPoolNetwork}"
+                                                  SelectedValueBinding="{Binding Value}"
+                                                  DisplayMemberBinding="{Binding Text}"
+                                                  Width="250" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, 10, Auto">
+                                    <StackPanel Grid.Column="0" Classes="form-field">
+                                        <TextBlock Text="{x:Static local:language.Assets_LP_PositionId}" />
+                                        <TextBox Text="{Binding PositionTokenId}" PlaceholderText="e.g. 1234567" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2"
+                                            VerticalAlignment="Bottom"
+                                            Margin="0,0,0,4"
+                                            Command="{Binding FetchLiquidityPoolPositionCommand}"
+                                            IsEnabled="{Binding !IsFetchingPool}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5D5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding FetchPoolButtonText}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <TextBlock Text="{Binding PoolFetchError}"
+                                           Foreground="#F44336"
+                                           TextWrapping="Wrap"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           IsVisible="{Binding HasPoolFetchError}" />
+
+                                <Border Background="{DynamicResource Background800Brush}"
+                                        BorderBrush="#00796B"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10,8"
+                                        IsVisible="{Binding HasFetchedPoolPreview}">
+                                    <TextBlock Text="{Binding PoolPreviewSummary}"
+                                               FontFamily="{DynamicResource GeistMono}"
+                                               FontSize="{DynamicResource FontSizeSmall}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+
+                                <CheckBox Content="{x:Static local:language.Assets_LP_IncludeFeesInNetWorth}"
+                                          IsChecked="{Binding IncludeUncollectedFeesInValue}" />
+
+                                <Expander Header="{x:Static local:language.Assets_LP_OptionalAnalytics}" HorizontalAlignment="Stretch">
+                                    <StackPanel Spacing="8" Margin="0,8,0,0">
+                                        <Grid ColumnDefinitions="240, 16, 240">
+                                            <StackPanel Grid.Column="0" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_InitialDeposit}" />
+                                                <NumericUpDown Value="{Binding InitialDepositValue}" Minimum="0" FormatString="N2" ShowButtonSpinner="False" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_RealizedFees}" />
+                                                <NumericUpDown Value="{Binding RealizedFeesValue}" Minimum="0" FormatString="N2" ShowButtonSpinner="False" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="240, 16, 240">
+                                            <StackPanel Grid.Column="0" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_InitialToken0}" />
+                                                <NumericUpDown Value="{Binding InitialToken0Amount}" Minimum="0" FormatString="N8" ShowButtonSpinner="False" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_InitialToken1}" />
+                                                <NumericUpDown Value="{Binding InitialToken1Amount}" Minimum="0" FormatString="N8" ShowButtonSpinner="False" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="240, 16, 240">
+                                            <StackPanel Grid.Column="0" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_OpenedDate}" />
+                                                <CalendarDatePicker SelectedDate="{Binding PoolOpenedDate}" Width="240" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Classes="form-field">
+                                                <TextBlock Text="{x:Static local:language.Assets_LP_CustomRpcUrl}" />
+                                                <TextBox Text="{Binding CustomRpcUrl}" PlaceholderText="https://..." />
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Section 4: Display Settings -->
                         <Border Classes="form-section">
                             <StackPanel>

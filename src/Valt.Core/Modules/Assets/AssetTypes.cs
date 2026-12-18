@@ -10,5 +10,6 @@ public enum AssetTypes
     LeveragedPosition = 5,
     Custom = 6,
     BtcLoan = 7,
-    BtcLending = 8
+    BtcLending = 8,
+    LiquidityPool = 9
 }

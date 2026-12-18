@@ -76,6 +76,14 @@
                                   Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).RepayLoanCommand}"
                                   CommandParameter="{Binding}"
                                   IsVisible="{Binding IsLoanOrLending}" />
+                        <MenuItem Header="{x:Static lang:language.Assets_LP_RefreshPoolData}"
+                                  Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).RefreshLiquidityPoolCommand}"
+                                  CommandParameter="{Binding}"
+                                  IsVisible="{Binding IsLiquidityPool}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE5D5;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem Header="{x:Static lang:language.Assets_ToggleVisibility}"
                                   Command="{Binding $parent[UserControl].((assets:AssetsViewModel)DataContext).ToggleVisibilityCommand}"
                                   CommandParameter="{Binding}" />
@@ -494,6 +502,62 @@
                                                Foreground="White"
                                                FontWeight="SemiBold" />
                                 </Border>
+                            </StackPanel>
+
+                            <!-- Liquidity Pool content -->
+                            <StackPanel Spacing="3" IsVisible="{Binding IsLiquidityPool}">
+                                <TextBlock Text="{Binding PoolPairFormatted}"
+                                           FontSize="{DynamicResource FontSizeSmall}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AssetCardTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding PoolNetworkProtocolFormatted}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardLabelBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Border Background="{Binding RangeStatusColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                        CornerRadius="4"
+                                        Padding="6,2"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,2,0,2">
+                                    <TextBlock Text="{Binding RangeStatusText}"
+                                               FontSize="{DynamicResource FontSizeXSmall}"
+                                               Foreground="White"
+                                               FontWeight="SemiBold" />
+                                </Border>
+                                <ProgressBar Minimum="0" Maximum="100"
+                                             Value="{Binding RangePositionPercent}"
+                                             Height="5"
+                                             Margin="0,0,0,2" />
+                                <TextBlock Text="{Binding Token0BalanceFormatted}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Token1BalanceFormatted}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Grid ColumnDefinitions="Auto, *">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{x:Static lang:language.Assets_LP_UncollectedFees}"
+                                               FontSize="{DynamicResource FontSizeXSmall}"
+                                               Foreground="{DynamicResource AssetCardLabelBrush}"
+                                               Margin="0,0,4,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding UncollectedFeesFormatted}"
+                                               FontFamily="{DynamicResource GeistMono}"
+                                               FontSize="{DynamicResource FontSizeXSmall}"
+                                               Foreground="#4CAF50"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock Text="{Binding PnLPercentageFormatted}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{Binding PnLColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                           HorizontalAlignment="Right"
+                                           IsVisible="{Binding HasPoolPnL}" />
                             </StackPanel>
                         </StackPanel>
 
@@ -1051,6 +1115,94 @@
                                 <Grid ColumnDefinitions="*, Auto">
                                     <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_DaysUntilRepayment}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.DaysUntilRepaymentFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Liquidity Pool Details -->
+                            <StackPanel Spacing="8" IsVisible="{Binding SelectedAsset.IsLiquidityPool}">
+                                <Separator Margin="0,4" />
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_Protocol}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.PoolNetworkProtocolFormatted}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_PositionId}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.PositionTokenId}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Border Background="{Binding SelectedAsset.RangeStatusColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                        CornerRadius="4"
+                                        Padding="8,4"
+                                        HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedAsset.RangeStatusText}"
+                                               Foreground="White"
+                                               FontWeight="SemiBold" />
+                                </Border>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_Range}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.PoolRangeFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_CurrentPrice}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.PoolCurrentPriceFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Separator Margin="0,2" />
+
+                                <TextBlock Text="{Binding SelectedAsset.Token0BalanceFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding SelectedAsset.Token1BalanceFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_PositionValue}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.PositionValueFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_UncollectedFees}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.UncollectedFeesFormatted}" Foreground="#4CAF50" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <TextBlock Text="{Binding SelectedAsset.UncollectedFeesBreakdownFormatted}"
+                                           FontFamily="{DynamicResource GeistMono}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardLabelBrush}"
+                                           TextWrapping="Wrap" />
+
+                                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.HasPoolRealizedFees}">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_RealizedFees}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.RealizedFeesFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.HasPoolPnL}">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_PnL}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SelectedAsset.PnLCombinedFormatted}"
+                                               Foreground="{Binding SelectedAsset.PnLColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                               FontFamily="{DynamicResource GeistMono}"
+                                               FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.HasPoolImpermanentLoss}">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_HodlValue}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.HodlValueFormatted}" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.HasPoolImpermanentLoss}">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_ImpermanentLoss}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SelectedAsset.ImpermanentLossFormatted}"
+                                               Foreground="{Binding SelectedAsset.ImpermanentLossColor, Converter={StaticResource StringToColorBrushConverter}}"
+                                               FontFamily="{DynamicResource GeistMono}"
+                                               FontWeight="SemiBold" />
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto" IsVisible="{Binding SelectedAsset.HasPoolFeeApr}">
+                                    <TextBlock Grid.Column="0" Text="{x:Static lang:language.Assets_LP_EstimatedApr}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedAsset.FeeAprFormatted}" Foreground="#4CAF50" FontFamily="{DynamicResource GeistMono}" FontWeight="SemiBold" />
                                 </Grid>
                             </StackPanel>
                         </StackPanel>

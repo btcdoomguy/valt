@@ -22,6 +22,7 @@ using Valt.Infra.Modules.Reports.MonthlyTotals;
 using Valt.Infra.Modules.Reports.Statistics;
 using Valt.Infra.Modules.Reports.WealthOverview;
 using Valt.App.Kernel.Notifications;
+using Valt.App.Modules.Assets.Contracts;
 using Valt.Infra.Settings;
 
 namespace Valt.Infra.Mcp.Server;
@@ -271,6 +272,9 @@ public class McpServerService
 
         // Indicator cache (needed by IndicatorTools)
         services.AddSingleton(_appServices.GetRequiredService<IIndicatorCache>());
+
+        // Liquidity pool on-chain fetcher (needed by AssetTools)
+        services.AddSingleton(_appServices.GetRequiredService<ILiquidityPoolStateFetcher>());
 
         // Currency services (needed by CurrencyTools)
         services.AddSingleton(_appServices.GetRequiredService<IConfigurationManager>());

@@ -1,5 +1,6 @@
 using Valt.Core.Common;
 using Valt.Core.Kernel;
+using Valt.Core.Modules.Assets.Details;
 using Valt.Core.Modules.Assets.Events;
 
 namespace Valt.Core.Modules.Assets;
@@ -128,6 +129,22 @@ public sealed class Asset : AggregateRoot<AssetId>
         AddEvent(new AssetPriceUpdatedEvent(this, oldPrice, newPrice));
     }
 
+    public void UpdateLiquidityPoolState(LiquidityPoolDetails updatedDetails)
+    {
+        if (Details is not LiquidityPoolDetails)
+            throw new InvalidOperationException("UpdateLiquidityPoolState can only be called on LiquidityPool assets");
+
+        var oldValue = GetCurrentValue();
+        Details = updatedDetails;
+        LastPriceUpdateAt = DateTime.UtcNow;
+
+        var newValue = GetCurrentValue();
+        if (oldValue != newValue)
+        {
+            AddEvent(new AssetPriceUpdatedEvent(this, oldValue, newValue));
+        }
+    }
+
     public void SetDisplayOrder(int order)
     {
         DisplayOrder = order;
@@ -186,6 +203,7 @@ public sealed class Asset : AggregateRoot<AssetId>
         Details.LeveragedPositionDetails leveraged => leveraged.CurrentPrice,
         Details.BtcLoanDetails btcLoan => btcLoan.CurrentBtcPriceInLoanCurrency,
         Details.BtcLendingDetails _ => 0,
+        Details.LiquidityPoolDetails lp => lp.CurrentPrice,
         _ => 0
     };
 
@@ -198,6 +216,7 @@ public sealed class Asset : AggregateRoot<AssetId>
         Details.LeveragedPositionDetails leveraged => leveraged.CurrencyCode,
         Details.BtcLoanDetails btcLoan => btcLoan.CurrencyCode,
         Details.BtcLendingDetails btcLending => btcLending.CurrencyCode,
+        Details.LiquidityPoolDetails lp => lp.CurrencyCode,
         _ => "USD"
     };
 }

@@ -7,4 +7,5 @@ public static class HttpClientNames
     public const string Indicator = "Indicator";
     public const string PriceProvider = "PriceProvider";
     public const string UpdateDownload = "UpdateDownload";
+    public const string LiquidityPoolRpc = "LiquidityPoolRpc";
 }

@@ -384,6 +384,49 @@
                                            FontWeight="SemiBold" />
                             </Border>
                         </StackPanel>
+
+                        <!-- Liquidity Pool content -->
+                        <StackPanel Spacing="3" IsVisible="{Binding IsLiquidityPool}">
+                            <TextBlock Text="{Binding PoolPairFormatted}"
+                                       FontSize="{DynamicResource FontSizeSmall}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AssetCardTextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding PoolNetworkProtocolFormatted}"
+                                       FontSize="{DynamicResource FontSizeXSmall}"
+                                       Foreground="{DynamicResource AssetCardLabelBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Grid ColumnDefinitions="Auto, *">
+                                <TextBlock Grid.Column="0"
+                                           Text="{x:Static lang:language.Assets_LP_Range}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardLabelBrush}"
+                                           Margin="0,0,4,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding PoolRangeFormatted}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardTextBrush}" />
+                            </Grid>
+                            <TextBlock Text="{Binding Token0BalanceFormatted}"
+                                       FontSize="{DynamicResource FontSizeXSmall}"
+                                       Foreground="{DynamicResource AssetCardTextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Token1BalanceFormatted}"
+                                       FontSize="{DynamicResource FontSizeXSmall}"
+                                       Foreground="{DynamicResource AssetCardTextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Grid ColumnDefinitions="Auto, *">
+                                <TextBlock Grid.Column="0"
+                                           Text="{x:Static lang:language.Assets_LP_UncollectedFees}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="{DynamicResource AssetCardLabelBrush}"
+                                           Margin="0,0,4,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding UncollectedFeesFormatted}"
+                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                           Foreground="#4CAF50" />
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
 
                     <!-- Value display -->

@@ -265,3 +265,21 @@ public record BtcLendingDetailsInputDTO : AssetDetailsInputDTO
     /// </summary>
     public int Status { get; init; }
 }
+
+/// <summary>
+/// Input DTO for concentrated liquidity pool assets.
+/// </summary>
+public record LiquidityPoolDetailsInputDTO : AssetDetailsInputDTO
+{
+    public required int Protocol { get; init; }
+    public required int Network { get; init; }
+    public required string PositionTokenId { get; init; }
+    public string? CustomRpcUrl { get; init; }
+    public bool IncludeUncollectedFeesInValue { get; init; } = true;
+    public decimal? InitialDepositValue { get; init; }
+    public decimal? InitialToken0Amount { get; init; }
+    public decimal? InitialToken1Amount { get; init; }
+    public DateOnly? OpenedDate { get; init; }
+    public decimal RealizedFeesValue { get; init; }
+    public LiquidityPoolSnapshotDTO? Snapshot { get; init; }
+}
