@@ -1,5 +1,19 @@
 # Milestones
 
+## v0.16 Smart Liquidity Pool Assets (Shipped: 2026-12-18)
+
+**Phases completed:** 1 phase (Phase 59), 5 plans, 11 tasks
+
+**Key accomplishments:**
+
+- Added `AssetTypes.LiquidityPool = 9` and `LiquidityPoolDetails` with live position valuation, uncollected fees, toggleable `IncludeUncollectedFeesInValue` for Net Worth, range status (`InRange`/`BelowRange`/`AboveRange`/`Closed`) & position %, and optional analytics (Total PnL with `RealizedFeesValue`, HODL Value, Impermanent Loss, Estimated Fee APR).
+- Built a zero-external-Web3-dependency on-chain RPC layer (`Keccak256`, `AbiEncoder`/`AbiDecoder`, `EvmJsonRpcClient` with public RPC failover & custom RPC override, `ChainRegistry`, `ConcentratedLiquidityMath`) plus extensible `UniswapV3PoolProvider` (Base/Ethereum/Arbitrum/Polygon/Optimism) and `UniswapV4PoolProvider` (Base/Ethereum/Arbitrum, native ETH support), `Erc20MetadataCache` (`System.Threading.Lock`), and 3-tier `TokenUsdPriceResolver` (zero extra HTTP calls for `cbBTC/USDC`).
+- Wired CQRS commands/queries (`CreateLiquidityPool`, `RefreshLiquidityPool`, `PreviewLiquidityPool`, `EditAsset`), `AssetDTO`/`AssetQueries` Net Worth aggregation, and automatic background refresh in `AssetPriceUpdaterJob`.
+- Built tri-locale UI (`en-US`/`pt-BR`/`es`, 27 keys): `ManageAssetView` Protocol→Network dynamic filtering + **Fetch Position** live preview + collapsible Optional Analytics, Teal `AssetsView` card with status pill/range bar/balances/fees, full details panel, `Refresh Pool Data` context action, and `SoldAssetDetailsCard` support.
+- Exposed `CreateLiquidityPool` and `RefreshLiquidityPool` MCP tools in `AssetTools` with `ILiquidityPoolStateFetcher` forwarded in `McpServerService`, updated `.claude/docs/assets.md`, verified 484/484 Asset & Liquidity Pool tests passing, and completed 7/7 desktop UAT with 0 issues.
+
+---
+
 ## v0.9 Goal Transparency — Transaction Breakdown (Shipped: 2026-10-07)
 
 **Phases completed:** 3 phases, 11 plans, 25 tasks

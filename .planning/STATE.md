@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.9
-current_phase: 58
-status: executed
-stopped_at: Completed 58-02-PLAN.md
-last_updated: "2026-12-16T20:52:51.223Z"
-last_activity: 2026-12-16
-last_activity_desc: Phase 58 executed (58-01)
+milestone: v0.16
+current_phase: 59
+status: shipped
+stopped_at: Shipped v0.16 Smart Liquidity Pool Assets (Phase 59)
+last_updated: "2026-12-18T20:19:00.000Z"
+last_activity: 2026-12-18
+last_activity_desc: Milestone v0.16 shipped and archived to .planning/milestones/v0.16-ROADMAP.md
 state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-milestone_name: Goal Transparency — Transaction Breakdown
+milestone_name: Smart Liquidity Pool Assets
 ---
 
 # STATE.md
@@ -23,14 +23,14 @@ milestone_name: Goal Transparency — Transaction Breakdown
 See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Phase 58 — New Database Onboarding Wizard (Executed; automated checks passed, awaiting desktop UAT)
+**Current focus:** Milestone v0.16 shipped — ready for next milestone (`/gsd-new-milestone`)
 
 ## Current Position
 
-Phase: 58
-Plan: 2/2 executed
-Status: Executed (ready for UAT re-check)
-Last activity: 2026-12-16 - Completed quick task 261216-ol9: Add bored and relaxed Pepe icons with Always show pepe setting on Configurations page
+Phase: 59 (v0.16 shipped)
+Plan: 5/5 executed
+Status: Shipped (7/7 UAT passed, archived)
+Last activity: 2026-12-18 - Shipped and archived v0.16 Smart Liquidity Pool Assets
 
 ## Performance Metrics
 
