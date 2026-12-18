@@ -4,6 +4,7 @@ using Valt.App.Modules.Assets.Commands.CreateBasicAsset;
 using Valt.App.Modules.Assets.Commands.CreateBtcLending;
 using Valt.App.Modules.Assets.Commands.CreateBtcLoan;
 using Valt.App.Modules.Assets.Commands.CreateLeveragedPosition;
+using Valt.App.Modules.Assets.Commands.CreateLiquidityPool;
 using Valt.App.Modules.Assets.Commands.CreateRealEstateAsset;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.Core.Common;
@@ -57,7 +58,18 @@ public sealed record AssetFormSnapshot(
     decimal LendingAprPercentage,
     DateTime? LendingStartDateOffset,
     DateTime? ExpectedRepaymentDateOffset,
-    bool IsIndefiniteLending);
+    bool IsIndefiniteLending,
+    int PoolProtocol = 0,
+    int PoolNetwork = 0,
+    string PositionTokenId = "",
+    string? CustomRpcUrl = null,
+    bool IncludeUncollectedFeesInValue = true,
+    decimal? InitialDepositValue = null,
+    decimal? InitialToken0Amount = null,
+    decimal? InitialToken1Amount = null,
+    DateTime? PoolOpenedDate = null,
+    decimal RealizedFeesValue = 0m,
+    LiquidityPoolSnapshotDTO? FetchedPoolSnapshot = null);
 
 /// <summary>
 /// Values loaded from an <see cref="AssetDTO"/> that the ViewModel applies to its form fields.
@@ -106,7 +118,18 @@ public sealed record AssetFormValues(
     decimal LendingAprPercentage,
     DateTime? LendingStartDateOffset,
     DateTime? ExpectedRepaymentDateOffset,
-    bool IsIndefiniteLending);
+    bool IsIndefiniteLending,
+    int PoolProtocol = 0,
+    int PoolNetwork = 0,
+    string PositionTokenId = "",
+    string? CustomRpcUrl = null,
+    bool IncludeUncollectedFeesInValue = true,
+    decimal? InitialDepositValue = null,
+    decimal? InitialToken0Amount = null,
+    decimal? InitialToken1Amount = null,
+    DateTime? PoolOpenedDate = null,
+    decimal RealizedFeesValue = 0m,
+    LiquidityPoolSnapshotDTO? FetchedPoolSnapshot = null);
 
 /// <summary>
 /// UI-layer discriminated envelope for the five asset create commands.
@@ -122,6 +145,8 @@ public sealed record LeveragedPositionCommandEnvelope(CreateLeveragedPositionCom
 public sealed record BtcLoanCommandEnvelope(CreateBtcLoanCommand Command) : CreateAssetCommandEnvelope;
 
 public sealed record BtcLendingCommandEnvelope(CreateBtcLendingCommand Command) : CreateAssetCommandEnvelope;
+
+public sealed record LiquidityPoolCommandEnvelope(CreateLiquidityPoolCommand Command) : CreateAssetCommandEnvelope;
 
 /// <summary>
 /// Builds asset create/edit commands and DTOs from form state and loads form values from existing assets.

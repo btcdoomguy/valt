@@ -111,6 +111,48 @@ public partial class AssetViewModel : ObservableObject
     public DateOnly? LendingStartDate { get; }
     public decimal? EarnedInterest { get; }
 
+    // Liquidity pool specific
+    public int? PoolProtocolId { get; }
+    public int? PoolNetworkId { get; }
+    public string? PositionTokenId { get; }
+    public string? Token0Symbol { get; }
+    public string? Token1Symbol { get; }
+    public int? FeeTierBps { get; }
+    public decimal? PositionValue { get; }
+    public decimal? UncollectedFeesValue { get; }
+    public decimal? RealizedFeesValue { get; }
+    public bool IncludeUncollectedFeesInValue { get; }
+    public int? RangeStatusId { get; }
+    public double RangePositionPercent { get; }
+    public decimal? InitialDepositValue { get; }
+    public decimal? HodlValue { get; }
+    public decimal? ImpermanentLoss { get; }
+    public decimal? ImpermanentLossPercentage { get; }
+    public decimal? EstimatedFeeApr { get; }
+
+    // Formatted liquidity pool fields
+    public string PoolPairFormatted { get; }
+    public string PoolNetworkProtocolFormatted { get; }
+    public string PoolRangeFormatted { get; }
+    public string PoolCurrentPriceFormatted { get; }
+    public string RangeStatusText { get; }
+    public string RangeStatusColor { get; }
+    public string Token0BalanceFormatted { get; }
+    public string Token1BalanceFormatted { get; }
+    public string PositionValueFormatted { get; }
+    public string UncollectedFeesFormatted { get; }
+    public string UncollectedFeesBreakdownFormatted { get; }
+    public string RealizedFeesFormatted { get; }
+    public string InitialDepositFormatted { get; }
+    public string HodlValueFormatted { get; }
+    public string ImpermanentLossFormatted { get; }
+    public string ImpermanentLossColor { get; }
+    public string FeeAprFormatted { get; }
+    public bool HasPoolPnL => IsLiquidityPool && PnL.HasValue;
+    public bool HasPoolImpermanentLoss => IsLiquidityPool && ImpermanentLoss.HasValue;
+    public bool HasPoolFeeApr => IsLiquidityPool && EstimatedFeeApr.HasValue;
+    public bool HasPoolRealizedFees => IsLiquidityPool && RealizedFeesValue is > 0;
+
     // Formatted loan/lending fields
     public string CollateralSatsFormatted { get; }
     public string LoanAmountFormatted { get; }
@@ -134,6 +176,7 @@ public partial class AssetViewModel : ObservableObject
     public bool IsLeveragedPosition => AssetType == AssetTypes.LeveragedPosition;
     public bool IsBtcLoan => AssetType == AssetTypes.BtcLoan;
     public bool IsBtcLending => AssetType == AssetTypes.BtcLending;
+    public bool IsLiquidityPool => AssetType == AssetTypes.LiquidityPool;
     public bool IsLoanOrLending => IsBtcLoan || IsBtcLending;
 
     // Returns P&L for leveraged positions, Total Debt for loans, Value for others
@@ -166,6 +209,7 @@ public partial class AssetViewModel : ObservableObject
         AssetTypes.Custom => "#3A3A3A",       // Dark gray
         AssetTypes.BtcLoan => "#1A237E",      // Dark indigo
         AssetTypes.BtcLending => "#004D40",   // Dark teal
+        AssetTypes.LiquidityPool => "#00796B", // Deep teal
         _ => "#3A3A3A"
     };
     public string TitleBarTextColor => "#FFFFFF";
@@ -362,6 +406,106 @@ public partial class AssetViewModel : ObservableObject
             2 => "#F44336", // Danger - red
             _ => "#757575"  // Unknown - gray
         };
+
+        // Liquidity pool mapping
+        PoolProtocolId = dto.PoolProtocolId;
+        PoolNetworkId = dto.PoolNetworkId;
+        PositionTokenId = dto.PositionTokenId;
+        Token0Symbol = dto.Token0Symbol;
+        Token1Symbol = dto.Token1Symbol;
+        FeeTierBps = dto.FeeTierBps;
+        PositionValue = dto.PositionValue;
+        UncollectedFeesValue = dto.UncollectedFeesValue;
+        RealizedFeesValue = dto.RealizedFeesValue;
+        IncludeUncollectedFeesInValue = dto.IncludeUncollectedFeesInValue ?? true;
+        RangeStatusId = dto.RangeStatusId;
+        RangePositionPercent = (double)(dto.RangePositionPercent ?? 0m);
+        InitialDepositValue = dto.InitialDepositValue;
+        HodlValue = dto.HodlValue;
+        ImpermanentLoss = dto.ImpermanentLoss;
+        ImpermanentLossPercentage = dto.ImpermanentLossPercentage;
+        EstimatedFeeApr = dto.EstimatedFeeApr;
+
+        var invert = dto.InvertPriceDisplay == true;
+        var primarySym = invert ? dto.Token1Symbol : dto.Token0Symbol;
+        var quoteSym = invert ? dto.Token0Symbol : dto.Token1Symbol;
+        var feePct = dto.FeeTierBps.HasValue ? $"{dto.FeeTierBps.Value / 10000m:0.##}%" : string.Empty;
+        PoolPairFormatted = !string.IsNullOrWhiteSpace(primarySym) && !string.IsNullOrWhiteSpace(quoteSym)
+            ? $"{primarySym} / {quoteSym}" + (string.IsNullOrEmpty(feePct) ? string.Empty : $" · {feePct}")
+            : "-";
+
+        var protoName = dto.PoolProtocolId switch
+        {
+            0 => "Uniswap V3",
+            1 => "Uniswap V4",
+            _ => "LP"
+        };
+        var netName = dto.PoolNetworkId.HasValue
+            ? ((LiquidityPoolNetwork)dto.PoolNetworkId.Value).ToString()
+            : string.Empty;
+        PoolNetworkProtocolFormatted = string.IsNullOrEmpty(netName) ? protoName : $"{netName} · {protoName}";
+
+        var dispLow = invert && dto.PriceUpper is > 0 ? 1m / dto.PriceUpper.Value : dto.PriceLower ?? 0m;
+        var dispHigh = invert && dto.PriceLower is > 0 ? 1m / dto.PriceLower.Value : dto.PriceUpper ?? 0m;
+        var dispCurr = invert && dto.CurrentPrice > 0 ? 1m / dto.CurrentPrice : dto.CurrentPrice;
+        PoolRangeFormatted = dispLow > 0 || dispHigh > 0
+            ? $"{FormatPoolPrice(dispLow)} – {FormatPoolPrice(dispHigh)}"
+            : "-";
+        PoolCurrentPriceFormatted = dispCurr > 0 ? FormatPoolPrice(dispCurr) : "-";
+
+        RangeStatusText = dto.RangeStatusId switch
+        {
+            0 => language.Assets_LP_InRange,
+            1 => language.Assets_LP_BelowRange,
+            2 => language.Assets_LP_AboveRange,
+            3 => language.Assets_LP_Closed,
+            _ => "-"
+        };
+        RangeStatusColor = dto.RangeStatusId switch
+        {
+            0 => "#4CAF50",
+            1 => "#FFC107",
+            2 => "#FF9800",
+            3 => "#757575",
+            _ => "#757575"
+        };
+
+        Token0BalanceFormatted = dto.Token0Amount.HasValue && !string.IsNullOrEmpty(dto.Token0Symbol)
+            ? $"{dto.Token0Amount.Value:N6} {dto.Token0Symbol}"
+            : "-";
+        Token1BalanceFormatted = dto.Token1Amount.HasValue && !string.IsNullOrEmpty(dto.Token1Symbol)
+            ? $"{dto.Token1Amount.Value:N6} {dto.Token1Symbol}"
+            : "-";
+        PositionValueFormatted = dto.PositionValue.HasValue
+            ? CurrencyDisplay.FormatFiat(dto.PositionValue.Value, CurrencyCode)
+            : "-";
+        UncollectedFeesFormatted = dto.UncollectedFeesValue.HasValue
+            ? CurrencyDisplay.FormatFiat(dto.UncollectedFeesValue.Value, CurrencyCode)
+            : "-";
+        UncollectedFeesBreakdownFormatted = dto.UncollectedFees0.HasValue && dto.UncollectedFees1.HasValue
+            ? $"{dto.UncollectedFees0.Value:N6} {dto.Token0Symbol} + {dto.UncollectedFees1.Value:N6} {dto.Token1Symbol}"
+            : "-";
+        RealizedFeesFormatted = dto.RealizedFeesValue.HasValue
+            ? CurrencyDisplay.FormatFiat(dto.RealizedFeesValue.Value, CurrencyCode)
+            : "-";
+        InitialDepositFormatted = dto.InitialDepositValue.HasValue
+            ? CurrencyDisplay.FormatFiat(dto.InitialDepositValue.Value, CurrencyCode)
+            : "-";
+        HodlValueFormatted = dto.HodlValue.HasValue
+            ? CurrencyDisplay.FormatFiat(dto.HodlValue.Value, CurrencyCode)
+            : "-";
+        ImpermanentLossFormatted = dto.ImpermanentLoss.HasValue
+            ? $"{CurrencyDisplay.FormatFiat(dto.ImpermanentLoss.Value, CurrencyCode)} ({dto.ImpermanentLossPercentage:+0.##;-0.##;0}%)"
+            : "-";
+        ImpermanentLossColor = (dto.ImpermanentLoss ?? 0m) >= 0 ? "#4CAF50" : "#F44336";
+        FeeAprFormatted = dto.EstimatedFeeApr.HasValue ? $"{dto.EstimatedFeeApr.Value:N2}%" : "-";
+    }
+
+    private static string FormatPoolPrice(decimal price)
+    {
+        if (price >= 1000m) return price.ToString("N0");
+        if (price >= 1m) return price.ToString("N2");
+        return price.ToString("N6");
     }
 
     private static string? GetLocalizedLoanStatusName(int? statusId) => statusId switch
@@ -390,6 +534,7 @@ public partial class AssetViewModel : ObservableObject
         AssetTypes.Custom => language.Assets_Type_Custom,
         AssetTypes.BtcLoan => language.Assets_Type_BtcLoan,
         AssetTypes.BtcLending => language.Assets_Type_BtcLending,
+        AssetTypes.LiquidityPool => language.Assets_Type_LiquidityPool,
         _ => assetType.ToString()
     };
 }

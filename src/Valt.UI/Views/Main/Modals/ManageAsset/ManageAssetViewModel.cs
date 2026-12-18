@@ -11,6 +11,7 @@ using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Assets.Commands.EditAsset;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.App.Modules.Assets.Queries.GetAsset;
+using Valt.App.Modules.Assets.Queries.PreviewLiquidityPool;
 using Valt.Core.Common;
 using Valt.Core.Modules.Assets;
 using Valt.Infra.Modules.Assets.PriceProviders;
@@ -54,6 +55,7 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
     [NotifyPropertyChangedFor(nameof(ShowLeveragedFields))]
     [NotifyPropertyChangedFor(nameof(ShowBtcLoanFields))]
     [NotifyPropertyChangedFor(nameof(ShowBtcLendingFields))]
+    [NotifyPropertyChangedFor(nameof(ShowLiquidityPoolFields))]
     [NotifyPropertyChangedFor(nameof(ShowFixedTotalDebtToggle))]
     [NotifyPropertyChangedFor(nameof(ShowLoanStateActions))]
     [NotifyPropertyChangedFor(nameof(IsBitcoinLeveraged))]
@@ -283,6 +285,114 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
     [ObservableProperty]
     private bool _includeInNetWorth = true;
 
+    // Liquidity Pool fields
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvailablePoolNetworks))]
+    private string _selectedPoolProtocol = LiquidityPoolProtocol.UniswapV3.ToString();
+
+    [ObservableProperty]
+    private string _selectedPoolNetwork = LiquidityPoolNetwork.Base.ToString();
+
+    [ObservableProperty]
+    private string _positionTokenId = string.Empty;
+
+    [ObservableProperty]
+    private string _customRpcUrl = string.Empty;
+
+    [ObservableProperty]
+    private bool _includeUncollectedFeesInValue = true;
+
+    [ObservableProperty]
+    private decimal? _initialDepositValue;
+
+    [ObservableProperty]
+    private decimal? _initialToken0Amount;
+
+    [ObservableProperty]
+    private decimal? _initialToken1Amount;
+
+    [ObservableProperty]
+    private DateTime? _poolOpenedDate;
+
+    [ObservableProperty]
+    private decimal _realizedFeesValue;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FetchPoolButtonText))]
+    private bool _isFetchingPool;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPoolFetchError))]
+    private string? _poolFetchError;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFetchedPoolPreview))]
+    [NotifyPropertyChangedFor(nameof(PoolPreviewSummary))]
+    private LiquidityPoolSnapshotDTO? _fetchedPoolSnapshot;
+
+    public bool HasPoolFetchError => !string.IsNullOrWhiteSpace(PoolFetchError);
+    public bool HasFetchedPoolPreview => FetchedPoolSnapshot is not null;
+    public string FetchPoolButtonText => IsFetchingPool ? language.Assets_LP_Fetching : language.Assets_LP_FetchPosition;
+
+    public string PoolPreviewSummary
+    {
+        get
+        {
+            var s = FetchedPoolSnapshot;
+            if (s is null) return string.Empty;
+            var feePct = s.FeeTierBps / 10000m;
+            return $"{s.Token0Symbol}/{s.Token1Symbol} ({feePct:0.##}%) · {s.RangeStatus}\n" +
+                   $"{s.Token0Amount:N6} {s.Token0Symbol} + {s.Token1Amount:N6} {s.Token1Symbol}\n" +
+                   $"{language.Assets_LP_PositionValue}: ${s.PositionValueUsd:N2} · {language.Assets_LP_UncollectedFees}: ${s.UncollectedFeesUsd:N2}";
+        }
+    }
+
+    public static List<ComboBoxValue> AvailablePoolProtocols =>
+    [
+        new("Uniswap V3", LiquidityPoolProtocol.UniswapV3.ToString()),
+        new("Uniswap V4", LiquidityPoolProtocol.UniswapV4.ToString())
+    ];
+
+    public List<ComboBoxValue> AvailablePoolNetworks =>
+        SelectedPoolProtocol == LiquidityPoolProtocol.UniswapV4.ToString()
+            ?
+            [
+                new("Base", LiquidityPoolNetwork.Base.ToString()),
+                new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
+                new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString())
+            ]
+            :
+            [
+                new("Base", LiquidityPoolNetwork.Base.ToString()),
+                new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
+                new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString()),
+                new("Polygon", LiquidityPoolNetwork.Polygon.ToString()),
+                new("Optimism", LiquidityPoolNetwork.Optimism.ToString())
+            ];
+
+    partial void OnSelectedPoolProtocolChanged(string value)
+    {
+        if (value == LiquidityPoolProtocol.UniswapV4.ToString() &&
+            SelectedPoolNetwork is not ("Base" or "Ethereum" or "Arbitrum"))
+        {
+            SelectedPoolNetwork = LiquidityPoolNetwork.Base.ToString();
+        }
+        FetchedPoolSnapshot = null;
+        PoolFetchError = null;
+    }
+
+    partial void OnSelectedPoolNetworkChanged(string value)
+    {
+        FetchedPoolSnapshot = null;
+        PoolFetchError = null;
+    }
+
+    partial void OnPositionTokenIdChanged(string value)
+    {
+        FetchedPoolSnapshot = null;
+        PoolFetchError = null;
+    }
+
     [ObservableProperty]
     private bool _visible = true;
 
@@ -310,6 +420,7 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
     public bool ShowLeveragedFields => SelectedAssetType == "LeveragedPosition";
     public bool ShowBtcLoanFields => SelectedAssetType == "BtcLoan";
     public bool ShowBtcLendingFields => SelectedAssetType == "BtcLending";
+    public bool ShowLiquidityPoolFields => SelectedAssetType == "LiquidityPool";
     public bool ShowLoanStateActions => ShowBtcLoanFields && IsEditMode;
 
     // Leveraged position Bitcoin/Custom toggle helpers
@@ -347,7 +458,8 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
         new(language.Assets_Type_LeveragedPosition, AssetTypes.LeveragedPosition.ToString()),
         new(language.Assets_Type_Custom, AssetTypes.Custom.ToString()),
         new(language.Assets_Type_BtcLoan, AssetTypes.BtcLoan.ToString()),
-        new(language.Assets_Type_BtcLending, AssetTypes.BtcLending.ToString())
+        new(language.Assets_Type_BtcLending, AssetTypes.BtcLending.ToString()),
+        new(language.Assets_Type_LiquidityPool, AssetTypes.LiquidityPool.ToString())
     ];
 
     public static List<ComboBoxValue> AvailablePriceSources =>
@@ -457,6 +569,16 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
             LendingStartDateOffset = values.LendingStartDateOffset;
             ExpectedRepaymentDateOffset = values.ExpectedRepaymentDateOffset;
             IsIndefiniteLending = values.IsIndefiniteLending;
+            SelectedPoolProtocol = ((LiquidityPoolProtocol)values.PoolProtocol).ToString();
+            SelectedPoolNetwork = ((LiquidityPoolNetwork)values.PoolNetwork).ToString();
+            PositionTokenId = values.PositionTokenId;
+            CustomRpcUrl = values.CustomRpcUrl ?? string.Empty;
+            IncludeUncollectedFeesInValue = values.IncludeUncollectedFeesInValue;
+            InitialDepositValue = values.InitialDepositValue;
+            InitialToken0Amount = values.InitialToken0Amount;
+            InitialToken1Amount = values.InitialToken1Amount;
+            PoolOpenedDate = values.PoolOpenedDate;
+            RealizedFeesValue = values.RealizedFeesValue;
 
             // Set asset type LAST — this makes the type-specific section visible,
             // and by this point all field values (including dates) are already set
@@ -671,7 +793,69 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
         LendingAprPercentage: LendingAprPercentage,
         LendingStartDateOffset: LendingStartDateOffset,
         ExpectedRepaymentDateOffset: ExpectedRepaymentDateOffset,
-        IsIndefiniteLending: IsIndefiniteLending);
+        IsIndefiniteLending: IsIndefiniteLending,
+        PoolProtocol: (int)(Enum.TryParse<LiquidityPoolProtocol>(SelectedPoolProtocol, out var proto) ? proto : LiquidityPoolProtocol.UniswapV3),
+        PoolNetwork: (int)(Enum.TryParse<LiquidityPoolNetwork>(SelectedPoolNetwork, out var net) ? net : LiquidityPoolNetwork.Base),
+        PositionTokenId: PositionTokenId,
+        CustomRpcUrl: string.IsNullOrWhiteSpace(CustomRpcUrl) ? null : CustomRpcUrl.Trim(),
+        IncludeUncollectedFeesInValue: IncludeUncollectedFeesInValue,
+        InitialDepositValue: InitialDepositValue,
+        InitialToken0Amount: InitialToken0Amount,
+        InitialToken1Amount: InitialToken1Amount,
+        PoolOpenedDate: PoolOpenedDate,
+        RealizedFeesValue: RealizedFeesValue,
+        FetchedPoolSnapshot: FetchedPoolSnapshot);
+
+    [RelayCommand]
+    private async Task FetchLiquidityPoolPosition()
+    {
+        if (_queryDispatcher is null || string.IsNullOrWhiteSpace(PositionTokenId))
+        {
+            PoolFetchError = language.Assets_LP_FetchError;
+            return;
+        }
+
+        if (!Enum.TryParse<LiquidityPoolProtocol>(SelectedPoolProtocol, out var protocol) ||
+            !Enum.TryParse<LiquidityPoolNetwork>(SelectedPoolNetwork, out var network))
+        {
+            PoolFetchError = language.Assets_LP_FetchError;
+            return;
+        }
+
+        IsFetchingPool = true;
+        PoolFetchError = null;
+        FetchedPoolSnapshot = null;
+
+        try
+        {
+            var snapshot = await _queryDispatcher.DispatchAsync(new PreviewLiquidityPoolQuery
+            {
+                Network = network,
+                Protocol = protocol,
+                PositionTokenId = PositionTokenId.Trim(),
+                CustomRpcUrl = string.IsNullOrWhiteSpace(CustomRpcUrl) ? null : CustomRpcUrl.Trim()
+            });
+
+            if (snapshot is null)
+            {
+                PoolFetchError = language.Assets_LP_FetchError;
+                return;
+            }
+
+            FetchedPoolSnapshot = snapshot;
+            if (string.IsNullOrWhiteSpace(Name))
+                Name = snapshot.SuggestedName;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Error fetching liquidity pool position {TokenId}", PositionTokenId);
+            PoolFetchError = $"{language.Assets_LP_FetchError} ({ex.Message})";
+        }
+        finally
+        {
+            IsFetchingPool = false;
+        }
+    }
 
     private async Task CreateNewAssetAsync()
     {
@@ -733,6 +917,17 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
                     return;
                 }
                 CloseDialog?.Invoke(new Response(true, result.Value!.AssetId));
+                break;
+            }
+            case LiquidityPoolCommandEnvelope liquidityPool:
+            {
+                var result = await _commandDispatcher!.DispatchAsync(liquidityPool.Command);
+                if (result.IsFailure)
+                {
+                    await MessageBoxHelper.ShowErrorAsync(language.Error, result.Error!.Message, GetWindow!());
+                    return;
+                }
+                CloseDialog?.Invoke(new Response(true, result.Value!));
                 break;
             }
             default:

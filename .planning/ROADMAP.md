@@ -13,6 +13,7 @@
 - ✅ **v0.13 Bitcoin 4-Year Cycle Spiral Chart** — Phase 56 (completed 2026-11-24)
 - ✅ **v0.14 UI Look & Feel Overhaul** — Phase 57 (completed 2026-11-30)
 - ✅ **v0.15 New Database Onboarding Wizard** — Phase 58 (executed 2026-12-09)
+- ✅ **v0.16 Smart Liquidity Pool Assets** — Phase 59 (shipped 2026-12-18)
 
 ## Phases
 
@@ -560,5 +561,14 @@ _Note: 52-02 (UI: assets grid column + Monthly Totals chart with assets series) 
 
 **UI hint**: yes
 
+<details>
+<summary>✅ v0.16 Smart Liquidity Pool Assets (Phase 59) — SHIPPED 2026-12-18</summary>
+
+- [x] **Phase 59: Smart Liquidity Pool Assets (Uniswap V3 & V4)** — 5/5 plans, 7/7 UAT passed — shipped 2026-12-18
+
+_Full phase details are archived in `.planning/milestones/v0.16-ROADMAP.md`._
+
+</details>
+
 ---
-*Last updated: 2026-12-09 — Phase 58 gap closure 58-02 executed (2/2 plans)*
+*Last updated: 2026-12-18 — Milestone v0.16 archived and shipped*

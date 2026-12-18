@@ -27,6 +27,7 @@ internal static class AssetDetailsSerializer
             AssetTypes.LeveragedPosition => DeserializeLeveragedPosition(json),
             AssetTypes.BtcLoan => DeserializeBtcLoan(json),
             AssetTypes.BtcLending => DeserializeBtcLending(json),
+            AssetTypes.LiquidityPool => DeserializeLiquidityPool(json),
             _ => throw new NotSupportedException($"Asset type {assetType} is not supported")
         };
     }
@@ -150,6 +151,44 @@ internal static class AssetDetailsSerializer
             (LoanStatus)dto.StatusId);
     }
 
+    public static LiquidityPoolDetails DeserializeLiquidityPool(string json)
+    {
+        var dto = Deserialize<LiquidityPoolDetailsDto>(json, nameof(LiquidityPoolDetails));
+        return new LiquidityPoolDetails(
+            protocol: (LiquidityPoolProtocol)dto.ProtocolId,
+            network: (LiquidityPoolNetwork)dto.NetworkId,
+            positionTokenId: dto.PositionTokenId,
+            currencyCode: string.IsNullOrWhiteSpace(dto.CurrencyCode) ? "USD" : dto.CurrencyCode,
+            includeUncollectedFeesInValue: dto.IncludeUncollectedFeesInValue,
+            customRpcUrl: dto.CustomRpcUrl,
+            initialDepositValue: dto.InitialDepositValue,
+            initialToken0Amount: dto.InitialToken0Amount,
+            initialToken1Amount: dto.InitialToken1Amount,
+            openedDate: string.IsNullOrEmpty(dto.OpenedDate) ? null : DateOnly.Parse(dto.OpenedDate),
+            realizedFeesValue: dto.RealizedFeesValue,
+            token0Symbol: dto.Token0Symbol ?? string.Empty,
+            token1Symbol: dto.Token1Symbol ?? string.Empty,
+            token0Address: dto.Token0Address ?? string.Empty,
+            token1Address: dto.Token1Address ?? string.Empty,
+            token0Decimals: dto.Token0Decimals,
+            token1Decimals: dto.Token1Decimals,
+            feeTierBps: dto.FeeTierBps,
+            tickLower: dto.TickLower,
+            tickUpper: dto.TickUpper,
+            currentTick: dto.CurrentTick,
+            priceLower: dto.PriceLower,
+            priceUpper: dto.PriceUpper,
+            currentPrice: dto.CurrentPrice,
+            invertPriceDisplay: dto.InvertPriceDisplay,
+            liquidityRaw: dto.LiquidityRaw ?? "0",
+            token0Amount: dto.Token0Amount,
+            token1Amount: dto.Token1Amount,
+            uncollectedFees0: dto.UncollectedFees0,
+            uncollectedFees1: dto.UncollectedFees1,
+            token0PriceUsd: dto.Token0PriceUsd,
+            token1PriceUsd: dto.Token1PriceUsd);
+    }
+
     public static string Serialize(IAssetDetails details)
     {
         return details switch
@@ -159,6 +198,7 @@ internal static class AssetDetailsSerializer
             LeveragedPositionDetails leveraged => SerializeLeveragedPosition(leveraged),
             BtcLoanDetails btcLoan => SerializeBtcLoan(btcLoan),
             BtcLendingDetails btcLending => SerializeBtcLending(btcLending),
+            LiquidityPoolDetails lp => SerializeLiquidityPool(lp),
             _ => throw new NotSupportedException($"Asset details type {details.GetType().Name} is not supported")
         };
     }
@@ -247,6 +287,46 @@ internal static class AssetDetailsSerializer
             BorrowerOrPlatformName = details.BorrowerOrPlatformName,
             LendingStartDate = details.LendingStartDate.ToString("O"),
             StatusId = (int)details.Status
+        };
+        return JsonSerializer.Serialize(dto);
+    }
+
+    private static string SerializeLiquidityPool(LiquidityPoolDetails details)
+    {
+        var dto = new LiquidityPoolDetailsDto
+        {
+            ProtocolId = (int)details.Protocol,
+            NetworkId = (int)details.Network,
+            PositionTokenId = details.PositionTokenId,
+            CustomRpcUrl = details.CustomRpcUrl,
+            CurrencyCode = details.CurrencyCode,
+            IncludeUncollectedFeesInValue = details.IncludeUncollectedFeesInValue,
+            InitialDepositValue = details.InitialDepositValue,
+            InitialToken0Amount = details.InitialToken0Amount,
+            InitialToken1Amount = details.InitialToken1Amount,
+            OpenedDate = details.OpenedDate?.ToString("O"),
+            RealizedFeesValue = details.RealizedFeesValue,
+            Token0Symbol = details.Token0Symbol,
+            Token1Symbol = details.Token1Symbol,
+            Token0Address = details.Token0Address,
+            Token1Address = details.Token1Address,
+            Token0Decimals = details.Token0Decimals,
+            Token1Decimals = details.Token1Decimals,
+            FeeTierBps = details.FeeTierBps,
+            TickLower = details.TickLower,
+            TickUpper = details.TickUpper,
+            CurrentTick = details.CurrentTick,
+            PriceLower = details.PriceLower,
+            PriceUpper = details.PriceUpper,
+            CurrentPrice = details.CurrentPrice,
+            InvertPriceDisplay = details.InvertPriceDisplay,
+            LiquidityRaw = details.LiquidityRaw,
+            Token0Amount = details.Token0Amount,
+            Token1Amount = details.Token1Amount,
+            UncollectedFees0 = details.UncollectedFees0,
+            UncollectedFees1 = details.UncollectedFees1,
+            Token0PriceUsd = details.Token0PriceUsd,
+            Token1PriceUsd = details.Token1PriceUsd
         };
         return JsonSerializer.Serialize(dto);
     }
@@ -426,4 +506,40 @@ internal class BtcLendingDetailsDto
     public string? BorrowerOrPlatformName { get; set; }
     public string? LendingStartDate { get; set; }
     public int StatusId { get; set; }
+}
+
+internal class LiquidityPoolDetailsDto
+{
+    public int ProtocolId { get; set; }
+    public int NetworkId { get; set; }
+    public string PositionTokenId { get; set; } = string.Empty;
+    public string? CustomRpcUrl { get; set; }
+    public string CurrencyCode { get; set; } = "USD";
+    public bool IncludeUncollectedFeesInValue { get; set; } = true;
+    public decimal? InitialDepositValue { get; set; }
+    public decimal? InitialToken0Amount { get; set; }
+    public decimal? InitialToken1Amount { get; set; }
+    public string? OpenedDate { get; set; }
+    public decimal RealizedFeesValue { get; set; }
+    public string? Token0Symbol { get; set; }
+    public string? Token1Symbol { get; set; }
+    public string? Token0Address { get; set; }
+    public string? Token1Address { get; set; }
+    public int Token0Decimals { get; set; } = 18;
+    public int Token1Decimals { get; set; } = 18;
+    public int FeeTierBps { get; set; }
+    public int TickLower { get; set; }
+    public int TickUpper { get; set; }
+    public int CurrentTick { get; set; }
+    public decimal PriceLower { get; set; }
+    public decimal PriceUpper { get; set; }
+    public decimal CurrentPrice { get; set; }
+    public bool InvertPriceDisplay { get; set; }
+    public string? LiquidityRaw { get; set; }
+    public decimal Token0Amount { get; set; }
+    public decimal Token1Amount { get; set; }
+    public decimal UncollectedFees0 { get; set; }
+    public decimal UncollectedFees1 { get; set; }
+    public decimal Token0PriceUsd { get; set; }
+    public decimal Token1PriceUsd { get; set; }
 }

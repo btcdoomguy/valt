@@ -33,6 +33,9 @@ using Valt.Infra.Kernel.Time;
 using Valt.App.Modules.Assets.Contracts;
 using Valt.App.Modules.AvgPrice.Contracts;
 using Valt.Infra.Modules.Assets;
+using Valt.Infra.Modules.Assets.LiquidityPools;
+using Valt.Infra.Modules.Assets.LiquidityPools.Providers;
+using Valt.Infra.Modules.Assets.LiquidityPools.Rpc;
 using Valt.Infra.Modules.Assets.PriceProviders;
 using Valt.Infra.Modules.Assets.Queries;
 using Valt.Infra.Modules.AvgPrice;
@@ -117,6 +120,13 @@ public static class Extensions
         services.AddHttpClient(HttpClientNames.PriceProvider, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        services.AddHttpClient(HttpClientNames.LiquidityPoolRpc, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Valt/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         });
 
         services.AddHttpClient(HttpClientNames.UpdateDownload, client =>
@@ -318,6 +328,14 @@ public static class Extensions
         services.AddSingleton<IAssetPriceProvider, YahooFinancePriceProvider>();
         services.AddSingleton<IAssetPriceProvider, LivePricePriceProvider>();
         services.AddSingleton<IAssetPriceProviderSelector, AssetPriceProviderSelector>();
+
+        //liquidity pools RPC & providers
+        services.AddSingleton<IEvmJsonRpcClient, EvmJsonRpcClient>();
+        services.AddSingleton<Erc20MetadataCache>();
+        services.AddSingleton<TokenUsdPriceResolver>();
+        services.AddSingleton<ILiquidityPoolProvider, UniswapV3PoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, UniswapV4PoolProvider>();
+        services.AddSingleton<ILiquidityPoolStateFetcher, LiquidityPoolStateFetcher>();
 
         //goals
         services.AddSingleton<IGoalTransactionReader, GoalTransactionReader>();

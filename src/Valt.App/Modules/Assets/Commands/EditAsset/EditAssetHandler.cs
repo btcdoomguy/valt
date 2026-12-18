@@ -1,6 +1,7 @@
 using Valt.App.Kernel;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Validation;
+using Valt.App.Modules.Assets.Contracts;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.Core.Common;
 using Valt.Core.Common.Exceptions;
@@ -14,13 +15,16 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
 {
     private readonly IAssetRepository _assetRepository;
     private readonly IValidator<EditAssetCommand> _validator;
+    private readonly ILiquidityPoolStateFetcher? _liquidityPoolStateFetcher;
 
     public EditAssetHandler(
         IAssetRepository assetRepository,
-        IValidator<EditAssetCommand> validator)
+        IValidator<EditAssetCommand> validator,
+        ILiquidityPoolStateFetcher? liquidityPoolStateFetcher = null)
     {
         _assetRepository = assetRepository;
         _validator = validator;
+        _liquidityPoolStateFetcher = liquidityPoolStateFetcher;
     }
 
     public async Task<Result<Unit>> HandleAsync(
@@ -48,7 +52,7 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
                 $"Invalid currency code: {command.Details.CurrencyCode}");
         }
 
-        var detailsResult = BuildDetails(command.Details, asset);
+        var detailsResult = await BuildDetailsAsync(command.Details, asset, ct);
         if (detailsResult.IsFailure)
             return Result<Unit>.Failure(detailsResult.Error!);
 
@@ -63,7 +67,7 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
         return Result<Unit>.Success(Unit.Value);
     }
 
-    private static Result<IAssetDetails> BuildDetails(AssetDetailsInputDTO dto, Asset existingAsset)
+    private async Task<Result<IAssetDetails>> BuildDetailsAsync(AssetDetailsInputDTO dto, Asset existingAsset, CancellationToken ct)
     {
         return dto switch
         {
@@ -98,8 +102,125 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
                 lendingStartDate: btcLending.LendingStartDate,
                 status: (LoanStatus)btcLending.Status)),
 
+            LiquidityPoolDetailsInputDTO lp => await BuildLiquidityPoolDetailsAsync(lp, existingAsset, ct),
+
             _ => Result<IAssetDetails>.Failure("UNKNOWN_DETAILS_TYPE", "Unknown asset details type")
         };
+    }
+
+    private async Task<Result<IAssetDetails>> BuildLiquidityPoolDetailsAsync(
+        LiquidityPoolDetailsInputDTO input,
+        Asset existingAsset,
+        CancellationToken ct)
+    {
+        var protocol = (LiquidityPoolProtocol)input.Protocol;
+        var network = (LiquidityPoolNetwork)input.Network;
+        var tokenId = input.PositionTokenId.Trim();
+
+        var existingLp = existingAsset.Details as LiquidityPoolDetails;
+        var identityChanged = existingLp is null ||
+                              existingLp.Protocol != protocol ||
+                              existingLp.Network != network ||
+                              !string.Equals(existingLp.PositionTokenId, tokenId, StringComparison.Ordinal);
+
+        LiquidityPoolSnapshotDTO? snapshot = input.Snapshot;
+        if (snapshot is null && identityChanged && _liquidityPoolStateFetcher is not null)
+        {
+            snapshot = await _liquidityPoolStateFetcher.FetchPositionStateAsync(network, protocol, tokenId, input.CustomRpcUrl, ct);
+            if (snapshot is null)
+            {
+                return Result<IAssetDetails>.Failure(
+                    "POOL_FETCH_FAILED",
+                    $"Could not fetch {protocol} position #{tokenId} on {network}.");
+            }
+        }
+
+        if (snapshot is not null)
+        {
+            return Result<IAssetDetails>.Success(new LiquidityPoolDetails(
+                protocol: protocol,
+                network: network,
+                positionTokenId: tokenId,
+                currencyCode: input.CurrencyCode,
+                includeUncollectedFeesInValue: input.IncludeUncollectedFeesInValue,
+                customRpcUrl: input.CustomRpcUrl,
+                initialDepositValue: input.InitialDepositValue,
+                initialToken0Amount: input.InitialToken0Amount,
+                initialToken1Amount: input.InitialToken1Amount,
+                openedDate: input.OpenedDate,
+                realizedFeesValue: input.RealizedFeesValue,
+                token0Symbol: snapshot.Token0Symbol,
+                token1Symbol: snapshot.Token1Symbol,
+                token0Address: snapshot.Token0Address,
+                token1Address: snapshot.Token1Address,
+                token0Decimals: snapshot.Token0Decimals,
+                token1Decimals: snapshot.Token1Decimals,
+                feeTierBps: snapshot.FeeTierBps,
+                tickLower: snapshot.TickLower,
+                tickUpper: snapshot.TickUpper,
+                currentTick: snapshot.CurrentTick,
+                priceLower: snapshot.PriceLower,
+                priceUpper: snapshot.PriceUpper,
+                currentPrice: snapshot.CurrentPrice,
+                invertPriceDisplay: snapshot.InvertPriceDisplay,
+                liquidityRaw: snapshot.LiquidityRaw,
+                token0Amount: snapshot.Token0Amount,
+                token1Amount: snapshot.Token1Amount,
+                uncollectedFees0: snapshot.UncollectedFees0,
+                uncollectedFees1: snapshot.UncollectedFees1,
+                token0PriceUsd: snapshot.Token0PriceUsd,
+                token1PriceUsd: snapshot.Token1PriceUsd));
+        }
+
+        if (existingLp is not null)
+        {
+            return Result<IAssetDetails>.Success(new LiquidityPoolDetails(
+                protocol: protocol,
+                network: network,
+                positionTokenId: tokenId,
+                currencyCode: input.CurrencyCode,
+                includeUncollectedFeesInValue: input.IncludeUncollectedFeesInValue,
+                customRpcUrl: input.CustomRpcUrl,
+                initialDepositValue: input.InitialDepositValue,
+                initialToken0Amount: input.InitialToken0Amount,
+                initialToken1Amount: input.InitialToken1Amount,
+                openedDate: input.OpenedDate,
+                realizedFeesValue: input.RealizedFeesValue,
+                token0Symbol: existingLp.Token0Symbol,
+                token1Symbol: existingLp.Token1Symbol,
+                token0Address: existingLp.Token0Address,
+                token1Address: existingLp.Token1Address,
+                token0Decimals: existingLp.Token0Decimals,
+                token1Decimals: existingLp.Token1Decimals,
+                feeTierBps: existingLp.FeeTierBps,
+                tickLower: existingLp.TickLower,
+                tickUpper: existingLp.TickUpper,
+                currentTick: existingLp.CurrentTick,
+                priceLower: existingLp.PriceLower,
+                priceUpper: existingLp.PriceUpper,
+                currentPrice: existingLp.CurrentPrice,
+                invertPriceDisplay: existingLp.InvertPriceDisplay,
+                liquidityRaw: existingLp.LiquidityRaw,
+                token0Amount: existingLp.Token0Amount,
+                token1Amount: existingLp.Token1Amount,
+                uncollectedFees0: existingLp.UncollectedFees0,
+                uncollectedFees1: existingLp.UncollectedFees1,
+                token0PriceUsd: existingLp.Token0PriceUsd,
+                token1PriceUsd: existingLp.Token1PriceUsd));
+        }
+
+        return Result<IAssetDetails>.Success(new LiquidityPoolDetails(
+            protocol: protocol,
+            network: network,
+            positionTokenId: tokenId,
+            currencyCode: input.CurrencyCode,
+            includeUncollectedFeesInValue: input.IncludeUncollectedFeesInValue,
+            customRpcUrl: input.CustomRpcUrl,
+            initialDepositValue: input.InitialDepositValue,
+            initialToken0Amount: input.InitialToken0Amount,
+            initialToken1Amount: input.InitialToken1Amount,
+            openedDate: input.OpenedDate,
+            realizedFeesValue: input.RealizedFeesValue));
     }
 
     private static Result<IAssetDetails> BuildLeveragedDetails(LeveragedPositionDetailsInputDTO leveraged)

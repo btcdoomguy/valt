@@ -4,6 +4,7 @@ using Valt.App.Modules.Assets.Commands.CreateBasicAsset;
 using Valt.App.Modules.Assets.Commands.CreateBtcLending;
 using Valt.App.Modules.Assets.Commands.CreateBtcLoan;
 using Valt.App.Modules.Assets.Commands.CreateLeveragedPosition;
+using Valt.App.Modules.Assets.Commands.CreateLiquidityPool;
 using Valt.App.Modules.Assets.Commands.CreateRealEstateAsset;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.Core.Common;
@@ -149,6 +150,26 @@ public class AssetFormBuilder : IAssetFormBuilder
                     Visible = snapshot.Visible
                 });
 
+            case AssetTypes.LiquidityPool:
+                return new LiquidityPoolCommandEnvelope(new CreateLiquidityPoolCommand
+                {
+                    Name = snapshot.Name,
+                    Protocol = (LiquidityPoolProtocol)snapshot.PoolProtocol,
+                    Network = (LiquidityPoolNetwork)snapshot.PoolNetwork,
+                    PositionTokenId = snapshot.PositionTokenId.Trim(),
+                    CurrencyCode = string.IsNullOrWhiteSpace(snapshot.SelectedCurrency) ? "USD" : snapshot.SelectedCurrency,
+                    CustomRpcUrl = string.IsNullOrWhiteSpace(snapshot.CustomRpcUrl) ? null : snapshot.CustomRpcUrl.Trim(),
+                    IncludeUncollectedFeesInValue = snapshot.IncludeUncollectedFeesInValue,
+                    InitialDepositValue = snapshot.InitialDepositValue is > 0 ? snapshot.InitialDepositValue : null,
+                    InitialToken0Amount = snapshot.InitialToken0Amount is > 0 ? snapshot.InitialToken0Amount : null,
+                    InitialToken1Amount = snapshot.InitialToken1Amount is > 0 ? snapshot.InitialToken1Amount : null,
+                    OpenedDate = snapshot.PoolOpenedDate.HasValue ? DateOnly.FromDateTime(snapshot.PoolOpenedDate.Value) : null,
+                    RealizedFeesValue = snapshot.RealizedFeesValue,
+                    IncludeInNetWorth = snapshot.IncludeInNetWorth,
+                    Visible = snapshot.Visible,
+                    Snapshot = snapshot.FetchedPoolSnapshot
+                });
+
             default:
                 throw new AssetFormBuildException();
         }
@@ -264,6 +285,23 @@ public class AssetFormBuilder : IAssetFormBuilder
                     BorrowerOrPlatformName = snapshot.BorrowerOrPlatformName,
                     LendingStartDate = snapshot.LendingStartDateOffset.HasValue ? DateOnly.FromDateTime(snapshot.LendingStartDateOffset.Value) : DateOnly.FromDateTime(DateTime.UtcNow),
                     ExpectedRepaymentDate = snapshot.ExpectedRepaymentDateOffset.HasValue ? DateOnly.FromDateTime(snapshot.ExpectedRepaymentDateOffset.Value) : null
+                };
+
+            case AssetTypes.LiquidityPool:
+                return new LiquidityPoolDetailsInputDTO
+                {
+                    CurrencyCode = string.IsNullOrWhiteSpace(snapshot.SelectedCurrency) ? "USD" : snapshot.SelectedCurrency,
+                    Protocol = snapshot.PoolProtocol,
+                    Network = snapshot.PoolNetwork,
+                    PositionTokenId = snapshot.PositionTokenId.Trim(),
+                    CustomRpcUrl = string.IsNullOrWhiteSpace(snapshot.CustomRpcUrl) ? null : snapshot.CustomRpcUrl.Trim(),
+                    IncludeUncollectedFeesInValue = snapshot.IncludeUncollectedFeesInValue,
+                    InitialDepositValue = snapshot.InitialDepositValue is > 0 ? snapshot.InitialDepositValue : null,
+                    InitialToken0Amount = snapshot.InitialToken0Amount is > 0 ? snapshot.InitialToken0Amount : null,
+                    InitialToken1Amount = snapshot.InitialToken1Amount is > 0 ? snapshot.InitialToken1Amount : null,
+                    OpenedDate = snapshot.PoolOpenedDate.HasValue ? DateOnly.FromDateTime(snapshot.PoolOpenedDate.Value) : null,
+                    RealizedFeesValue = snapshot.RealizedFeesValue,
+                    Snapshot = snapshot.FetchedPoolSnapshot
                 };
 
             default:
@@ -535,6 +573,63 @@ public class AssetFormBuilder : IAssetFormBuilder
                     LendingStartDateOffset: dto.LendingStartDate.HasValue ? dto.LendingStartDate.Value.ToDateTime(TimeOnly.MinValue) : null,
                     ExpectedRepaymentDateOffset: expectedRepaymentDateOffset,
                     IsIndefiniteLending: isIndefiniteLending);
+
+            case AssetTypes.LiquidityPool:
+                return new AssetFormValues(
+                    Name: dto.Name,
+                    SelectedAssetType: selectedAssetType,
+                    SelectedCurrency: dto.CurrencyCode,
+                    IncludeInNetWorth: dto.IncludeInNetWorth,
+                    Visible: dto.Visible,
+                    Symbol: string.Empty,
+                    Quantity: 0,
+                    CurrentPriceFiat: FiatValue.Empty,
+                    SelectedPriceSource: AssetPriceSource.Manual.ToString(),
+                    Address: string.Empty,
+                    CurrentValueFiat: FiatValue.Empty,
+                    MonthlyRentalIncomeFiat: FiatValue.Empty,
+                    AcquisitionDate: null,
+                    AcquisitionPriceFiat: FiatValue.Empty,
+                    IsBitcoinUnderlyingAsset: false,
+                    CollateralFiat: FiatValue.Empty,
+                    LeveragedCollateralBtc: 0,
+                    EntryPriceFiat: FiatValue.Empty,
+                    Leverage: 1,
+                    LiquidationPriceFiat: FiatValue.Empty,
+                    IsLong: true,
+                    UseExactPosition: false,
+                    PositionSize: 0,
+                    ContractCount: 0,
+                    ContractSizeUsd: 0,
+                    PlatformName: string.Empty,
+                    CollateralSats: 0,
+                    LoanAmountFiat: FiatValue.Empty,
+                    AprPercentage: 0,
+                    InitialLtvPercentage: 0,
+                    LiquidationLtvPercentage: 0,
+                    MarginCallLtvPercentage: 0,
+                    FeesFiat: FiatValue.Empty,
+                    LoanStartDate: null,
+                    RepaymentDateOffset: null,
+                    IsIndefiniteLoan: false,
+                    UseFixedTotalDebt: false,
+                    FixedTotalDebtFiat: FiatValue.Empty,
+                    BorrowerOrPlatformName: string.Empty,
+                    AmountLentFiat: FiatValue.Empty,
+                    LendingAprPercentage: 0,
+                    LendingStartDateOffset: null,
+                    ExpectedRepaymentDateOffset: null,
+                    IsIndefiniteLending: false,
+                    PoolProtocol: dto.PoolProtocolId ?? 0,
+                    PoolNetwork: dto.PoolNetworkId ?? 0,
+                    PositionTokenId: dto.PositionTokenId ?? string.Empty,
+                    CustomRpcUrl: dto.CustomRpcUrl,
+                    IncludeUncollectedFeesInValue: dto.IncludeUncollectedFeesInValue ?? true,
+                    InitialDepositValue: dto.InitialDepositValue,
+                    InitialToken0Amount: dto.InitialToken0Amount,
+                    InitialToken1Amount: dto.InitialToken1Amount,
+                    PoolOpenedDate: dto.OpenedDate.HasValue ? dto.OpenedDate.Value.ToDateTime(TimeOnly.MinValue) : null,
+                    RealizedFeesValue: dto.RealizedFeesValue ?? 0m);
 
             default:
                 throw new AssetFormBuildException();

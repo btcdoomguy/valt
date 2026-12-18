@@ -52,6 +52,7 @@ Aggregate root for managing external investments.
 | 6 | Custom | BasicAssetDetails |
 | 7 | BtcLoan | BtcLoanDetails |
 | 8 | BtcLending | BtcLendingDetails |
+| 9 | LiquidityPool | LiquidityPoolDetails |
 
 ### Asset Details (IAssetDetails implementations)
 
@@ -600,6 +601,8 @@ A dedicated History screen for browsing and restoring assets that have been mark
 | `CreateLeveragedPosition` | Create leveraged trading position |
 | `CreateBtcLoan` | Create a BTC-collateralized loan |
 | `CreateBtcLending` | Create a BTC/fiat lending position |
+| `CreateLiquidityPool` | Create a concentrated liquidity pool position (Uniswap V3/V4) |
+| `RefreshLiquidityPool` | Refresh live on-chain balances, range status, and uncollected fees |
 | `RepayLoan` | Mark a BTC loan or lending position as repaid |
 | `UpdateAssetPrice` | Update current price |
 | `UpdateAssetQuantity` | Update quantity (basic assets only) |

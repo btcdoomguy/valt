@@ -3368,4 +3368,85 @@
     <data name="BitcoinQuote_19" xml:space="preserve">
         <value>La historia demuestra que no es posible aislarse de las consecuencias de que otros posean un dinero más duro que el tuyo.</value>
     </data>
+    <data name="Assets_Type_LiquidityPool" xml:space="preserve">
+        <value>Pool de Liquidez</value>
+    </data>
+    <data name="Assets_LP_InRange" xml:space="preserve">
+        <value>En Rango</value>
+    </data>
+    <data name="Assets_LP_BelowRange" xml:space="preserve">
+        <value>Bajo el Rango</value>
+    </data>
+    <data name="Assets_LP_AboveRange" xml:space="preserve">
+        <value>Sobre el Rango</value>
+    </data>
+    <data name="Assets_LP_Closed" xml:space="preserve">
+        <value>Cerrada</value>
+    </data>
+    <data name="Assets_LP_Protocol" xml:space="preserve">
+        <value>Protocolo</value>
+    </data>
+    <data name="Assets_LP_Network" xml:space="preserve">
+        <value>Red</value>
+    </data>
+    <data name="Assets_LP_PositionId" xml:space="preserve">
+        <value>ID del NFT de Posición</value>
+    </data>
+    <data name="Assets_LP_FetchPosition" xml:space="preserve">
+        <value>Buscar Posición</value>
+    </data>
+    <data name="Assets_LP_Fetching" xml:space="preserve">
+        <value>Buscando...</value>
+    </data>
+    <data name="Assets_LP_Range" xml:space="preserve">
+        <value>Rango</value>
+    </data>
+    <data name="Assets_LP_CurrentPrice" xml:space="preserve">
+        <value>Precio del Pool</value>
+    </data>
+    <data name="Assets_LP_PositionValue" xml:space="preserve">
+        <value>Valor de Posición</value>
+    </data>
+    <data name="Assets_LP_UncollectedFees" xml:space="preserve">
+        <value>Comisiones por Cobrar</value>
+    </data>
+    <data name="Assets_LP_IncludeFeesInNetWorth" xml:space="preserve">
+        <value>Incluir comisiones por cobrar en Patrimonio</value>
+    </data>
+    <data name="Assets_LP_OptionalAnalytics" xml:space="preserve">
+        <value>Analíticas Opcionales y RPC</value>
+    </data>
+    <data name="Assets_LP_InitialDeposit" xml:space="preserve">
+        <value>Depósito Inicial (USD)</value>
+    </data>
+    <data name="Assets_LP_InitialToken0" xml:space="preserve">
+        <value>Cant. Inicial Token 0</value>
+    </data>
+    <data name="Assets_LP_InitialToken1" xml:space="preserve">
+        <value>Cant. Inicial Token 1</value>
+    </data>
+    <data name="Assets_LP_OpenedDate" xml:space="preserve">
+        <value>Fecha de Apertura</value>
+    </data>
+    <data name="Assets_LP_RealizedFees" xml:space="preserve">
+        <value>Comisiones Cobradas (USD)</value>
+    </data>
+    <data name="Assets_LP_CustomRpcUrl" xml:space="preserve">
+        <value>URL RPC Personalizada (opcional)</value>
+    </data>
+    <data name="Assets_LP_HodlValue" xml:space="preserve">
+        <value>Valor HODL</value>
+    </data>
+    <data name="Assets_LP_ImpermanentLoss" xml:space="preserve">
+        <value>Pérdida Impermanente</value>
+    </data>
+    <data name="Assets_LP_EstimatedApr" xml:space="preserve">
+        <value>APR Est. de Comisiones</value>
+    </data>
+    <data name="Assets_LP_RefreshPoolData" xml:space="preserve">
+        <value>Actualizar Datos del Pool</value>
+    </data>
+    <data name="Assets_LP_FetchError" xml:space="preserve">
+        <value>No se pudo obtener la posición. Verifique red, protocolo e ID del NFT.</value>
+    </data>
 </root>

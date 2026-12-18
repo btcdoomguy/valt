@@ -52,7 +52,7 @@ public sealed class BasicAssetDetails : IAssetDetails
         DateOnly? acquisitionDate = null,
         decimal? acquisitionPrice = null)
     {
-        if (assetType is AssetTypes.RealEstate or AssetTypes.LeveragedPosition)
+        if (assetType is AssetTypes.RealEstate or AssetTypes.LeveragedPosition or AssetTypes.LiquidityPool)
             throw new ArgumentException($"Invalid asset type {assetType} for BasicAssetDetails", nameof(assetType));
 
         AssetType = assetType;

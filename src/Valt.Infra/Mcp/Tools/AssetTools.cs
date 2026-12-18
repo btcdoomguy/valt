@@ -8,6 +8,7 @@ using Valt.App.Modules.Assets.Commands.CreateBasicAsset;
 using Valt.App.Modules.Assets.Commands.CreateBtcLending;
 using Valt.App.Modules.Assets.Commands.CreateBtcLoan;
 using Valt.App.Modules.Assets.Commands.CreateLeveragedPosition;
+using Valt.App.Modules.Assets.Commands.CreateLiquidityPool;
 using Valt.App.Modules.Assets.Commands.CreateRealEstateAsset;
 using Valt.App.Modules.Assets.Commands.CreateAssetGroup;
 using Valt.App.Modules.Assets.Commands.DeleteAsset;
@@ -16,6 +17,7 @@ using Valt.App.Modules.Assets.Commands.DeleteLoanStateUpdate;
 using Valt.App.Modules.Assets.Commands.EditAssetGroup;
 using Valt.App.Modules.Assets.Commands.MarkAssetAsSold;
 using Valt.App.Modules.Assets.Commands.MoveAssetToGroup;
+using Valt.App.Modules.Assets.Commands.RefreshLiquidityPool;
 using Valt.App.Modules.Assets.Commands.RepayLoan;
 using Valt.App.Modules.Assets.Commands.SetAssetIncludeInNetWorth;
 using Valt.App.Modules.Assets.Commands.SetAssetVisibility;
@@ -791,5 +793,81 @@ public class AssetTools
         IQueryDispatcher queryDispatcher)
     {
         return await queryDispatcher.DispatchAsync(new GetSoldAssetsQuery());
+    }
+
+    /// <summary>
+    /// Creates a concentrated liquidity pool asset (Uniswap V3 or V4) by fetching live on-chain position state.
+    /// </summary>
+    [McpServerTool, Description("Create a concentrated liquidity pool asset (Uniswap V3 on Base/Ethereum/Arbitrum/Polygon/Optimism or Uniswap V4 on Base/Ethereum/Arbitrum)")]
+    public static async Task<string> CreateLiquidityPool(
+        ICommandDispatcher commandDispatcher,
+        INotificationPublisher publisher,
+        [Description("Asset display name (e.g., 'cbBTC/USDC 0.05% (Base)')")] string name,
+        [Description("Protocol: 0=UniswapV3, 1=UniswapV4")] int protocol,
+        [Description("Network: 0=Base, 1=Ethereum, 2=Arbitrum, 3=Polygon, 4=Optimism")] int network,
+        [Description("Position NFT token ID (non-negative integer string)")] string positionTokenId,
+        [Description("Currency code (default USD)")] string currencyCode = "USD",
+        [Description("Include uncollected fees in Net Worth value (default true)")] bool includeUncollectedFeesInValue = true,
+        [Description("Optional initial deposit value in USD for PnL and APR tracking")] decimal? initialDepositValue = null,
+        [Description("Optional initial Token 0 amount for Impermanent Loss vs HODL tracking")] decimal? initialToken0Amount = null,
+        [Description("Optional initial Token 1 amount for Impermanent Loss vs HODL tracking")] decimal? initialToken1Amount = null,
+        [Description("Optional opened date in yyyy-MM-dd format for Fee APR calculation")] string? openedDate = null,
+        [Description("Optional realized/claimed fees already harvested (USD)")] decimal realizedFeesValue = 0m,
+        [Description("Optional custom EVM JSON-RPC URL override")] string? customRpcUrl = null,
+        [Description("Include in net worth calculation")] bool includeInNetWorth = true,
+        [Description("Visible in list")] bool visible = true)
+    {
+        DateOnly? parsedOpenedDate = null;
+        if (!string.IsNullOrWhiteSpace(openedDate))
+        {
+            if (!DateOnly.TryParseExact(openedDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+                return "Error: openedDate must be in yyyy-MM-dd format.";
+            parsedOpenedDate = d;
+        }
+
+        var result = await commandDispatcher.DispatchAsync(new CreateLiquidityPoolCommand
+        {
+            Name = name,
+            Protocol = (LiquidityPoolProtocol)protocol,
+            Network = (LiquidityPoolNetwork)network,
+            PositionTokenId = positionTokenId,
+            CurrencyCode = currencyCode,
+            IncludeUncollectedFeesInValue = includeUncollectedFeesInValue,
+            InitialDepositValue = initialDepositValue,
+            InitialToken0Amount = initialToken0Amount,
+            InitialToken1Amount = initialToken1Amount,
+            OpenedDate = parsedOpenedDate,
+            RealizedFeesValue = realizedFeesValue,
+            CustomRpcUrl = customRpcUrl,
+            IncludeInNetWorth = includeInNetWorth,
+            Visible = visible
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error!.Message}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Liquidity pool asset created successfully. ID: {result.Value}";
+    }
+
+    /// <summary>
+    /// Refreshes a liquidity pool asset's on-chain balances, range status, and uncollected fees.
+    /// </summary>
+    [McpServerTool, Description("Refresh a liquidity pool asset's live on-chain balances, range status, and uncollected fees")]
+    public static async Task<string> RefreshLiquidityPool(
+        ICommandDispatcher commandDispatcher,
+        INotificationPublisher publisher,
+        [Description("The liquidity pool asset ID")] string assetId)
+    {
+        var result = await commandDispatcher.DispatchAsync(new RefreshLiquidityPoolCommand
+        {
+            AssetId = assetId
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error!.Message}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Liquidity pool asset {assetId} refreshed successfully.";
     }
 }

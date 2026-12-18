@@ -200,6 +200,7 @@ internal sealed class AssetQueries : IAssetQueries
             LeveragedPositionDetails leveraged => MapLeveragedPosition(entity, asset, leveraged),
             BtcLoanDetails btcLoan => MapBtcLoan(entity, asset, btcLoan),
             BtcLendingDetails btcLending => MapBtcLending(entity, asset, btcLending),
+            LiquidityPoolDetails lp => MapLiquidityPool(entity, asset, lp),
             _ => CreateBaseDto(entity, asset)
         };
     }
@@ -376,6 +377,55 @@ internal sealed class AssetQueries : IAssetQueries
             LoanStatusName = btcLending.Status.ToString(),
             DaysUntilRepayment = btcLending.CalculateDaysUntilRepayment(),
             RepaymentDate = btcLending.ExpectedRepaymentDate
+        };
+    }
+
+    private static AssetDTO MapLiquidityPool(AssetEntity entity, Asset asset, LiquidityPoolDetails lp)
+    {
+        var dto = CreateBaseDto(entity, asset);
+
+        return dto with
+        {
+            PoolProtocolId = (int)lp.Protocol,
+            PoolNetworkId = (int)lp.Network,
+            PositionTokenId = lp.PositionTokenId,
+            CustomRpcUrl = lp.CustomRpcUrl,
+            Token0Symbol = lp.Token0Symbol,
+            Token1Symbol = lp.Token1Symbol,
+            Token0Address = lp.Token0Address,
+            Token1Address = lp.Token1Address,
+            Token0Decimals = lp.Token0Decimals,
+            Token1Decimals = lp.Token1Decimals,
+            FeeTierBps = lp.FeeTierBps,
+            TickLower = lp.TickLower,
+            TickUpper = lp.TickUpper,
+            CurrentTick = lp.CurrentTick,
+            PriceLower = lp.PriceLower,
+            PriceUpper = lp.PriceUpper,
+            InvertPriceDisplay = lp.InvertPriceDisplay,
+            LiquidityRaw = lp.LiquidityRaw,
+            Token0Amount = lp.Token0Amount,
+            Token1Amount = lp.Token1Amount,
+            UncollectedFees0 = lp.UncollectedFees0,
+            UncollectedFees1 = lp.UncollectedFees1,
+            Token0PriceUsd = lp.Token0PriceUsd,
+            Token1PriceUsd = lp.Token1PriceUsd,
+            PositionValue = lp.PositionValue,
+            UncollectedFeesValue = lp.UncollectedFeesValue,
+            RealizedFeesValue = lp.RealizedFeesValue,
+            IncludeUncollectedFeesInValue = lp.IncludeUncollectedFeesInValue,
+            RangeStatusId = (int)lp.RangeStatus,
+            RangePositionPercent = lp.RangePositionPercent,
+            InitialDepositValue = lp.InitialDepositValue,
+            InitialToken0Amount = lp.InitialToken0Amount,
+            InitialToken1Amount = lp.InitialToken1Amount,
+            OpenedDate = lp.OpenedDate,
+            PnL = lp.CalculatePnL(),
+            PnLPercentage = lp.CalculatePnLPercentage(),
+            HodlValue = lp.CalculateHodlValue(),
+            ImpermanentLoss = lp.CalculateImpermanentLoss(),
+            ImpermanentLossPercentage = lp.CalculateImpermanentLossPercentage(),
+            EstimatedFeeApr = lp.CalculateEstimatedFeeApr()
         };
     }
 

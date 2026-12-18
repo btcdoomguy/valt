@@ -6698,5 +6698,248 @@ namespace Valt.UI.Lang {
                 return ResourceManager.GetString("BitcoinQuote_19", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Liquidity Pool.
+        /// </summary>
+        public static string Assets_Type_LiquidityPool {
+            get {
+                return ResourceManager.GetString("Assets_Type_LiquidityPool", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to In Range.
+        /// </summary>
+        public static string Assets_LP_InRange {
+            get {
+                return ResourceManager.GetString("Assets_LP_InRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Below Range.
+        /// </summary>
+        public static string Assets_LP_BelowRange {
+            get {
+                return ResourceManager.GetString("Assets_LP_BelowRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Above Range.
+        /// </summary>
+        public static string Assets_LP_AboveRange {
+            get {
+                return ResourceManager.GetString("Assets_LP_AboveRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Closed.
+        /// </summary>
+        public static string Assets_LP_Closed {
+            get {
+                return ResourceManager.GetString("Assets_LP_Closed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Protocol.
+        /// </summary>
+        public static string Assets_LP_Protocol {
+            get {
+                return ResourceManager.GetString("Assets_LP_Protocol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Network.
+        /// </summary>
+        public static string Assets_LP_Network {
+            get {
+                return ResourceManager.GetString("Assets_LP_Network", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Position NFT ID.
+        /// </summary>
+        public static string Assets_LP_PositionId {
+            get {
+                return ResourceManager.GetString("Assets_LP_PositionId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fetch Position.
+        /// </summary>
+        public static string Assets_LP_FetchPosition {
+            get {
+                return ResourceManager.GetString("Assets_LP_FetchPosition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fetching....
+        /// </summary>
+        public static string Assets_LP_Fetching {
+            get {
+                return ResourceManager.GetString("Assets_LP_Fetching", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Range.
+        /// </summary>
+        public static string Assets_LP_Range {
+            get {
+                return ResourceManager.GetString("Assets_LP_Range", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pool Price.
+        /// </summary>
+        public static string Assets_LP_CurrentPrice {
+            get {
+                return ResourceManager.GetString("Assets_LP_CurrentPrice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Position Value.
+        /// </summary>
+        public static string Assets_LP_PositionValue {
+            get {
+                return ResourceManager.GetString("Assets_LP_PositionValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Uncollected Fees.
+        /// </summary>
+        public static string Assets_LP_UncollectedFees {
+            get {
+                return ResourceManager.GetString("Assets_LP_UncollectedFees", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Include uncollected fees in Net Worth.
+        /// </summary>
+        public static string Assets_LP_IncludeFeesInNetWorth {
+            get {
+                return ResourceManager.GetString("Assets_LP_IncludeFeesInNetWorth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Optional Analytics & RPC.
+        /// </summary>
+        public static string Assets_LP_OptionalAnalytics {
+            get {
+                return ResourceManager.GetString("Assets_LP_OptionalAnalytics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Initial Deposit (USD).
+        /// </summary>
+        public static string Assets_LP_InitialDeposit {
+            get {
+                return ResourceManager.GetString("Assets_LP_InitialDeposit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Initial Token 0 Amount.
+        /// </summary>
+        public static string Assets_LP_InitialToken0 {
+            get {
+                return ResourceManager.GetString("Assets_LP_InitialToken0", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Initial Token 1 Amount.
+        /// </summary>
+        public static string Assets_LP_InitialToken1 {
+            get {
+                return ResourceManager.GetString("Assets_LP_InitialToken1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Opened Date.
+        /// </summary>
+        public static string Assets_LP_OpenedDate {
+            get {
+                return ResourceManager.GetString("Assets_LP_OpenedDate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Realized / Claimed Fees (USD).
+        /// </summary>
+        public static string Assets_LP_RealizedFees {
+            get {
+                return ResourceManager.GetString("Assets_LP_RealizedFees", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Custom RPC URL (optional).
+        /// </summary>
+        public static string Assets_LP_CustomRpcUrl {
+            get {
+                return ResourceManager.GetString("Assets_LP_CustomRpcUrl", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to HODL Value.
+        /// </summary>
+        public static string Assets_LP_HodlValue {
+            get {
+                return ResourceManager.GetString("Assets_LP_HodlValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Impermanent Loss.
+        /// </summary>
+        public static string Assets_LP_ImpermanentLoss {
+            get {
+                return ResourceManager.GetString("Assets_LP_ImpermanentLoss", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Est. Fee APR.
+        /// </summary>
+        public static string Assets_LP_EstimatedApr {
+            get {
+                return ResourceManager.GetString("Assets_LP_EstimatedApr", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh Pool Data.
+        /// </summary>
+        public static string Assets_LP_RefreshPoolData {
+            get {
+                return ResourceManager.GetString("Assets_LP_RefreshPoolData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Could not fetch pool position. Verify network, protocol, and NFT ID..
+        /// </summary>
+        public static string Assets_LP_FetchError {
+            get {
+                return ResourceManager.GetString("Assets_LP_FetchError", resourceCulture);
+            }
+        }
     }
 }
