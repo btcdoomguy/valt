@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "gsd-graph": {
+      "command": "/home/vmabellini/.npm/_npx/e28453fc86fbda3c/node_modules/.bin/gsd-graph-mcp",
+      "args": [
+        "--dir",
+        ".gsd-graph"
+      ]
+    }
+  }
+}
