@@ -78,7 +78,7 @@ internal sealed class AssetQueries : IAssetQueries
             })
             .ToList<AssetValueByCurrencyDTO>();
 
-        var (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats) =
+        var (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats, cryptoValueInSats) =
             CalculateSummaryTotals(includedAssets, mainCurrencyCode, fiatRates, customBtcPriceUsd ?? btcPriceUsd);
 
         var summary = new AssetSummaryDTO
@@ -91,13 +91,14 @@ internal sealed class AssetQueries : IAssetQueries
             TotalLiabilitiesInMainCurrency = Math.Round(totalLiabilitiesInMainCurrency, 2),
             LiabilitiesCount = liabilitiesCount,
             TotalValueInMainCurrency = Math.Round(totalValueInMainCurrency, 2),
-            TotalValueInSats = totalValueInSats
+            TotalValueInSats = totalValueInSats,
+            CryptoValueInSats = cryptoValueInSats
         };
 
         return Task.FromResult(summary);
     }
 
-    private static (decimal TotalValue, decimal TotalAssetsValue, decimal TotalLiabilitiesValue, int LiabilitiesCount, long TotalSats)
+    private static (decimal TotalValue, decimal TotalAssetsValue, decimal TotalLiabilitiesValue, int LiabilitiesCount, long TotalSats, long CryptoSats)
         CalculateSummaryTotals(IReadOnlyList<Asset> includedAssets, string mainCurrencyCode, IReadOnlyDictionary<string, decimal>? fiatRates, decimal? effectiveBtcPriceUsd)
     {
         var totalValueInMainCurrency = 0m;
@@ -105,9 +106,10 @@ internal sealed class AssetQueries : IAssetQueries
         var totalLiabilitiesInMainCurrency = 0m;
         var liabilitiesCount = 0;
         long totalValueInSats = 0;
+        long cryptoValueInSats = 0;
 
         if (!effectiveBtcPriceUsd.HasValue || fiatRates is null)
-            return (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats);
+            return (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats, cryptoValueInSats);
 
         foreach (var asset in includedAssets)
         {
@@ -136,11 +138,15 @@ internal sealed class AssetQueries : IAssetQueries
             if (effectiveBtcPriceUsd.Value > 0)
             {
                 var btcAmount = valueInUsd / effectiveBtcPriceUsd.Value;
-                totalValueInSats += (long)(btcAmount * 100_000_000);
+                var assetSats = (long)(btcAmount * 100_000_000);
+                totalValueInSats += assetSats;
+
+                if (asset.Details.AssetType == AssetTypes.Crypto)
+                    cryptoValueInSats += assetSats;
             }
         }
 
-        return (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats);
+        return (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats, cryptoValueInSats);
     }
 
     private static decimal ConvertToUsd(decimal value, string currency, IReadOnlyDictionary<string, decimal> fiatRates)

@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using StringMath;
 using Valt.Core.Common;
 using Valt.Infra.Modules.Configuration;
 using Valt.Infra.Modules.Currency.Services;
@@ -164,8 +163,7 @@ public partial class ConversionCalculatorViewModel : ValtModalViewModel
         {
             // Normalize the expression for evaluation
             var normalized = NormalizeExpression(Expression);
-            var result = normalized.Eval();
-            CalculatedValue = Convert.ToDecimal(result);
+            CalculatedValue = EvaluateDecimalExpression(normalized);
 
             // Format display value using current culture
             DisplayValue = CalculatedValue.Value.ToString("G", CultureInfo.CurrentUICulture);
@@ -189,6 +187,182 @@ public partial class ConversionCalculatorViewModel : ValtModalViewModel
         normalized = normalized.Replace("×", "*").Replace("÷", "/");
 
         return normalized;
+    }
+
+    public static decimal EvaluateDecimalExpression(string expression)
+    {
+        if (string.IsNullOrWhiteSpace(expression))
+        {
+            throw new FormatException("Expression cannot be empty.");
+        }
+
+        var parser = new DecimalExpressionParser(expression.AsSpan());
+        var result = parser.ParseExpression();
+        parser.SkipWhitespace();
+
+        if (!parser.IsAtEnd)
+        {
+            throw new FormatException($"Unexpected character '{parser.Current}' at position {parser.Position}.");
+        }
+
+        return result;
+    }
+
+    private ref struct DecimalExpressionParser
+    {
+        private readonly ReadOnlySpan<char> _input;
+        private int _pos;
+
+        public DecimalExpressionParser(ReadOnlySpan<char> input)
+        {
+            _input = input;
+            _pos = 0;
+        }
+
+        public readonly bool IsAtEnd => _pos >= _input.Length;
+        public readonly char Current => _input[_pos];
+        public readonly int Position => _pos;
+
+        public void SkipWhitespace()
+        {
+            while (_pos < _input.Length && char.IsWhiteSpace(_input[_pos]))
+            {
+                _pos++;
+            }
+        }
+
+        public decimal ParseExpression()
+        {
+            var value = ParseTerm();
+            while (true)
+            {
+                SkipWhitespace();
+                if (IsAtEnd)
+                {
+                    break;
+                }
+
+                var op = _input[_pos];
+                if (op != '+' && op != '-')
+                {
+                    break;
+                }
+
+                _pos++;
+                var rhs = ParseTerm();
+                value = op == '+' ? value + rhs : value - rhs;
+            }
+
+            return value;
+        }
+
+        private decimal ParseTerm()
+        {
+            var value = ParseFactor();
+            while (true)
+            {
+                SkipWhitespace();
+                if (IsAtEnd)
+                {
+                    break;
+                }
+
+                var op = _input[_pos];
+                if (op != '*' && op != '/')
+                {
+                    break;
+                }
+
+                _pos++;
+                var rhs = ParseFactor();
+                value = op == '*' ? value * rhs : value / rhs;
+            }
+
+            return value;
+        }
+
+        private decimal ParseFactor()
+        {
+            SkipWhitespace();
+            if (IsAtEnd)
+            {
+                throw new FormatException("Unexpected end of expression.");
+            }
+
+            var ch = _input[_pos];
+            if (ch == '+')
+            {
+                _pos++;
+                return ParseFactor();
+            }
+
+            if (ch == '-')
+            {
+                _pos++;
+                return -ParseFactor();
+            }
+
+            if (ch == '(')
+            {
+                _pos++;
+                var inner = ParseExpression();
+                SkipWhitespace();
+                if (IsAtEnd || _input[_pos] != ')')
+                {
+                    throw new FormatException("Missing closing parenthesis.");
+                }
+
+                _pos++;
+                return inner;
+            }
+
+            return ParseNumber();
+        }
+
+        private decimal ParseNumber()
+        {
+            SkipWhitespace();
+            var start = _pos;
+            var hasDigits = false;
+            var hasDecimalPoint = false;
+
+            while (_pos < _input.Length)
+            {
+                var ch = _input[_pos];
+                if (ch is >= '0' and <= '9')
+                {
+                    hasDigits = true;
+                    _pos++;
+                }
+                else if (ch == '.')
+                {
+                    if (hasDecimalPoint)
+                    {
+                        throw new FormatException($"Multiple decimal points in number at position {_pos}.");
+                    }
+
+                    hasDecimalPoint = true;
+                    _pos++;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            if (!hasDigits)
+            {
+                throw new FormatException($"Expected number at position {start}.");
+            }
+
+            var token = _input[start.._pos];
+            if (!decimal.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+            {
+                throw new FormatException($"Invalid decimal number '{token}'.");
+            }
+
+            return value;
+        }
     }
 
     private void UpdateConversions()

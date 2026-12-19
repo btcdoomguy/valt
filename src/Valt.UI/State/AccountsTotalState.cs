@@ -221,17 +221,19 @@ public partial class AccountsTotalState : ObservableObject, IRecipient<RatesUpda
                         allWealthPricedInBtc.Btc * _ratesState.BitcoinPrice.Value * currentMainFiatRate,
                         2);
 
-                var wealthInBtcRatio = 0m;
-                if (allWealthPricedInSats > 0)
-                    wealthInBtcRatio = Math.Round((wealthInSats / (decimal)allWealthPricedInSats) * 100m, 2);
-
                 // Include assets in net worth calculation
                 var assetsWealthInMainFiatCurrency = AssetSummary?.TotalValueInMainCurrency ?? 0m;
                 var assetsWealthInSats = AssetSummary?.TotalValueInSats ?? 0L;
+                var cryptoAssetsInSats = AssetSummary?.CryptoValueInSats ?? 0L;
 
                 // Net worth = accounts + assets
                 var netWorthInMainFiatCurrency = currentWealthInFiat + assetsWealthInMainFiatCurrency;
                 var netWorthInSats = allWealthPricedInSats + assetsWealthInSats;
+
+                var totalBtcSats = wealthInSats + cryptoAssetsInSats;
+                var wealthInBtcRatio = 0m;
+                if (netWorthInSats > 0)
+                    wealthInBtcRatio = Math.Round((totalBtcSats / (decimal)netWorthInSats) * 100m, 2);
 
                 // USD equivalent (0 when main currency is already USD)
                 var netWorthInUsd = 0m;
@@ -252,7 +254,8 @@ public partial class AccountsTotalState : ObservableObject, IRecipient<RatesUpda
                     assetsWealthInSats,
                     netWorthInMainFiatCurrency,
                     netWorthInSats,
-                    netWorthInUsd);
+                    netWorthInUsd,
+                    cryptoAssetsInSats);
             }
             catch (Exception ex)
             {
@@ -272,9 +275,10 @@ public partial class AccountsTotalState : ObservableObject, IRecipient<RatesUpda
         long AssetsWealthInSats,
         decimal NetWorthInMainFiatCurrency,
         long NetWorthInSats,
-        decimal NetWorthInUsd)
+        decimal NetWorthInUsd,
+        long CryptoAssetsInSats = 0)
     {
-        public static Wealth Empty => new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        public static Wealth Empty => new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     public void Reset()

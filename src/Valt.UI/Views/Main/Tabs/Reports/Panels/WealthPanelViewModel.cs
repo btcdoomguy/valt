@@ -106,9 +106,10 @@ public partial class WealthPanelViewModel : DashboardPanelViewModel
         var allWealthPricedInSats = liveWealth.WealthInSats + (long)Math.Round(nonBtcWealth / customBtcPriceInMainFiat * 100_000_000m);
         var netWorthInSats = allWealthPricedInSats + liveWealth.AssetsWealthInSats;
         
+        var totalBtcSats = liveWealth.WealthInSats + liveWealth.CryptoAssetsInSats;
         var wealthInBtcRatio = 0m;
-        if (allWealthPricedInSats > 0)
-            wealthInBtcRatio = Math.Round((liveWealth.WealthInSats / (decimal)allWealthPricedInSats) * 100m, 2);
+        if (netWorthInSats > 0)
+            wealthInBtcRatio = Math.Round((totalBtcSats / (decimal)netWorthInSats) * 100m, 2);
         
         var netWorthInUsd = 0m;
         if (_currencySettings.MainFiatCurrency != FiatCurrency.Usd.Code
@@ -128,7 +129,8 @@ public partial class WealthPanelViewModel : DashboardPanelViewModel
             liveWealth.AssetsWealthInSats,
             netWorthInMainFiatCurrency,
             netWorthInSats,
-            netWorthInUsd);
+            netWorthInUsd,
+            liveWealth.CryptoAssetsInSats);
     }
 
     private decimal GetCurrentBtcPriceInMainFiat()
