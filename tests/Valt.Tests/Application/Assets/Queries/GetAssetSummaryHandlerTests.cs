@@ -195,6 +195,84 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
         });
     }
 
+    [Test]
+    public async Task HandleAsync_CryptoAssets_IncludedInCryptoValueInSats_AndNonCryptoExcluded()
+    {
+        var cryptoAsset = AssetBuilder.ACryptoAsset("BTC", price: 30_000m, quantity: 1m).Build(); // $30,000 = 50M sats @ $60k
+        var stockAsset = AssetBuilder.AStockAsset("AAPL", price: 1_500m, quantity: 10m).Build();   // $15,000 = 25M sats @ $60k
+        await _assetRepository.SaveAsync(cryptoAsset);
+        await _assetRepository.SaveAsync(stockAsset);
+
+        try
+        {
+            var query = new GetAssetSummaryQuery
+            {
+                MainCurrencyCode = "USD",
+                BtcPriceUsd = BtcCurrentPrice,
+                FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m }
+            };
+
+            var result = await _handler.HandleAsync(query);
+
+            var expectedCryptoSats = (long)((30_000m / BtcCurrentPrice) * 100_000_000m);
+            var expectedStockSats = (long)((15_000m / BtcCurrentPrice) * 100_000_000m);
+            var expectedSeedSats = (long)((BtcPnl() / BtcCurrentPrice) * 100_000_000m) +
+                                   (long)((FiatPnl() / BtcCurrentPrice) * 100_000_000m);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.CryptoValueInSats, Is.EqualTo(expectedCryptoSats),
+                    "CryptoValueInSats should include only AssetTypes.Crypto assets");
+                Assert.That(result.TotalValueInSats, Is.EqualTo(expectedSeedSats + expectedCryptoSats + expectedStockSats),
+                    "TotalValueInSats should include both crypto and non-crypto assets");
+            });
+        }
+        finally
+        {
+            await _assetRepository.DeleteAsync(cryptoAsset);
+            await _assetRepository.DeleteAsync(stockAsset);
+        }
+    }
+
+    [Test]
+    public async Task HandleAsync_SoldOrExcludedCryptoAssets_ExcludedFromCryptoValueInSats()
+    {
+        var activeCrypto = AssetBuilder.ACryptoAsset("BTC", price: 30_000m, quantity: 1m).Build();
+        var excludedCrypto = AssetBuilder.ACryptoAsset("ETH", price: 3_000m, quantity: 2m)
+            .WithIncludeInNetWorth(false)
+            .Build();
+        var soldCrypto = AssetBuilder.ACryptoAsset("SOL", price: 200m, quantity: 10m)
+            .WithSold(true)
+            .WithDateSold(new DateOnly(2025, 2, 1))
+            .Build();
+
+        await _assetRepository.SaveAsync(activeCrypto);
+        await _assetRepository.SaveAsync(excludedCrypto);
+        await _assetRepository.SaveAsync(soldCrypto);
+
+        try
+        {
+            var query = new GetAssetSummaryQuery
+            {
+                MainCurrencyCode = "USD",
+                BtcPriceUsd = BtcCurrentPrice,
+                FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m }
+            };
+
+            var result = await _handler.HandleAsync(query);
+
+            var expectedCryptoSats = (long)((30_000m / BtcCurrentPrice) * 100_000_000m);
+            Assert.That(result.CryptoValueInSats, Is.EqualTo(expectedCryptoSats),
+                "Excluded and sold crypto assets must not contribute to CryptoValueInSats");
+        }
+        finally
+        {
+            await _assetRepository.DeleteAsync(activeCrypto);
+            await _assetRepository.DeleteAsync(excludedCrypto);
+            await _assetRepository.DeleteAsync(soldCrypto);
+        }
+    }
+
     private decimal BtcPnl()
     {
         var details = (LeveragedPositionDetails)AssetBuilder.AnAsset()

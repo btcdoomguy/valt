@@ -4,9 +4,9 @@ milestone: v0.16
 current_phase: 59
 status: shipped
 stopped_at: Shipped v0.16 Smart Liquidity Pool Assets (Phase 59)
-last_updated: "2026-12-18T20:19:00.000Z"
-last_activity: 2026-12-18
-last_activity_desc: Milestone v0.16 shipped and archived to .planning/milestones/v0.16-ROADMAP.md
+last_updated: "2026-12-19T22:30:00.000Z"
+last_activity: 2026-12-19
+last_activity_desc: Completed quick task 261219-b7c: Include Assets totals in BTC allocation % (WealthInBtcRatio)
 state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
 progress:
   total_phases: 0
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-30)
 Phase: 59 (v0.16 shipped)
 Plan: 5/5 executed
 Status: Shipped (7/7 UAT passed, archived)
-Last activity: 2026-12-18 - Shipped and archived v0.16 Smart Liquidity Pool Assets
+Last activity: 2026-12-19 - Completed quick task 261219-b7c: Include Assets totals in BTC allocation % (WealthInBtcRatio)
 
 ## Performance Metrics
 
@@ -368,6 +368,8 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261209-nak | Add randomized Bitcoin quotes rotating every 5 minutes in bottom status bar middle with translations | 2026-12-09 | 3d20a07 | [261209-nak-add-bitcoin-quotes-to-status-bar](./quick/261209-nak-add-bitcoin-quotes-to-status-bar/) |
 | 261215-p48 | add a new theme for Christmas! Use green, red and snow white as main colors, and be creative about the tones | 2026-12-16 | 42a3cce | [261215-p48-add-a-new-theme-for-christmas-use-green-](./quick/261215-p48-add-a-new-theme-for-christmas-use-green-/) |
 | 261216-ol9 | Add bored and relaxed Pepe icons with Always show pepe setting on Configurations page | 2026-12-16 | 0d70d8d | [261216-ol9-add-two-new-pepe-icons-bored-and-relaxed](./quick/261216-ol9-add-two-new-pepe-icons-bored-and-relaxed/) |
+| 261219-c7x | Fix ConversionCalculator decimal precision and trailing decimal point display | 2026-12-19 | TBD | [261219-c7x-fix-calculator-decimals-and-trailing-dot](./quick/261219-c7x-fix-calculator-decimals-and-trailing-dot/) |
+| 261219-b7c | Include Assets totals in BTC allocation % (WealthInBtcRatio) above account list | 2026-12-19 | TBD | [261219-b7c-include-assets-in-btc-allocation-percent](./quick/261219-b7c-include-assets-in-btc-allocation-percent/) |
 
 ## Deferred Items
 

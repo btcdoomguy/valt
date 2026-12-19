@@ -39,6 +39,11 @@ public record AssetSummaryDTO
     /// Total value converted to satoshis.
     /// </summary>
     public required long TotalValueInSats { get; init; }
+
+    /// <summary>
+    /// Total value of crypto assets (AssetTypes.Crypto) included in net worth, converted to satoshis.
+    /// </summary>
+    public long CryptoValueInSats { get; init; }
 }
 
 /// <summary>
