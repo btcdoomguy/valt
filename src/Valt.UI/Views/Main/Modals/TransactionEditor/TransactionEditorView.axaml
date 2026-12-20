@@ -4,6 +4,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:userControls="clr-namespace:Valt.UI.UserControls"
         xmlns:local="clr-namespace:Valt.UI.Lang"
+        xmlns:transactionTerms="clr-namespace:Valt.Infra.TransactionTerms;assembly=Valt.Infra"
+        xmlns:categoriesDtos="clr-namespace:Valt.App.Modules.Budget.Categories.DTOs;assembly=Valt.App"
         xmlns:manageTransactions1="clr-namespace:Valt.UI.Views.Main.Modals.TransactionEditor"
         xmlns:childVms="clr-namespace:Valt.UI.Views.Main.Modals.TransactionEditor.ChildViewModels"
         xmlns:views="clr-namespace:Valt.UI.Views.Main.Modals.TransactionEditor.Views"
@@ -115,6 +117,44 @@
                                 <Button FontFamily="{DynamicResource MaterialDesign}" Content="&#xE5DF;"
                                         FontWeight="Bold" IsTabStop="False" FontSize="{DynamicResource FontSizeIconLarge}" Padding="0"
                                         Command="{Binding NextDayCommand}" />
+                            </StackPanel>
+
+                            <!-- Name and Category row -->
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <StackPanel Classes="form-field" Width="250">
+                                    <TextBlock Text="{x:Static local:language.ManageTransactions_Name}" />
+                                    <AutoCompleteBox x:Name="AutoCompleteTransactionNameBox"
+                                                     TabIndex="0"
+                                                     Text="{Binding Name, Mode=TwoWay}"
+                                                     SelectedItem="{Binding TransactionTermResult, Mode=TwoWay}">
+                                        <AutoCompleteBox.ItemTemplate>
+                                            <DataTemplate DataType="transactionTerms:TransactionTermResult">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding CategoryName}" FontStyle="Italic" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </AutoCompleteBox.ItemTemplate>
+                                    </AutoCompleteBox>
+                                </StackPanel>
+                                <StackPanel Classes="form-field" Width="210">
+                                    <TextBlock Text="{x:Static local:language.ManageTransactions_Category}" />
+                                    <ComboBox ItemsSource="{Binding AvailableCategories}"
+                                              SelectedItem="{Binding Category}"
+                                              HorizontalAlignment="Stretch"
+                                              IsTextSearchEnabled="True" Height="36" TabIndex="1">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate DataType="categoriesDtos:CategoryDTO">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}" FontSize="{DynamicResource FontSizeXXLarge}"
+                                                               Text="{Binding Unicode}"
+                                                               Foreground="{Binding Color, Converter={StaticResource SystemDrawingColorToBrushConverter}}" />
+                                                    <TextBlock Padding="2, 4, 0, 0" Text="{Binding Name}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
                             </StackPanel>
 
                             <!-- Child view content -->

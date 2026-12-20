@@ -12,6 +12,7 @@ using Valt.Core.Kernel.Factories;
 using Valt.Core.Modules.Budget.Accounts;
 using Valt.Core.Modules.Budget.Transactions;
 using Valt.Infra.Settings;
+using Valt.Infra.TransactionTerms;
 using Valt.Tests.Builders;
 using Valt.UI.Base;
 using Valt.UI.Lang;
@@ -384,5 +385,56 @@ public class TransactionEditorViewModelTests : DatabaseTest
 
         model.SwitchToTransferCommand.Execute(null);
         Assert.That(model.Category, Is.Null);
+    }
+
+    [Test]
+    public async Task SwitchingToSameMode_ShouldPreserveExistingChildViewModelInstance()
+    {
+        var model = CreateInstance();
+        await model.OnBindParameterAsync();
+
+        var initialChild = model.ActiveChildViewModel;
+        Assert.That(initialChild, Is.InstanceOf<DebtTransactionEditorViewModel>());
+
+        model.SwitchToDebtCommand.Execute(null);
+
+        Assert.That(model.ActiveChildViewModel, Is.SameAs(initialChild));
+    }
+
+    [Test]
+    public async Task TransactionTermResult_WhenNameMatchesCreditTerm_ShouldSwitchToCreditAndPreserveName()
+    {
+        var categoryId = IdGenerator.Generate();
+        AddCategory(categoryId, "Gifts");
+
+        var model = CreateInstance();
+        await model.OnBindParameterAsync();
+
+        model.Name = "Presente";
+        model.TransactionTermResult = new TransactionTermResult("Presente", categoryId, "Gifts", null, 100m);
+
+        Assert.That(model.SelectedMode, Is.EqualTo(TransactionTypes.Credit));
+        Assert.That(model.ActiveChildViewModel, Is.InstanceOf<CreditTransactionEditorViewModel>());
+        Assert.That(model.Name, Is.EqualTo("Presente"));
+        Assert.That(model.Category?.Id, Is.EqualTo(categoryId));
+        Assert.That(model.ActiveChildViewModel!.FromAccountFiatValue, Is.EqualTo(FiatValue.New(100m)));
+    }
+
+    [Test]
+    public async Task TransactionTermResult_WhenNameDoesNotMatch_ShouldNotSwitchModeOrPopulateFields()
+    {
+        var categoryId = IdGenerator.Generate();
+        AddCategory(categoryId, "Gifts");
+
+        var model = CreateInstance();
+        await model.OnBindParameterAsync();
+
+        model.Name = "Presentes de Natal";
+        model.TransactionTermResult = new TransactionTermResult("Presente", categoryId, "Gifts", null, 100m);
+
+        Assert.That(model.SelectedMode, Is.EqualTo(TransactionTypes.Debt));
+        Assert.That(model.ActiveChildViewModel, Is.InstanceOf<DebtTransactionEditorViewModel>());
+        Assert.That(model.Category, Is.Null);
+        Assert.That(model.ActiveChildViewModel!.FromAccountFiatValue, Is.EqualTo(FiatValue.Empty));
     }
 }
