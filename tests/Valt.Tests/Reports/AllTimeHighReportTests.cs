@@ -446,4 +446,36 @@ public class AllTimeHighReportTests : DatabaseTest
             Assert.That(result.DeclineFromAth, Is.EqualTo(0m));
         }
     }
+
+    [Test]
+    public void ApplyLiveWealth_WhenLiveWealthExceedsBaselineAth_SetsNewAthAndClearsDrawdown()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var report = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+        var today = new DateOnly(2025, 12, 31);
+
+        var baseline = new AllTimeHighData(new DateOnly(2025, 6, 1), FiatCurrency.Brl, FiatValue.New(100_000m), -15m)
+        {
+            HasAccountsWithoutTransactions = true,
+            DaysUnderWater = 212,
+            MaxDrawdownDate = new DateOnly(2025, 8, 15),
+            MaxDrawdownPercent = -25m,
+            PostAthMinValue = 75_000m
+        };
+
+        var updated = report.ApplyLiveWealth(baseline, 120_000m, today);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.Date, Is.EqualTo(today));
+            Assert.That(updated.Currency, Is.EqualTo(FiatCurrency.Brl));
+            Assert.That(updated.Value.Value, Is.EqualTo(120_000m));
+            Assert.That(updated.DeclineFromAth, Is.EqualTo(0m));
+            Assert.That(updated.DaysUnderWater, Is.EqualTo(0));
+            Assert.That(updated.MaxDrawdownDate, Is.Null);
+            Assert.That(updated.MaxDrawdownPercent, Is.Null);
+            Assert.That(updated.PostAthMinValue, Is.Null);
+            Assert.That(updated.HasAccountsWithoutTransactions, Is.True);
+        }
+    }
 }

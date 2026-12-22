@@ -21,4 +21,10 @@ public record AllTimeHighData(DateOnly Date, FiatCurrency Currency, FiatValue Va
     /// Zero when the ATH occurred on the report end date; positive otherwise.
     /// </summary>
     public int DaysUnderWater { get; init; }
+
+    /// <summary>
+    /// The lowest fiat value observed after the historical ATH, used for O(1) live drawdown comparisons.
+    /// Null when no drawdown occurred after the ATH.
+    /// </summary>
+    public decimal? PostAthMinValue { get; init; }
 }

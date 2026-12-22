@@ -33,6 +33,52 @@ internal class AllTimeHighReport : IAllTimeHighReport
         return await calculator.CalculateAsync();
     }
 
+    public AllTimeHighData ApplyLiveWealth(AllTimeHighData baseline, decimal liveWealthInFiat, DateOnly today)
+    {
+        if (liveWealthInFiat > baseline.Value.Value && liveWealthInFiat > 0)
+        {
+            return baseline with
+            {
+                Date = today,
+                Value = FiatValue.New(liveWealthInFiat),
+                DeclineFromAth = 0m,
+                DaysUnderWater = 0,
+                MaxDrawdownDate = null,
+                MaxDrawdownPercent = null,
+                PostAthMinValue = null
+            };
+        }
+
+        if (baseline.Value.Value > 0)
+        {
+            var daysUnderWater = Math.Max(0, today.DayNumber - baseline.Date.DayNumber);
+            var declineFromAth = Math.Round(Math.Round(liveWealthInFiat / baseline.Value.Value - 1, 4) * 100, 2);
+
+            var effectiveMin = baseline.PostAthMinValue ?? baseline.Value.Value;
+            var maxDrawdownDate = baseline.MaxDrawdownDate;
+            var maxDrawdownPercent = baseline.MaxDrawdownPercent;
+            var postAthMin = baseline.PostAthMinValue;
+
+            if (liveWealthInFiat < effectiveMin)
+            {
+                maxDrawdownDate = today;
+                maxDrawdownPercent = declineFromAth;
+                postAthMin = liveWealthInFiat;
+            }
+
+            return baseline with
+            {
+                DeclineFromAth = declineFromAth,
+                DaysUnderWater = daysUnderWater,
+                MaxDrawdownDate = maxDrawdownDate,
+                MaxDrawdownPercent = maxDrawdownPercent,
+                PostAthMinValue = postAthMin
+            };
+        }
+
+        return baseline;
+    }
+
     private class Calculator
     {
         private const decimal SatoshisPerBitcoin = 100_000_000m;
@@ -205,6 +251,7 @@ internal class AllTimeHighReport : IAllTimeHighReport
             var declineFromAth = decimal.Zero;
             DateOnly? maxDrawdownDateResult = null;
             decimal? maxDrawdownPercent = null;
+            decimal? postAthMinValue = null;
 
             if (allTimeHighCurrentFiatValue > 0)
             {
@@ -215,6 +262,7 @@ internal class AllTimeHighReport : IAllTimeHighReport
                 {
                     maxDrawdownDateResult = maxDrawdownDate;
                     maxDrawdownPercent = Math.Round((Math.Round(maxDrawdownValue / allTimeHighCurrentFiatValue - 1, 4) * 100), 2);
+                    postAthMinValue = maxDrawdownValue;
                 }
             }
             else
@@ -230,7 +278,8 @@ internal class AllTimeHighReport : IAllTimeHighReport
                 HasAccountsWithoutTransactions = hasAccountsWithoutTransactions,
                 MaxDrawdownDate = maxDrawdownDateResult,
                 MaxDrawdownPercent = maxDrawdownPercent,
-                DaysUnderWater = daysUnderWater
+                DaysUnderWater = daysUnderWater,
+                PostAthMinValue = postAthMinValue
             });
         }
 
