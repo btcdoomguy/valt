@@ -327,6 +327,9 @@ public partial class TransactionEditorViewModel : ValtModalValidatorViewModel
 
     private void SetActiveChild(TransactionTypes mode)
     {
+        if (ActiveChildViewModel is not null && SelectedMode == mode)
+            return;
+
         var previous = ActiveChildViewModel;
         var previousCategory = Category;
 

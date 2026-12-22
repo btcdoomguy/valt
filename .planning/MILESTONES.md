@@ -1,5 +1,18 @@
 # Milestones
 
+## v0.17 Multi-DEX Liquidity Pool Support (Shipped: 2026-12-22)
+
+**Phases completed:** 2 phases (Phases 60–61), 5 plans, 7 tasks
+
+**Key accomplishments:**
+
+- Extended `LiquidityPoolProtocol` with `PancakeSwapV3`, `SushiSwapV3`, `AerodromeSlipstream`, `VelodromeSlipstream`, and `HyperSwapV3`, and added `LiquidityPoolNetwork.HyperEvm` (Chain ID `999`).
+- Extracted `V3StylePoolProviderBase` (reused across Uniswap V3, PancakeSwap V3, SushiSwap V3, and HyperSwap V3) and implemented `SlipstreamPoolProvider` (`int24 tickSpacing` + `ICLPool.fee()`) for Aerodrome (Base) and Velodrome (Optimism).
+- Configured verified NFPM & Factory/CLFactory contracts and public RPC failover in `ChainRegistry`, and added HyperEVM stablecoin/BTC recognition (`USD₮0`, `USDT0`, `feUSD`, `USDH`, `UBTC`) to `TokenUsdPriceResolver`.
+- Updated `CreateLiquidityPoolValidator`, `ManageAssetViewModel`, `AssetViewModel`, MCP `AssetTools`, `.claude/docs/assets.md`, and unit/MCP tests (125/125 LiquidityPool tests passing).
+
+---
+
 ## v0.16 Smart Liquidity Pool Assets (Shipped: 2026-12-18)
 
 **Phases completed:** 1 phase (Phase 59), 5 plans, 11 tasks

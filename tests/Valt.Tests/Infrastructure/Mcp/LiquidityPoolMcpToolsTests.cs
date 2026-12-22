@@ -35,6 +35,39 @@ public class LiquidityPoolMcpToolsTests
         await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
     }
 
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Arbitrum)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Optimism)]
+    [TestCase(LiquidityPoolProtocol.HyperSwapV3, LiquidityPoolNetwork.HyperEvm)]
+    public async Task CreateLiquidityPool_DispatchesNewProtocolEnums(
+        LiquidityPoolProtocol protocol,
+        LiquidityPoolNetwork network)
+    {
+        var dispatcher = Substitute.For<ICommandDispatcher>();
+        var publisher = Substitute.For<INotificationPublisher>();
+
+        dispatcher.DispatchAsync(Arg.Any<CreateLiquidityPoolCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<string>.Success("lp-asset-new"));
+
+        var response = await AssetTools.CreateLiquidityPool(
+            dispatcher,
+            publisher,
+            name: $"Pool {protocol} {network}",
+            protocol: (int)protocol,
+            network: (int)network,
+            positionTokenId: "42");
+
+        Assert.That(response, Does.Contain("lp-asset-new"));
+        await dispatcher.Received(1).DispatchAsync(
+            Arg.Is<CreateLiquidityPoolCommand>(c =>
+                c.Protocol == protocol &&
+                c.Network == network &&
+                c.PositionTokenId == "42"),
+            Arg.Any<CancellationToken>());
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
     [Test]
     public async Task CreateLiquidityPool_RejectsInvalidOpenedDateFormat()
     {

@@ -15,7 +15,17 @@ public partial class TransactionEditorView : ValtBaseWindow
     {
         InitializeComponent();
 
+        Loaded += OnLoaded;
         this.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private void OnLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not TransactionEditorViewModel viewModel) return;
+
+        AutoCompleteTransactionNameBox.AsyncPopulator = viewModel.GetTransactionTermsAsync;
+        AutoCompleteTransactionNameBox.DropDownClosed -= AutoCompleteTransactionNameBox_OnDropDownClosed;
+        AutoCompleteTransactionNameBox.DropDownClosed += AutoCompleteTransactionNameBox_OnDropDownClosed;
     }
 
     protected override void OnOpened(EventArgs e)
@@ -27,17 +37,29 @@ public partial class TransactionEditorView : ValtBaseWindow
 
         Dispatcher.UIThread.Post(() =>
         {
-            var childView = ChildContentControl?.GetVisualDescendants().OfType<ITransactionEditorChildView>().FirstOrDefault();
-            if (childView is null) return;
-
             if (viewModel.TransactionFixedExpenseReference is not null || viewModel.IsCopyTransaction)
             {
-                childView.FocusAmountInput();
+                var childView = ChildContentControl?.GetVisualDescendants().OfType<ITransactionEditorChildView>().FirstOrDefault();
+                childView?.FocusAmountInput();
             }
             else
             {
-                childView.FocusNameInput();
+                AutoCompleteTransactionNameBox.Focus();
             }
+        }, DispatcherPriority.ApplicationIdle);
+    }
+
+    private void AutoCompleteTransactionNameBox_OnDropDownClosed(object? sender, EventArgs e)
+    {
+        if (DataContext is not TransactionEditorViewModel viewModel) return;
+        if (viewModel.TransactionTermResult is null) return;
+        if (viewModel.TransactionTermResult.Name != viewModel.Name) return;
+        if (viewModel.ActiveChildViewModel is not { FromAccount: not null }) return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            var childView = ChildContentControl?.GetVisualDescendants().OfType<ITransactionEditorChildView>().FirstOrDefault();
+            childView?.FocusAmountInput();
         }, DispatcherPriority.ApplicationIdle);
     }
 

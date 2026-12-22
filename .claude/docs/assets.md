@@ -584,6 +584,22 @@ A dedicated History screen for browsing and restoring assets that have been mark
 5. Selecting an asset shows the per-type details summary.
 6. Clicking `Restore Asset` dispatches `UndoAssetSaleCommand`, returning the asset to the active view.
 
+### Liquidity Pool Support (`AssetTypes.LiquidityPool`)
+
+Valt supports concentrated liquidity pool NFT positions (`LiquidityPoolDetails`) across 7 EVM DEX protocols:
+
+| Protocol (`LiquidityPoolProtocol`) | Supported Networks |
+|---|---|
+| `UniswapV3` (0) | `Base`, `Ethereum`, `Arbitrum`, `Polygon`, `Optimism` |
+| `UniswapV4` (1) | `Base`, `Ethereum`, `Arbitrum` |
+| `PancakeSwapV3` (2) | `Base`, `Ethereum`, `Arbitrum` |
+| `SushiSwapV3` (3) | `Base`, `Ethereum`, `Arbitrum`, `Polygon`, `Optimism` |
+| `AerodromeSlipstream` (4) | `Base` |
+| `VelodromeSlipstream` (5) | `Optimism` |
+| `HyperSwapV3` (6) | `HyperEvm` |
+
+**Note:** For Slipstream protocols (Aerodrome & Velodrome), Valt reads core LP position balances, range status, and uncollected swap fees via `positions(tokenId)`. Staked Slipstream gauge AERO/VELO reward emissions are not included.
+
 ## MCP Server Integration
 
 **File:** `Valt.Infra/Mcp/Tools/AssetTools.cs`
@@ -601,7 +617,7 @@ A dedicated History screen for browsing and restoring assets that have been mark
 | `CreateLeveragedPosition` | Create leveraged trading position |
 | `CreateBtcLoan` | Create a BTC-collateralized loan |
 | `CreateBtcLending` | Create a BTC/fiat lending position |
-| `CreateLiquidityPool` | Create a concentrated liquidity pool position (Uniswap V3/V4) |
+| `CreateLiquidityPool` | Create a concentrated liquidity pool position (Uniswap V3/V4, PancakeSwap V3, SushiSwap V3, Aerodrome Slipstream, Velodrome Slipstream, HyperSwap V3) |
 | `RefreshLiquidityPool` | Refresh live on-chain balances, range status, and uncollected fees |
 | `RepayLoan` | Mark a BTC loan or lending position as repaid |
 | `UpdateAssetPrice` | Update current price |

@@ -44,6 +44,7 @@ Users can see their entire financial picture — cash flow, investments, and loa
 - ✓ **DOCS-01**: All new Asset Sold History user-facing strings are localized in `language.resx`, `language.pt-BR.resx`, and `language.es.resx` — v0.5 (Phase 31)
 - ✓ **DOCS-02**: `.claude/docs/assets.md` updated with sold-history behavior and MCP impact — v0.5 (Phase 31)
 - ✓ **LP-01**: Track concentrated Liquidity Pool positions (`Uniswap V3` & `Uniswap V4`) via zero-Web3 on-chain JSON-RPC with live balances, range status, uncollected fees (toggleable in Net Worth), optional PnL/IL/APR analytics, tri-locale UI, and MCP tools — v0.16 (Phase 59)
+- ✓ **LP-02**: Multi-DEX Liquidity Pool support for `PancakeSwap V3`, `SushiSwap V3`, `Aerodrome Slipstream` (Base), `Velodrome Slipstream` (Optimism), and `HyperSwap V3` on `HyperEVM` (Chain ID `999`) — v0.17 (Phases 60–61)
 - ✓ Complete end-to-end verification of mark sold, history browse, details panel, undo, and totals refresh — v0.5 (Phase 31)
 - ✓ **FXE-01**: Fixed Expenses page documents record states (Paid, ManuallyPaid, Ignored, Empty) — v0.6 (Phase 36)
 - ✓ **FXE-02**: Fixed Expenses page documents the yearly overview and out-of-range detection — v0.6 (Phase 36)
