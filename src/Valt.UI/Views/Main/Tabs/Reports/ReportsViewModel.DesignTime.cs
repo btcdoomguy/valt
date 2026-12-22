@@ -298,8 +298,6 @@ public partial class ReportsViewModel
             }
         };
 
-        MonthlyTotalsChartData.RefreshChart(monthlyTotalsData);
-
         MonthlyReportItems.AddRange(
             monthlyTotalsData.Items.Select(x => new MonthlyReportItemViewModel(FiatCurrency.Brl, x)));
 
