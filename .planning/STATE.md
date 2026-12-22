@@ -1,36 +1,36 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.17
-current_phase: 61
-status: shipped
-stopped_at: Shipped v0.17 Multi-DEX Liquidity Pool Support (Phases 60–61)
-last_updated: "2026-12-22T14:44:00.000Z"
+milestone: v0.18
+current_phase: 63
+status: completed
+stopped_at: Completed Phase 63 (2/2 plans verified; ready for visual UAT / milestone completion)
+last_updated: "2026-12-22T20:45:00.000Z"
 last_activity: 2026-12-22
-last_activity_desc: Archived and shipped v0.17 Multi-DEX Liquidity Pool Support (Phases 60–61)
+last_activity_desc: Completed Phase 63 Last-Closed-Day UI Disclaimers & Localization (2/2 plans, 23/23 Phase 63 tests passed)
 state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
 progress:
-  total_phases: 0
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-milestone_name: Multi-DEX Liquidity Pool Support
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 2
+  completed_plans: 2
+milestone_name: Reports Live-Price & Data Freshness
 ---
 
 # STATE.md
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-30)
+See: .planning/PROJECT.md (updated 2026-12-22)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Milestone v0.17 shipped — ready for next milestone (`/gsd-new-milestone`)
+**Current focus:** Milestone v0.18 — Phases 62–63 complete (ready for `/gsd-verify-work` or `/gsd-complete-milestone`)
 
 ## Current Position
 
-Phase: 61 (v0.17 shipped)
-Plan: 5/5 executed (Phases 60–61)
-Status: Shipped (archived in .planning/milestones/v0.17-ROADMAP.md)
-Last activity: 2026-12-22 - Archived and shipped v0.17 Multi-DEX Liquidity Pool Support
+Phase: 63 (Last-Closed-Day UI Disclaimers & Localization)
+Plan: 2/2 complete
+Status: Complete (9/9 must-haves verified; visual inspection recommended)
+Last activity: 2026-12-22 - Completed Phase 63 (2/2 plans, verified)
 
 ## Performance Metrics
 
@@ -371,6 +371,7 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261219-c7x | Fix ConversionCalculator decimal precision and trailing decimal point display | 2026-12-19 | TBD | [261219-c7x-fix-calculator-decimals-and-trailing-dot](./quick/261219-c7x-fix-calculator-decimals-and-trailing-dot/) |
 | 261219-b7c | Include Assets totals in BTC allocation % (WealthInBtcRatio) above account list | 2026-12-19 | TBD | [261219-b7c-include-assets-in-btc-allocation-percent](./quick/261219-b7c-include-assets-in-btc-allocation-percent/) |
 | 261220-txf | Keep Transaction Editor name input focus when autocomplete switches transaction type | 2026-12-20 | b1138c1 | [261220-txf-keep-transaction-editor-name-focus-on-mode-switch](./quick/261220-txf-keep-transaction-editor-name-focus-on-mode-switch/) |
+| 261222-rem | Remove duplicate Wealth overview chart below Monthly Totals grid on Reports tab | 2026-12-22 | TBD | [261222-rem-remove-duplicate-wealth-chart-below-monthly](./quick/261222-rem-remove-duplicate-wealth-chart-below-monthly/) |
 
 ## Deferred Items
 
