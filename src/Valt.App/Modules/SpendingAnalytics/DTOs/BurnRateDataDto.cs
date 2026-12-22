@@ -10,4 +10,5 @@ public record BurnRateDataDto
     public decimal? VsMedianPercent { get; init; }
     public required int DayOfMonth { get; init; }
     public required string PrimaryCurrency { get; init; }
+    public decimal? RunwayMonths { get; init; }
 }
