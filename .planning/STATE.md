@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.16
-current_phase: 59
+milestone: v0.17
+current_phase: 61
 status: shipped
-stopped_at: Shipped v0.16 Smart Liquidity Pool Assets (Phase 59)
-last_updated: "2026-12-19T22:30:00.000Z"
-last_activity: 2026-12-19
-last_activity_desc: Completed quick task 261219-b7c: Include Assets totals in BTC allocation % (WealthInBtcRatio)
+stopped_at: Shipped v0.17 Multi-DEX Liquidity Pool Support (Phases 60–61)
+last_updated: "2026-12-22T14:44:00.000Z"
+last_activity: 2026-12-22
+last_activity_desc: Archived and shipped v0.17 Multi-DEX Liquidity Pool Support (Phases 60–61)
 state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-milestone_name: Smart Liquidity Pool Assets
+milestone_name: Multi-DEX Liquidity Pool Support
 ---
 
 # STATE.md
@@ -23,14 +23,14 @@ milestone_name: Smart Liquidity Pool Assets
 See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Milestone v0.16 shipped — ready for next milestone (`/gsd-new-milestone`)
+**Current focus:** Milestone v0.17 shipped — ready for next milestone (`/gsd-new-milestone`)
 
 ## Current Position
 
-Phase: 59 (v0.16 shipped)
-Plan: 5/5 executed
-Status: Shipped (7/7 UAT passed, archived)
-Last activity: 2026-12-19 - Completed quick task 261219-b7c: Include Assets totals in BTC allocation % (WealthInBtcRatio)
+Phase: 61 (v0.17 shipped)
+Plan: 5/5 executed (Phases 60–61)
+Status: Shipped (archived in .planning/milestones/v0.17-ROADMAP.md)
+Last activity: 2026-12-22 - Archived and shipped v0.17 Multi-DEX Liquidity Pool Support
 
 ## Performance Metrics
 
@@ -370,6 +370,7 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261216-ol9 | Add bored and relaxed Pepe icons with Always show pepe setting on Configurations page | 2026-12-16 | 0d70d8d | [261216-ol9-add-two-new-pepe-icons-bored-and-relaxed](./quick/261216-ol9-add-two-new-pepe-icons-bored-and-relaxed/) |
 | 261219-c7x | Fix ConversionCalculator decimal precision and trailing decimal point display | 2026-12-19 | TBD | [261219-c7x-fix-calculator-decimals-and-trailing-dot](./quick/261219-c7x-fix-calculator-decimals-and-trailing-dot/) |
 | 261219-b7c | Include Assets totals in BTC allocation % (WealthInBtcRatio) above account list | 2026-12-19 | TBD | [261219-b7c-include-assets-in-btc-allocation-percent](./quick/261219-b7c-include-assets-in-btc-allocation-percent/) |
+| 261220-txf | Keep Transaction Editor name input focus when autocomplete switches transaction type | 2026-12-20 | b1138c1 | [261220-txf-keep-transaction-editor-name-focus-on-mode-switch](./quick/261220-txf-keep-transaction-editor-name-focus-on-mode-switch/) |
 
 ## Deferred Items
 

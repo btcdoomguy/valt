@@ -570,5 +570,15 @@ _Full phase details are archived in `.planning/milestones/v0.16-ROADMAP.md`._
 
 </details>
 
+<details>
+<summary>✅ v0.17 Multi-DEX Liquidity Pool Support (Phases 60–61) — SHIPPED 2026-12-22</summary>
+
+- [x] **Phase 60: Multi-DEX Liquidity Pool Support (PancakeSwap V3, SushiSwap V3, Aerodrome & Velodrome Slipstream)** — 3/3 plans — shipped 2026-12-22
+- [x] **Phase 61: HyperSwap V3 on HyperEVM** — 2/2 plans — shipped 2026-12-22
+
+_Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
+
+</details>
+
 ---
-*Last updated: 2026-12-18 — Milestone v0.16 archived and shipped*
+*Last updated: 2026-12-22 — Milestone v0.17 archived and shipped*

@@ -3,7 +3,12 @@ namespace Valt.Core.Modules.Assets;
 public enum LiquidityPoolProtocol
 {
     UniswapV3 = 0,
-    UniswapV4 = 1
+    UniswapV4 = 1,
+    PancakeSwapV3 = 2,
+    SushiSwapV3 = 3,
+    AerodromeSlipstream = 4,
+    VelodromeSlipstream = 5,
+    HyperSwapV3 = 6
 }
 
 public enum LiquidityPoolNetwork
@@ -12,7 +17,8 @@ public enum LiquidityPoolNetwork
     Ethereum = 1,
     Arbitrum = 2,
     Polygon = 3,
-    Optimism = 4
+    Optimism = 4,
+    HyperEvm = 5
 }
 
 public enum LiquidityPoolRangeStatus

@@ -350,32 +350,65 @@ public partial class ManageAssetViewModel : ValtModalValidatorViewModel
     public static List<ComboBoxValue> AvailablePoolProtocols =>
     [
         new("Uniswap V3", LiquidityPoolProtocol.UniswapV3.ToString()),
-        new("Uniswap V4", LiquidityPoolProtocol.UniswapV4.ToString())
+        new("Uniswap V4", LiquidityPoolProtocol.UniswapV4.ToString()),
+        new("PancakeSwap V3", LiquidityPoolProtocol.PancakeSwapV3.ToString()),
+        new("SushiSwap V3", LiquidityPoolProtocol.SushiSwapV3.ToString()),
+        new("Aerodrome Slipstream", LiquidityPoolProtocol.AerodromeSlipstream.ToString()),
+        new("Velodrome Slipstream", LiquidityPoolProtocol.VelodromeSlipstream.ToString()),
+        new("HyperSwap V3", LiquidityPoolProtocol.HyperSwapV3.ToString())
     ];
 
-    public List<ComboBoxValue> AvailablePoolNetworks =>
-        SelectedPoolProtocol == LiquidityPoolProtocol.UniswapV4.ToString()
-            ?
-            [
-                new("Base", LiquidityPoolNetwork.Base.ToString()),
-                new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
-                new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString())
-            ]
-            :
-            [
-                new("Base", LiquidityPoolNetwork.Base.ToString()),
-                new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
-                new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString()),
-                new("Polygon", LiquidityPoolNetwork.Polygon.ToString()),
-                new("Optimism", LiquidityPoolNetwork.Optimism.ToString())
-            ];
+    private static readonly List<ComboBoxValue> AllPoolNetworks =
+    [
+        new("Base", LiquidityPoolNetwork.Base.ToString()),
+        new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
+        new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString()),
+        new("Polygon", LiquidityPoolNetwork.Polygon.ToString()),
+        new("Optimism", LiquidityPoolNetwork.Optimism.ToString())
+    ];
+
+    private static readonly List<ComboBoxValue> ThreeChainPoolNetworks =
+    [
+        new("Base", LiquidityPoolNetwork.Base.ToString()),
+        new("Ethereum", LiquidityPoolNetwork.Ethereum.ToString()),
+        new("Arbitrum", LiquidityPoolNetwork.Arbitrum.ToString())
+    ];
+
+    private static readonly List<ComboBoxValue> BaseOnlyPoolNetworks =
+    [
+        new("Base", LiquidityPoolNetwork.Base.ToString())
+    ];
+
+    private static readonly List<ComboBoxValue> OptimismOnlyPoolNetworks =
+    [
+        new("Optimism", LiquidityPoolNetwork.Optimism.ToString())
+    ];
+
+    private static readonly List<ComboBoxValue> HyperEvmOnlyPoolNetworks =
+    [
+        new("HyperEVM", LiquidityPoolNetwork.HyperEvm.ToString())
+    ];
+
+    private static List<ComboBoxValue> GetSupportedNetworksForProtocol(string protocolValue) =>
+        Enum.TryParse<LiquidityPoolProtocol>(protocolValue, out var protocol)
+            ? protocol switch
+            {
+                LiquidityPoolProtocol.UniswapV4 or LiquidityPoolProtocol.PancakeSwapV3 => ThreeChainPoolNetworks,
+                LiquidityPoolProtocol.AerodromeSlipstream => BaseOnlyPoolNetworks,
+                LiquidityPoolProtocol.VelodromeSlipstream => OptimismOnlyPoolNetworks,
+                LiquidityPoolProtocol.HyperSwapV3 => HyperEvmOnlyPoolNetworks,
+                _ => AllPoolNetworks
+            }
+            : AllPoolNetworks;
+
+    public List<ComboBoxValue> AvailablePoolNetworks => GetSupportedNetworksForProtocol(SelectedPoolProtocol);
 
     partial void OnSelectedPoolProtocolChanged(string value)
     {
-        if (value == LiquidityPoolProtocol.UniswapV4.ToString() &&
-            SelectedPoolNetwork is not ("Base" or "Ethereum" or "Arbitrum"))
+        var supportedNetworks = GetSupportedNetworksForProtocol(value);
+        if (supportedNetworks.All(n => n.Value != SelectedPoolNetwork))
         {
-            SelectedPoolNetwork = LiquidityPoolNetwork.Base.ToString();
+            SelectedPoolNetwork = supportedNetworks[0].Value;
         }
         FetchedPoolSnapshot = null;
         PoolFetchError = null;

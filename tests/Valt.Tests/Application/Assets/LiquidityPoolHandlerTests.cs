@@ -116,6 +116,63 @@ public class LiquidityPoolHandlerTests : DatabaseTest
         Assert.That(result.Error!.Code, Is.EqualTo("VALIDATION_FAILED"));
     }
 
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Ethereum)]
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Arbitrum)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Ethereum)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Arbitrum)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Polygon)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.Optimism)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Optimism)]
+    [TestCase(LiquidityPoolProtocol.HyperSwapV3, LiquidityPoolNetwork.HyperEvm)]
+    public void CreateLiquidityPoolValidator_AllowsSupportedProtocolNetworkPairs(
+        LiquidityPoolProtocol protocol,
+        LiquidityPoolNetwork network)
+    {
+        var validator = new CreateLiquidityPoolValidator();
+        var result = validator.Validate(new CreateLiquidityPoolCommand
+        {
+            Name = "Valid Pool",
+            Protocol = protocol,
+            Network = network,
+            PositionTokenId = "123456"
+        });
+
+        Assert.That(result.IsValid, Is.True);
+    }
+
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Polygon)]
+    [TestCase(LiquidityPoolProtocol.PancakeSwapV3, LiquidityPoolNetwork.Optimism)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Ethereum)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Arbitrum)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Polygon)]
+    [TestCase(LiquidityPoolProtocol.AerodromeSlipstream, LiquidityPoolNetwork.Optimism)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Ethereum)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Arbitrum)]
+    [TestCase(LiquidityPoolProtocol.VelodromeSlipstream, LiquidityPoolNetwork.Polygon)]
+    [TestCase(LiquidityPoolProtocol.HyperSwapV3, LiquidityPoolNetwork.Base)]
+    [TestCase(LiquidityPoolProtocol.UniswapV3, LiquidityPoolNetwork.HyperEvm)]
+    [TestCase(LiquidityPoolProtocol.SushiSwapV3, LiquidityPoolNetwork.HyperEvm)]
+    public void CreateLiquidityPoolValidator_RejectsUnsupportedProtocolNetworkPairs(
+        LiquidityPoolProtocol protocol,
+        LiquidityPoolNetwork network)
+    {
+        var validator = new CreateLiquidityPoolValidator();
+        var result = validator.Validate(new CreateLiquidityPoolCommand
+        {
+            Name = "Unsupported Pool",
+            Protocol = protocol,
+            Network = network,
+            PositionTokenId = "123456"
+        });
+
+        Assert.That(result.IsValid, Is.False);
+        Assert.That(result.Errors.ContainsKey("Network"), Is.True);
+    }
+
     [Test]
     public async Task RefreshLiquidityPoolHandler_UpdatesBalancesAndFees()
     {

@@ -796,15 +796,15 @@ public class AssetTools
     }
 
     /// <summary>
-    /// Creates a concentrated liquidity pool asset (Uniswap V3 or V4) by fetching live on-chain position state.
+    /// Creates a concentrated liquidity pool asset by fetching live on-chain position state.
     /// </summary>
-    [McpServerTool, Description("Create a concentrated liquidity pool asset (Uniswap V3 on Base/Ethereum/Arbitrum/Polygon/Optimism or Uniswap V4 on Base/Ethereum/Arbitrum)")]
+    [McpServerTool, Description("Create a concentrated liquidity pool asset (Uniswap V3 & SushiSwap V3 on Base/Ethereum/Arbitrum/Polygon/Optimism; Uniswap V4 & PancakeSwap V3 on Base/Ethereum/Arbitrum; Aerodrome Slipstream on Base; Velodrome Slipstream on Optimism; HyperSwap V3 on HyperEVM)")]
     public static async Task<string> CreateLiquidityPool(
         ICommandDispatcher commandDispatcher,
         INotificationPublisher publisher,
         [Description("Asset display name (e.g., 'cbBTC/USDC 0.05% (Base)')")] string name,
-        [Description("Protocol: 0=UniswapV3, 1=UniswapV4")] int protocol,
-        [Description("Network: 0=Base, 1=Ethereum, 2=Arbitrum, 3=Polygon, 4=Optimism")] int network,
+        [Description("Protocol: 0=UniswapV3, 1=UniswapV4, 2=PancakeSwapV3, 3=SushiSwapV3, 4=AerodromeSlipstream, 5=VelodromeSlipstream, 6=HyperSwapV3")] int protocol,
+        [Description("Network: 0=Base, 1=Ethereum, 2=Arbitrum, 3=Polygon, 4=Optimism, 5=HyperEvm")] int network,
         [Description("Position NFT token ID (non-negative integer string)")] string positionTokenId,
         [Description("Currency code (default USD)")] string currencyCode = "USD",
         [Description("Include uncollected fees in Net Worth value (default true)")] bool includeUncollectedFeesInValue = true,

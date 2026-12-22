@@ -67,4 +67,48 @@ public class TokenUsdPriceResolverTests
         Assert.That(p0, Is.EqualTo(90000m));
         Assert.That(p1, Is.EqualTo(3000m));
     }
+
+    [TestCase("USD₮0")]
+    [TestCase("USDT0")]
+    [TestCase("feUSD")]
+    [TestCase("USDH")]
+    public async Task ResolvePricesAsync_HyperEvmStablecoinPair_UsesPoolRatioWithZeroExternalCalls(string stableSymbol)
+    {
+        var btcProvider = Substitute.For<IBitcoinPriceProvider>();
+        var httpFactory = Substitute.For<IHttpClientFactory>();
+        var resolver = new TokenUsdPriceResolver(btcProvider, httpFactory, NullLogger<TokenUsdPriceResolver>.Instance);
+
+        var (p0, p1) = await resolver.ResolvePricesAsync(
+            LiquidityPoolNetwork.HyperEvm,
+            "WHYPE", "0x5555555555555555555555555555555555555555",
+            stableSymbol, "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+            poolPriceToken1PerToken0: 25m);
+
+        Assert.That(p0, Is.EqualTo(25m));
+        Assert.That(p1, Is.EqualTo(1m));
+        await btcProvider.DidNotReceive().GetAsync();
+        httpFactory.DidNotReceive().CreateClient(Arg.Any<string>());
+    }
+
+    [Test]
+    public async Task ResolvePricesAsync_HyperEvmUbtcPair_UsesLiveBtcPriceProvider()
+    {
+        var btcProvider = Substitute.For<IBitcoinPriceProvider>();
+        btcProvider.GetAsync().Returns(new BtcPrice(
+            DateTime.UtcNow,
+            true,
+            [new BtcPrice.Item("USD", 96000m)]));
+        var httpFactory = Substitute.For<IHttpClientFactory>();
+        var resolver = new TokenUsdPriceResolver(btcProvider, httpFactory, NullLogger<TokenUsdPriceResolver>.Instance);
+
+        // 1 UBTC = 3200 WHYPE -> WHYPE = $30
+        var (p0, p1) = await resolver.ResolvePricesAsync(
+            LiquidityPoolNetwork.HyperEvm,
+            "UBTC", "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+            "WHYPE", "0x5555555555555555555555555555555555555555",
+            poolPriceToken1PerToken0: 3200m);
+
+        Assert.That(p0, Is.EqualTo(96000m));
+        Assert.That(p1, Is.EqualTo(30m));
+    }
 }

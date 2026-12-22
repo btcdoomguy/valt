@@ -438,10 +438,17 @@ public partial class AssetViewModel : ObservableObject
         {
             0 => "Uniswap V3",
             1 => "Uniswap V4",
+            2 => "PancakeSwap V3",
+            3 => "SushiSwap V3",
+            4 => "Aerodrome Slipstream",
+            5 => "Velodrome Slipstream",
+            6 => "HyperSwap V3",
             _ => "LP"
         };
         var netName = dto.PoolNetworkId.HasValue
-            ? ((LiquidityPoolNetwork)dto.PoolNetworkId.Value).ToString()
+            ? dto.PoolNetworkId.Value == (int)LiquidityPoolNetwork.HyperEvm
+                ? "HyperEVM"
+                : ((LiquidityPoolNetwork)dto.PoolNetworkId.Value).ToString()
             : string.Empty;
         PoolNetworkProtocolFormatted = string.IsNullOrEmpty(netName) ? protoName : $"{netName} · {protoName}";
 

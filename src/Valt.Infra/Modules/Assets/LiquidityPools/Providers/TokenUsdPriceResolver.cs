@@ -10,12 +10,13 @@ internal sealed class TokenUsdPriceResolver
 {
     private static readonly HashSet<string> UsdStablecoins = new(StringComparer.OrdinalIgnoreCase)
     {
-        "USDC", "USDT", "DAI", "USDbC", "USDe", "FDUSD", "FRAX", "LUSD", "PYUSD", "USDC.e", "USDT.e"
+        "USDC", "USDT", "DAI", "USDbC", "USDe", "FDUSD", "FRAX", "LUSD", "PYUSD", "USDC.e", "USDT.e",
+        "USD₮0", "USDT0", "feUSD", "USDH"
     };
 
     private static readonly HashSet<string> BtcPeggedTokens = new(StringComparer.OrdinalIgnoreCase)
     {
-        "cbBTC", "WBTC", "tBTC", "BTCB", "BTC.b", "LBTC", "solvBTC"
+        "cbBTC", "WBTC", "tBTC", "BTCB", "BTC.b", "LBTC", "solvBTC", "UBTC"
     };
 
     private readonly IBitcoinPriceProvider _bitcoinPriceProvider;

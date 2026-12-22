@@ -335,6 +335,11 @@ public static class Extensions
         services.AddSingleton<TokenUsdPriceResolver>();
         services.AddSingleton<ILiquidityPoolProvider, UniswapV3PoolProvider>();
         services.AddSingleton<ILiquidityPoolProvider, UniswapV4PoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, PancakeSwapV3PoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, SushiSwapV3PoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, AerodromeSlipstreamPoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, VelodromeSlipstreamPoolProvider>();
+        services.AddSingleton<ILiquidityPoolProvider, HyperSwapV3PoolProvider>();
         services.AddSingleton<ILiquidityPoolStateFetcher, LiquidityPoolStateFetcher>();
 
         //goals
