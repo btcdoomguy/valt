@@ -813,6 +813,101 @@ public class StatisticsReportTests : DatabaseTest
         }
     }
 
+    [Test]
+    public void WithCurrentWealth_Should_Recompute_WealthCoverage_And_Preserve_Baseline_Fields()
+    {
+        var statisticsReport = CreateStatisticsReport();
+        var baseline = CreateBaseline(medianMonthlyExpenses: 1000m, coverageMonths: 10, coverageFormatted: "10");
+
+        var updated = statisticsReport.WithCurrentWealth(baseline, 18000m);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.WealthCoverageMonths, Is.EqualTo(18));
+            Assert.That(updated.WealthCoverageFormatted, Is.EqualTo("1y 6m"));
+            Assert.That(updated.MedianMonthlyExpenses, Is.EqualTo(baseline.MedianMonthlyExpenses));
+            Assert.That(updated.Currency, Is.EqualTo(baseline.Currency));
+            Assert.That(updated.HasMedianMonthlyExpensesPreviousPeriod, Is.EqualTo(baseline.HasMedianMonthlyExpensesPreviousPeriod));
+            Assert.That(updated.MedianMonthlyExpensesPreviousPeriod, Is.EqualTo(baseline.MedianMonthlyExpensesPreviousPeriod));
+            Assert.That(updated.MedianMonthlyExpensesEvolution, Is.EqualTo(baseline.MedianMonthlyExpensesEvolution));
+            Assert.That(updated.HasMedianMonthlyExpensesSats, Is.EqualTo(baseline.HasMedianMonthlyExpensesSats));
+            Assert.That(updated.MedianMonthlyExpensesSats, Is.EqualTo(baseline.MedianMonthlyExpensesSats));
+            Assert.That(updated.MedianMonthlyExpensesPreviousPeriodSats, Is.EqualTo(baseline.MedianMonthlyExpensesPreviousPeriodSats));
+            Assert.That(updated.MedianMonthlyExpensesSatsEvolution, Is.EqualTo(baseline.MedianMonthlyExpensesSatsEvolution));
+        }
+    }
+
+    [TestCase(0)]
+    [TestCase(-5000)]
+    public void WithCurrentWealth_Should_Return_Zero_Coverage_When_Wealth_Is_Zero_Or_Negative(decimal wealth)
+    {
+        var statisticsReport = CreateStatisticsReport();
+        var baseline = CreateBaseline(medianMonthlyExpenses: 1000m, coverageMonths: 10, coverageFormatted: "10");
+
+        var updated = statisticsReport.WithCurrentWealth(baseline, wealth);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.WealthCoverageMonths, Is.EqualTo(0));
+            Assert.That(updated.WealthCoverageFormatted, Is.EqualTo("0"));
+        }
+    }
+
+    [Test]
+    public void WithCurrentWealth_Should_Return_Zero_Coverage_When_MedianMonthlyExpenses_Is_Zero()
+    {
+        var statisticsReport = CreateStatisticsReport();
+        var baseline = CreateBaseline(medianMonthlyExpenses: 0m, coverageMonths: 0, coverageFormatted: "0");
+
+        var updated = statisticsReport.WithCurrentWealth(baseline, 15000m);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.WealthCoverageMonths, Is.EqualTo(0));
+            Assert.That(updated.WealthCoverageFormatted, Is.EqualTo("0"));
+        }
+    }
+
+    [Test]
+    public void WithCurrentWealth_Should_Format_Exact_Years_Without_Months()
+    {
+        var statisticsReport = CreateStatisticsReport();
+        var baseline = CreateBaseline(medianMonthlyExpenses: 1000m, coverageMonths: 10, coverageFormatted: "10");
+
+        var updated = statisticsReport.WithCurrentWealth(baseline, 24000m);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.WealthCoverageMonths, Is.EqualTo(24));
+            Assert.That(updated.WealthCoverageFormatted, Is.EqualTo("2y"));
+        }
+    }
+
+    private StatisticsReport CreateStatisticsReport()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var monthlyTotalsReport = new MonthlyTotalsReport(clock, new NullLogger<MonthlyTotalsReport>(), _localDatabase);
+        return new StatisticsReport(clock, monthlyTotalsReport);
+    }
+
+    private static StatisticsData CreateBaseline(
+        decimal medianMonthlyExpenses,
+        int coverageMonths,
+        string coverageFormatted) => new()
+    {
+        MedianMonthlyExpenses = FiatValue.New(medianMonthlyExpenses),
+        Currency = FiatCurrency.Brl,
+        WealthCoverageMonths = coverageMonths,
+        WealthCoverageFormatted = coverageFormatted,
+        HasMedianMonthlyExpensesPreviousPeriod = true,
+        MedianMonthlyExpensesPreviousPeriod = FiatValue.New(800m),
+        MedianMonthlyExpensesEvolution = 25m,
+        HasMedianMonthlyExpensesSats = true,
+        MedianMonthlyExpensesSats = 100_000,
+        MedianMonthlyExpensesPreviousPeriodSats = 80_000,
+        MedianMonthlyExpensesSatsEvolution = 25m
+    };
+
     private void AddExpenseTransaction(DateOnly date, decimal amount)
     {
         AddExpenseTransaction(date, amount, isExcluded: false);
