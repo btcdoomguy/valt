@@ -2055,6 +2055,12 @@ namespace Valt.UI.Lang {
             }
         }
         
+        public static string Reports_Disclaimer_LastClosedDay {
+            get {
+                return ResourceManager.GetString("Reports.Disclaimer.LastClosedDay", resourceCulture);
+            }
+        }
+        
         public static string Reports_MonthlyTotals_AssetsColumn {
             get {
                 return ResourceManager.GetString("Reports.MonthlyTotals.AssetsColumn", resourceCulture);
@@ -6246,6 +6252,18 @@ namespace Valt.UI.Lang {
         public static string Reports_BurnRate_Empty {
             get {
                 return ResourceManager.GetString("Reports_BurnRate_Empty", resourceCulture);
+            }
+        }
+        
+        public static string Reports_BurnRate_Runway {
+            get {
+                return ResourceManager.GetString("Reports_BurnRate_Runway", resourceCulture);
+            }
+        }
+        
+        public static string Reports_BurnRate_Runway_MonthsFormat {
+            get {
+                return ResourceManager.GetString("Reports_BurnRate_Runway_MonthsFormat", resourceCulture);
             }
         }
         

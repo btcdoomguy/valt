@@ -52,6 +52,12 @@
         <Style Selector="Border.dashboard-row:pointerover">
             <Setter Property="Background" Value="{DynamicResource Background700Brush}" />
         </Style>
+        <Style Selector="vm|DashboardDataUserControl.has-footer ItemsControl > ContentPresenter:nth-last-child(1)">
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="vm|DashboardDataUserControl.has-footer ItemsControl > ContentPresenter:nth-last-child(1) Border.dashboard-row">
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
     </UserControl.Styles>
     <Design.DataContext>
         <x:Static Member="vm:DashboardData.DesignTimeSample" />
@@ -182,6 +188,19 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <Border IsVisible="{Binding HasFooterNote}"
+                    Background="{DynamicResource Background900Brush}"
+                    BorderBrush="{DynamicResource Background700Brush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="14, 6"
+                    CornerRadius="0, 0, 5, 5">
+                <TextBlock x:Name="FooterNoteTextBlock"
+                           Text="{Binding FooterNote}"
+                           FontSize="{DynamicResource FontSizeXSmall}"
+                           Foreground="{DynamicResource Text500Brush}"
+                           TextWrapping="Wrap" />
+            </Border>
         </StackPanel>
     </Border>
 </UserControl>

@@ -194,6 +194,70 @@ public class DashboardGridPanelTests
         });
     }
 
+    [Test]
+    public void DashboardData_FooterNote_ShouldDefaultToNullAndComputeHasFooterNote()
+    {
+        var rows = new ObservableCollection<RowItem>
+        {
+            new("Label 1", "Value 1"),
+            new("Label 2", "Value 2")
+        };
+
+        var defaultData = new DashboardData("Title", rows);
+        var whitespaceData = new DashboardData("Title", rows, FooterNote: "   ");
+        var footerData = new DashboardData("Title", rows, FooterNote: "* based on prices from last day");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(defaultData.FooterNote, Is.Null);
+            Assert.That(defaultData.HasFooterNote, Is.False);
+            Assert.That(whitespaceData.HasFooterNote, Is.False);
+            Assert.That(footerData.FooterNote, Is.EqualTo("* based on prices from last day"));
+            Assert.That(footerData.HasFooterNote, Is.True);
+            Assert.That(footerData.RowSpan, Is.EqualTo(defaultData.RowSpan));
+        });
+    }
+
+    [Test]
+    public void DashboardGridPanel_FooterBearingCard_ShouldAccommodateTallerDesiredHeight()
+    {
+        var panel = new DashboardGridPanel
+        {
+            ItemWidth = 340,
+            HorizontalSpacing = 12,
+            VerticalSpacing = 12,
+            MinColumns = 3
+        };
+
+        // Simulate a 3-span card with extra height from a footer disclaimer
+        var footerSpan3 = CreateChild(340, 420, rowSpan: 3);
+        var regularSpan3 = CreateChild(340, 380, rowSpan: 3);
+        var span1 = CreateChild(340, 120, rowSpan: 1);
+
+        panel.Children.Add(footerSpan3);
+        panel.Children.Add(regularSpan3);
+        panel.Children.Add(span1);
+
+        var available = new Size(340 * 3 + 12 * 2, double.PositiveInfinity);
+        panel.Measure(available);
+        panel.Arrange(new Rect(panel.DesiredSize));
+
+        // footerSpan3 drives _rowHeight = (420 - 2 * 12) / 3 + 10 = 142
+        const double expectedRowHeight = (420d - 2 * 12d) / 3d + 10d;
+        const double expectedTotalHeight = 3 * expectedRowHeight + 2 * 12d;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(panel.DesiredSize.Height, Is.EqualTo(expectedTotalHeight).Within(1e-6));
+            Assert.That(footerSpan3.Bounds.Height, Is.GreaterThanOrEqualTo(420d));
+            Assert.That(regularSpan3.Bounds.Height, Is.GreaterThanOrEqualTo(380d));
+            Assert.That(span1.Bounds.Height, Is.GreaterThanOrEqualTo(120d));
+            Assert.That(footerSpan3.Bounds.Intersects(regularSpan3.Bounds), Is.False);
+            Assert.That(footerSpan3.Bounds.Intersects(span1.Bounds), Is.False);
+            Assert.That(regularSpan3.Bounds.Intersects(span1.Bounds), Is.False);
+        });
+    }
+
     private static FixedSizeControl CreateChild(double width, double height, int rowSpan)
     {
         var control = new FixedSizeControl(new Size(width, height));

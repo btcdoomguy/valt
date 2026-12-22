@@ -992,6 +992,9 @@
     <data name="Reports.WealthOverview.IncludesAssets" xml:space="preserve">
         <value>* inclui Ativos com base nos dados mais recentes disponíveis</value>
     </data>
+    <data name="Reports.Disclaimer.LastClosedDay" xml:space="preserve">
+        <value>* com base nos preços do último dia</value>
+    </data>
     <data name="Reports.MonthlyTotals.AssetsColumn" xml:space="preserve">
         <value>Ativos</value>
     </data>
@@ -3151,6 +3154,12 @@
     </data>
     <data name="Reports_BurnRate_Empty" xml:space="preserve">
         <value>Nenhuma despesa registrada este mês — adicione transações de despesa para ver sua taxa de queima.</value>
+    </data>
+    <data name="Reports_BurnRate_Runway" xml:space="preserve">
+        <value>Autonomia</value>
+    </data>
+    <data name="Reports_BurnRate_Runway_MonthsFormat" xml:space="preserve">
+        <value>{0:0.#} meses</value>
     </data>
     <data name="Reports_FixedVariable_Title" xml:space="preserve">
         <value>Despesas fixas vs variáveis</value>

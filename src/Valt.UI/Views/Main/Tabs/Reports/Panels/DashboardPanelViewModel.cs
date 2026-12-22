@@ -53,9 +53,9 @@ public abstract partial class DashboardPanelViewModel : ObservableObject
         }
     }
 
-    protected void SetData(string title, ObservableCollection<RowItem> rows, string? icon = null, bool isStale = false)
+    protected void SetData(string title, ObservableCollection<RowItem> rows, string? icon = null, bool isStale = false, string? footerNote = null)
     {
-        Data = new DashboardData(title, rows, Icon: icon, IsStale: isStale);
+        Data = new DashboardData(title, rows, Icon: icon, IsStale: isStale, FooterNote: footerNote);
         IsLoading = false;
     }
 
