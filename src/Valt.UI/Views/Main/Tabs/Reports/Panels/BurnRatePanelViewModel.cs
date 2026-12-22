@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -23,6 +24,7 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
 {
     private readonly IQueryDispatcher _queryDispatcher;
     private readonly AccountsTotalState _accountsTotalState;
+    private readonly RatesState _ratesState;
     private readonly CurrencySettings _currencySettings;
     private readonly ILogger<BurnRatePanelViewModel> _logger;
 
@@ -31,12 +33,14 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
     public BurnRatePanelViewModel(
         IQueryDispatcher queryDispatcher,
         AccountsTotalState accountsTotalState,
+        RatesState ratesState,
         CurrencySettings currencySettings,
         ILogger<BurnRatePanelViewModel> logger)
         : base(logger)
     {
         _queryDispatcher = queryDispatcher;
         _accountsTotalState = accountsTotalState;
+        _ratesState = ratesState;
         _currencySettings = currencySettings;
         _logger = logger;
     }
@@ -55,7 +59,9 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
             var dto = await _queryDispatcher.DispatchAsync(new GetBurnRateQuery
             {
                 CurrentWealthInFiat = _accountsTotalState.CurrentWealth.AllWealthInMainFiatCurrency,
-                CategoryIds = _selectedCategoryIds.ToArray()
+                CategoryIds = _selectedCategoryIds.ToArray(),
+                LiveBtcPriceUsd = _ratesState.BitcoinPrice,
+                LiveFiatRates = _ratesState.FiatRates
             });
 
             var fiatCurrency = FiatCurrency.GetFromCode(_currencySettings.MainFiatCurrency);
@@ -100,6 +106,12 @@ public partial class BurnRatePanelViewModel : DashboardPanelViewModel
             else
             {
                 rows.Add(new(language.Reports_BurnRate_EarlyNote, "\u2014"));
+            }
+
+            if (dto.RunwayMonths.HasValue)
+            {
+                rows.Add(new(language.Reports_BurnRate_Runway,
+                    string.Format(CultureInfo.CurrentCulture, language.Reports_BurnRate_Runway_MonthsFormat, dto.RunwayMonths.Value)));
             }
 
             await RunOnUiThreadAsync(() =>
