@@ -32,6 +32,7 @@ internal class ReportDataProviderFactory : IReportDataProviderFactory
     private IReportDataProvider? _cachedProvider;
     private int _lastTransactionCount;
     private readonly Lock _lock = new();
+    private readonly SemaphoreSlim _rebuildLock = new(1, 1);
 
     public ReportDataProviderFactory(IPriceDatabase priceDatabase, ILocalDatabase localDatabase, IClock clock)
     {
@@ -52,33 +53,53 @@ internal class ReportDataProviderFactory : IReportDataProviderFactory
     public async Task<IReportDataProvider> CreateAsync(bool forceRefresh = false, CancellationToken ct = default)
     {
         // Quick cache check (lightweight query)
-        if (!forceRefresh && _cachedProvider != null)
+        if (!forceRefresh)
         {
-            var currentCount = _localDatabase.GetTransactions().Count();
-            if (currentCount == _lastTransactionCount)
-                return _cachedProvider;
+            lock (_lock)
+            {
+                if (_cachedProvider != null && _localDatabase.GetTransactions().Count() == _lastTransactionCount)
+                    return _cachedProvider;
+            }
         }
 
-        // Load all database collections in parallel
-        var accountsTask = Task.Run(() => _localDatabase.GetAccounts().FindAll().ToImmutableList(), ct);
-        var categoriesTask = Task.Run(() => _localDatabase.GetCategories().FindAll().ToImmutableList(), ct);
-        var transactionsTask = Task.Run(() => _localDatabase.GetTransactions().FindAll().ToImmutableList(), ct);
-        var btcRatesTask = Task.Run(() => _priceDatabase.GetBitcoinData().FindAll().ToImmutableList(), ct);
-        var fiatRatesTask = Task.Run(() => _priceDatabase.GetFiatData().FindAll().ToImmutableList(), ct);
-
-        await Task.WhenAll(accountsTask, categoriesTask, transactionsTask, btcRatesTask, fiatRatesTask);
-
-        var provider = new ReportDataProvider(
-            await accountsTask, await categoriesTask, await transactionsTask,
-            await btcRatesTask, await fiatRatesTask, _clock);
-
-        lock (_lock)
+        await _rebuildLock.WaitAsync(ct);
+        try
         {
-            _cachedProvider = provider;
-            _lastTransactionCount = provider.AllTransactions.Count;
-        }
+            // Double-checked locking after acquiring the single-flight semaphore
+            if (!forceRefresh)
+            {
+                lock (_lock)
+                {
+                    if (_cachedProvider != null && _localDatabase.GetTransactions().Count() == _lastTransactionCount)
+                        return _cachedProvider;
+                }
+            }
 
-        return provider;
+            // Load all database collections in parallel
+            var accountsTask = Task.Run(() => _localDatabase.GetAccounts().FindAll().ToImmutableList(), ct);
+            var categoriesTask = Task.Run(() => _localDatabase.GetCategories().FindAll().ToImmutableList(), ct);
+            var transactionsTask = Task.Run(() => _localDatabase.GetTransactions().FindAll().ToImmutableList(), ct);
+            var btcRatesTask = Task.Run(() => _priceDatabase.GetBitcoinData().FindAll().ToImmutableList(), ct);
+            var fiatRatesTask = Task.Run(() => _priceDatabase.GetFiatData().FindAll().ToImmutableList(), ct);
+
+            await Task.WhenAll(accountsTask, categoriesTask, transactionsTask, btcRatesTask, fiatRatesTask);
+
+            var provider = new ReportDataProvider(
+                await accountsTask, await categoriesTask, await transactionsTask,
+                await btcRatesTask, await fiatRatesTask, _clock);
+
+            lock (_lock)
+            {
+                _cachedProvider = provider;
+                _lastTransactionCount = provider.AllTransactions.Count;
+            }
+
+            return provider;
+        }
+        finally
+        {
+            _rebuildLock.Release();
+        }
     }
 }
 

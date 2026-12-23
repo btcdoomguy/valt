@@ -115,6 +115,7 @@ internal sealed class PriceDatabase : IPriceDatabase
         var fiat = GetOpenDatabase().GetCollection<FiatDataEntity>("datasource_fiat");
         fiat.EnsureIndex(x => x.Date);
         fiat.EnsureIndex(x => x.Currency);
+        fiat.EnsureIndex("idx_fiat_currency_date", x => new { x.Currency, x.Date });
     }
 
     #region DataSource module
