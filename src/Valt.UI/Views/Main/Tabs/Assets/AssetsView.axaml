@@ -666,9 +666,12 @@
                                                Text="&#xE627;"
                                                FontFamily="{StaticResource MaterialDesign}"
                                                FontSize="18"
+                                               Width="18"
+                                               Height="18"
+                                               TextAlignment="Center"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               RenderTransformOrigin="0.5,0.5">
+                                               RenderTransformOrigin="50%,50%">
                                         <TextBlock.Styles>
                                             <Style Selector="TextBlock#RefreshSyncIcon">
                                                 <Style.Animations>

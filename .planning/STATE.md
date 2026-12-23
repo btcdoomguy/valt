@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-22)
 Phase: 63 (Last-Closed-Day UI Disclaimers & Localization)
 Plan: 2/2 complete
 Status: Complete (9/9 must-haves verified; visual inspection recommended)
-Last activity: 2026-12-22 - Completed Phase 63 (2/2 plans, verified)
+Last activity: 2026-12-23 - Completed quick task 261223-rfh: Show progress and Updating... caption on Assets Refresh button
 
 ## Performance Metrics
 
@@ -372,6 +372,7 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261219-b7c | Include Assets totals in BTC allocation % (WealthInBtcRatio) above account list | 2026-12-19 | TBD | [261219-b7c-include-assets-in-btc-allocation-percent](./quick/261219-b7c-include-assets-in-btc-allocation-percent/) |
 | 261220-txf | Keep Transaction Editor name input focus when autocomplete switches transaction type | 2026-12-20 | b1138c1 | [261220-txf-keep-transaction-editor-name-focus-on-mode-switch](./quick/261220-txf-keep-transaction-editor-name-focus-on-mode-switch/) |
 | 261222-rem | Remove duplicate Wealth overview chart below Monthly Totals grid on Reports tab | 2026-12-22 | TBD | [261222-rem-remove-duplicate-wealth-chart-below-monthly](./quick/261222-rem-remove-duplicate-wealth-chart-below-monthly/) |
+| 261223-rfh | Show spinning icon and Updating... caption while Assets Refresh button is disabled | 2026-12-23 | 93d9130 | [261223-rfh-assets-refresh-button-progress](./quick/261223-rfh-assets-refresh-button-progress/) |
 
 ## Deferred Items
 
