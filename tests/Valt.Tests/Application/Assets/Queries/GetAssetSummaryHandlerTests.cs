@@ -273,6 +273,74 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
         }
     }
 
+    [Test]
+    public async Task HandleAsync_CustomBtcPriceUsd_RecalculatesBtcLeveragedPositionsOnly()
+    {
+        const decimal simulatedBtcPriceUsd = 100_000m;
+
+        var ethPosition = AssetBuilder.AnAsset()
+            .WithName("ETH Fiat Leverage")
+            .WithDetails(new LeveragedPositionDetails(
+                collateral: 2_000m,
+                entryPrice: 3_000m,
+                leverage: 5m,
+                liquidationPrice: 2_500m,
+                currentPrice: 3_300m,
+                currencyCode: "USD",
+                symbol: "ETH"))
+            .Build();
+
+        await _assetRepository.SaveAsync(ethPosition);
+
+        try
+        {
+            var btcDetails = (LeveragedPositionDetails)AssetBuilder.AnAsset()
+                .WithDetails(new LeveragedPositionDetails(
+                    BtcCollateral, BtcEntryPrice, 1m, 25_000m, BtcCurrentPrice, "USD",
+                    symbol: "BTC",
+                    collateralAssetType: LeveragedPositionCollateralAssetType.Btc,
+                    contractCount: BtcContractCount, contractSizeUsd: BtcContractSizeUsd))
+                .Build().Details;
+
+            var fiatBtcDetails = (LeveragedPositionDetails)AssetBuilder.AnAsset()
+                .WithDetails(new LeveragedPositionDetails(
+                    FiatCollateral, FiatEntryPrice, FiatLeverage, 45_000m, FiatCurrentPrice, "USD",
+                    symbol: "BTC"))
+                .Build().Details;
+
+            var ethDetails = (LeveragedPositionDetails)ethPosition.Details;
+
+            var expectedBtcPnl = btcDetails.CalculatePnL(simulatedBtcPriceUsd);
+            var expectedFiatBtcPnl = fiatBtcDetails.CalculatePnL(simulatedBtcPriceUsd);
+            var expectedEthPnl = ethDetails.CalculatePnL(3_300m); // Unchanged by BTC simulation
+            var expectedTotal = expectedBtcPnl + expectedFiatBtcPnl + expectedEthPnl;
+
+            var result = await _handler.HandleAsync(new GetAssetSummaryQuery
+            {
+                MainCurrencyCode = "USD",
+                BtcPriceUsd = BtcCurrentPrice,
+                FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m },
+                CustomBtcPriceUsd = simulatedBtcPriceUsd
+            });
+
+            var expectedSats =
+                (long)((expectedBtcPnl / simulatedBtcPriceUsd) * 100_000_000m) +
+                (long)((expectedFiatBtcPnl / simulatedBtcPriceUsd) * 100_000_000m) +
+                (long)((expectedEthPnl / simulatedBtcPriceUsd) * 100_000_000m);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.TotalValueInMainCurrency, Is.EqualTo(expectedTotal));
+                Assert.That(result.TotalAssetsValueInMainCurrency, Is.EqualTo(expectedTotal));
+                Assert.That(result.TotalValueInSats, Is.EqualTo(expectedSats));
+            });
+        }
+        finally
+        {
+            await _assetRepository.DeleteAsync(ethPosition);
+        }
+    }
+
     private decimal BtcPnl()
     {
         var details = (LeveragedPositionDetails)AssetBuilder.AnAsset()

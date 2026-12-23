@@ -120,7 +120,7 @@ public class ReportsViewModelTests
 
         _wealthLogger = Substitute.For<ILogger<WealthPanelViewModel>>();
         _wealthPanel = Substitute.For<WealthPanelViewModel>(
-            _accountsTotalState, _customBtcPriceState, _ratesState, _currencySettings, _wealthLogger);
+            _queryDispatcher, _accountsTotalState, _customBtcPriceState, _ratesState, _currencySettings, _wealthLogger);
 
         _btcStackLogger = Substitute.For<ILogger<BtcStackPanelViewModel>>();
         _maxBtcStackReport = Substitute.For<IMaxBtcStackReport>();

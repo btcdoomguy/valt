@@ -53,6 +53,31 @@ internal sealed class AssetQueries : IAssetQueries
         return Task.FromResult<IReadOnlyList<AssetDTO>>(dtos);
     }
 
+    public Task<IReadOnlyList<AssetDTO>> GetByTypeAsync(AssetTypes assetType)
+    {
+        var typeId = (int)assetType;
+        var entities = _localDatabase.GetAssets()
+            .Find(x => !x.IsSold && x.AssetTypeId == typeId)
+            .OrderByDescending(x => x.Visible)
+            .ThenBy(x => x.DisplayOrder)
+            .ThenBy(x => x.Name)
+            .ToList();
+
+        return Task.FromResult<IReadOnlyList<AssetDTO>>(entities.Select(MapToDto).ToList());
+    }
+
+    public Task<IReadOnlyList<AssetDTO>> GetNetWorthActiveAsync()
+    {
+        var entities = _localDatabase.GetAssets()
+            .Find(x => !x.IsSold && x.IncludeInNetWorth)
+            .OrderByDescending(x => x.Visible)
+            .ThenBy(x => x.DisplayOrder)
+            .ThenBy(x => x.Name)
+            .ToList();
+
+        return Task.FromResult<IReadOnlyList<AssetDTO>>(entities.Select(MapToDto).ToList());
+    }
+
     public Task<AssetDTO?> GetByIdAsync(string id)
     {
         var entity = _localDatabase.GetAssets().FindById(new LiteDB.ObjectId(id));
@@ -61,10 +86,10 @@ internal sealed class AssetQueries : IAssetQueries
 
     public Task<AssetSummaryDTO> GetSummaryAsync(string mainCurrencyCode, decimal? btcPriceUsd = null, IReadOnlyDictionary<string, decimal>? fiatRates = null, decimal? customBtcPriceUsd = null)
     {
-        var entities = _localDatabase.GetAssets().FindAll().ToList();
+        var entities = _localDatabase.GetAssets().Find(x => !x.IsSold).ToList();
 
         var includedAssets = entities
-            .Where(x => x.IncludeInNetWorth && !x.IsSold)
+            .Where(x => x.IncludeInNetWorth)
             .Select(e => e.AsDomainObject())
             .ToList();
 
@@ -73,18 +98,18 @@ internal sealed class AssetQueries : IAssetQueries
             .Select(g => new AssetValueByCurrencyDTO
             {
                 CurrencyCode = g.Key,
-                TotalValue = g.Sum(GetValueForSummary),
+                TotalValue = g.Sum(a => GetValueForSummary(a, fiatRates, customBtcPriceUsd)),
                 AssetCount = g.Count()
             })
             .ToList<AssetValueByCurrencyDTO>();
 
         var (totalValueInMainCurrency, totalAssetsValueInMainCurrency, totalLiabilitiesInMainCurrency, liabilitiesCount, totalValueInSats, cryptoValueInSats) =
-            CalculateSummaryTotals(includedAssets, mainCurrencyCode, fiatRates, customBtcPriceUsd ?? btcPriceUsd);
+            CalculateSummaryTotals(includedAssets, mainCurrencyCode, fiatRates, customBtcPriceUsd ?? btcPriceUsd, customBtcPriceUsd);
 
         var summary = new AssetSummaryDTO
         {
-            TotalAssets = entities.Count(x => !x.IsSold),
-            VisibleAssets = entities.Count(x => x.Visible && !x.IsSold),
+            TotalAssets = entities.Count,
+            VisibleAssets = entities.Count(x => x.Visible),
             AssetsIncludedInNetWorth = includedAssets.Count,
             ValuesByCurrency = valuesByCurrency,
             TotalAssetsValueInMainCurrency = Math.Round(totalAssetsValueInMainCurrency, 2),
@@ -99,7 +124,7 @@ internal sealed class AssetQueries : IAssetQueries
     }
 
     private static (decimal TotalValue, decimal TotalAssetsValue, decimal TotalLiabilitiesValue, int LiabilitiesCount, long TotalSats, long CryptoSats)
-        CalculateSummaryTotals(IReadOnlyList<Asset> includedAssets, string mainCurrencyCode, IReadOnlyDictionary<string, decimal>? fiatRates, decimal? effectiveBtcPriceUsd)
+        CalculateSummaryTotals(IReadOnlyList<Asset> includedAssets, string mainCurrencyCode, IReadOnlyDictionary<string, decimal>? fiatRates, decimal? effectiveBtcPriceUsd, decimal? customBtcPriceUsd = null)
     {
         var totalValueInMainCurrency = 0m;
         var totalAssetsValueInMainCurrency = 0m;
@@ -113,7 +138,7 @@ internal sealed class AssetQueries : IAssetQueries
 
         foreach (var asset in includedAssets)
         {
-            var value = GetValueForSummary(asset);
+            var value = GetValueForSummary(asset, fiatRates, customBtcPriceUsd);
             var currency = asset.GetCurrencyCode();
             var isLiability = asset.Details is BtcLoanDetails;
 
@@ -180,19 +205,54 @@ internal sealed class AssetQueries : IAssetQueries
     /// For BTC lending, returns amount lent + earned interest.
     /// For other assets, returns the current value.
     /// </summary>
-    private static decimal GetValueForSummary(Asset asset)
+    private static decimal GetValueForSummary(
+        Asset asset,
+        IReadOnlyDictionary<string, decimal>? fiatRates,
+        decimal? customBtcPriceUsd)
     {
         return asset.Details switch
         {
-            LeveragedPositionDetails leveraged => leveraged.CollateralAssetType == LeveragedPositionCollateralAssetType.Btc
-                ? leveraged.IsLong
-                    ? leveraged.CalculatePnL(leveraged.CurrentPrice)
-                    : leveraged.CalculateCurrentValue(leveraged.CurrentPrice)
-                : leveraged.CalculatePnL(leveraged.CurrentPrice),
+            LeveragedPositionDetails leveraged => GetLeveragedValueForSummary(leveraged, fiatRates, customBtcPriceUsd),
             BtcLoanDetails btcLoan => btcLoan.CalculateCurrentValue(btcLoan.CurrentBtcPriceInLoanCurrency),
             BtcLendingDetails btcLending => btcLending.CalculateCurrentValue(0),
             _ => asset.GetCurrentValue()
         };
+    }
+
+    private static decimal GetLeveragedValueForSummary(
+        LeveragedPositionDetails leveraged,
+        IReadOnlyDictionary<string, decimal>? fiatRates,
+        decimal? customBtcPriceUsd)
+    {
+        var effectivePrice = GetEffectiveLeveragedPrice(leveraged, fiatRates, customBtcPriceUsd);
+
+        return leveraged.CollateralAssetType == LeveragedPositionCollateralAssetType.Btc
+            ? leveraged.IsLong
+                ? leveraged.CalculatePnL(effectivePrice)
+                : leveraged.CalculateCurrentValue(effectivePrice)
+            : leveraged.CalculatePnL(effectivePrice);
+    }
+
+    private static decimal GetEffectiveLeveragedPrice(
+        LeveragedPositionDetails leveraged,
+        IReadOnlyDictionary<string, decimal>? fiatRates,
+        decimal? customBtcPriceUsd)
+    {
+        if (!customBtcPriceUsd.HasValue || fiatRates is null || !IsBtcLeveragedPosition(leveraged))
+            return leveraged.CurrentPrice;
+
+        if (leveraged.CurrencyCode == FiatCurrency.Usd.Code)
+            return customBtcPriceUsd.Value;
+
+        return fiatRates.TryGetValue(leveraged.CurrencyCode, out var rate) && rate > 0
+            ? customBtcPriceUsd.Value * rate
+            : leveraged.CurrentPrice;
+    }
+
+    private static bool IsBtcLeveragedPosition(LeveragedPositionDetails leveraged)
+    {
+        return leveraged.CollateralAssetType == LeveragedPositionCollateralAssetType.Btc
+            || (leveraged.Symbol is not null && leveraged.Symbol.StartsWith("BTC", StringComparison.OrdinalIgnoreCase));
     }
 
     private static AssetDTO MapToDto(AssetEntity entity)
