@@ -290,7 +290,20 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
                 symbol: "ETH"))
             .Build();
 
+        var legacyBtcPosition = AssetBuilder.AnAsset()
+            .WithName("Legacy BTC Leverage (no symbol)")
+            .WithDetails(new LeveragedPositionDetails(
+                collateral: 1_000m,
+                entryPrice: 50_000m,
+                leverage: 2m,
+                liquidationPrice: 25_000m,
+                currentPrice: 60_000m,
+                currencyCode: "USD",
+                symbol: null))
+            .Build();
+
         await _assetRepository.SaveAsync(ethPosition);
+        await _assetRepository.SaveAsync(legacyBtcPosition);
 
         try
         {
@@ -309,11 +322,13 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
                 .Build().Details;
 
             var ethDetails = (LeveragedPositionDetails)ethPosition.Details;
+            var legacyBtcDetails = (LeveragedPositionDetails)legacyBtcPosition.Details;
 
             var expectedBtcPnl = btcDetails.CalculatePnL(simulatedBtcPriceUsd);
             var expectedFiatBtcPnl = fiatBtcDetails.CalculatePnL(simulatedBtcPriceUsd);
+            var expectedLegacyBtcPnl = legacyBtcDetails.CalculatePnL(simulatedBtcPriceUsd);
             var expectedEthPnl = ethDetails.CalculatePnL(3_300m); // Unchanged by BTC simulation
-            var expectedTotal = expectedBtcPnl + expectedFiatBtcPnl + expectedEthPnl;
+            var expectedTotal = expectedBtcPnl + expectedFiatBtcPnl + expectedLegacyBtcPnl + expectedEthPnl;
 
             var result = await _handler.HandleAsync(new GetAssetSummaryQuery
             {
@@ -326,6 +341,7 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
             var expectedSats =
                 (long)((expectedBtcPnl / simulatedBtcPriceUsd) * 100_000_000m) +
                 (long)((expectedFiatBtcPnl / simulatedBtcPriceUsd) * 100_000_000m) +
+                (long)((expectedLegacyBtcPnl / simulatedBtcPriceUsd) * 100_000_000m) +
                 (long)((expectedEthPnl / simulatedBtcPriceUsd) * 100_000_000m);
 
             Assert.Multiple(() =>
@@ -338,6 +354,7 @@ public class GetAssetSummaryHandlerTests : DatabaseTest
         finally
         {
             await _assetRepository.DeleteAsync(ethPosition);
+            await _assetRepository.DeleteAsync(legacyBtcPosition);
         }
     }
 

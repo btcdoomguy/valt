@@ -252,7 +252,8 @@ internal sealed class AssetQueries : IAssetQueries
     private static bool IsBtcLeveragedPosition(LeveragedPositionDetails leveraged)
     {
         return leveraged.CollateralAssetType == LeveragedPositionCollateralAssetType.Btc
-            || (leveraged.Symbol is not null && leveraged.Symbol.StartsWith("BTC", StringComparison.OrdinalIgnoreCase));
+            || string.IsNullOrWhiteSpace(leveraged.Symbol)
+            || leveraged.Symbol.StartsWith("BTC", StringComparison.OrdinalIgnoreCase);
     }
 
     private static AssetDTO MapToDto(AssetEntity entity)
