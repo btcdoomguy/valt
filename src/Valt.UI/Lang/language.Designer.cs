@@ -6959,5 +6959,14 @@ namespace Valt.UI.Lang {
                 return ResourceManager.GetString("Assets_LP_FetchError", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updating....
+        /// </summary>
+        public static string Assets_Updating {
+            get {
+                return ResourceManager.GetString("Assets_Updating", resourceCulture);
+            }
+        }
     }
 }

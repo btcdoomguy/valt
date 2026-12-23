@@ -3458,4 +3458,7 @@
     <data name="Assets_LP_FetchError" xml:space="preserve">
         <value>No se pudo obtener la posición. Verifique red, protocolo e ID del NFT.</value>
     </data>
+    <data name="Assets_Updating" xml:space="preserve">
+        <value>Actualizando...</value>
+    </data>
 </root>

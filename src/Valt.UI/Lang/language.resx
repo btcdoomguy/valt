@@ -3461,4 +3461,7 @@
     <data name="Assets_LP_FetchError" xml:space="preserve">
         <value>Could not fetch pool position. Verify network, protocol, and NFT ID.</value>
     </data>
+    <data name="Assets_Updating" xml:space="preserve">
+        <value>Updating...</value>
+    </data>
 </root>
