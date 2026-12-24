@@ -29,37 +29,16 @@ public class SpendingEvolutionQueries : ISpendingEvolutionQueries
 
     public async Task<SpendingEvolutionDataDto> GetSpendingEvolutionAsync(GetSpendingEvolutionQuery query)
     {
-        // Load accounts
-        var allAccountsList = _localDatabase.GetAccounts().FindAll().ToList();
-        var selectedAccountIds = query.AccountIds.Length > 0
-            ? query.AccountIds.Select(id => new ObjectId(id)).ToHashSet()
-            : allAccountsList.Select(a => a.Id).ToHashSet();
-
-        var accountDict = allAccountsList.Where(a => selectedAccountIds.Contains(a.Id)).ToDictionary(a => a.Id);
-
-        HashSet<ObjectId>? selectedCategoryIds = query.CategoryIds.Length > 0
-            ? query.CategoryIds.Select(id => new ObjectId(id)).ToHashSet()
-            : null;
-
-        // Get primary currency
+        var (accountDict, selectedAccountIds, isFiltered) = SpendingQueryHelper.LoadSelectedAccounts(_localDatabase, query.AccountIds);
         var primaryCurrency = _currencySettings.MainFiatCurrency;
 
-        var provider = await _reportDataProviderFactory.CreateAsync();
-
-        // Build transaction query with LiteDB-side filtering
-        var transactionQuery = _localDatabase.GetTransactions().Query();
-
-        // Filter by date range
-        var fromDate = query.From.ToValtDateTime();
-        var toDate = query.To.ToValtDateTime();
-        transactionQuery = transactionQuery.Where(x => x.Date >= fromDate && x.Date <= toDate);
-
-        // Excluded transactions never count toward spending evolution.
-        // WARNING: never negate the bool here (e.g. "!" operator) — LiteDB's
-        // LinqExpressionVisitor translates bool negation to ($.excl = false), and legacy
-        // documents lacking the excl field read as NULL, so NULL = false silently drops them.
-        // "!=" keeps missing (NULL != true) and explicit-false rows while dropping only excl: true.
-        transactionQuery = transactionQuery.Where(x => x.IsExcluded != true);
+        var transactionQuery = SpendingQueryHelper.BuildFilteredTransactionQuery(
+            _localDatabase,
+            query.From,
+            query.To,
+            query.CategoryIds,
+            selectedAccountIds,
+            isFiltered);
 
         // Include all debit transactions (spending): fiat expenses OR bitcoin expenses with auto-calculated sats
         transactionQuery = transactionQuery.Where(x =>
@@ -69,8 +48,20 @@ public class SpendingEvolutionQueries : ISpendingEvolutionQueries
         // Execute query - load filtered results into memory
         var transactions = transactionQuery.ToList();
 
-        // Aggregate by month (filtering by account and category in memory)
-        var monthlyData = AggregateBySum(transactions, accountDict, selectedCategoryIds, primaryCurrency, provider);
+        // Only load ReportDataProvider when at least one matched fiat-debit transaction requires FX conversion
+        var needsConversion = transactions.Any(t =>
+            t.FromFiatAmount.HasValue &&
+            t.FromFiatAmount.Value < 0 &&
+            accountDict.TryGetValue(t.FromAccountId, out var acc) &&
+            !string.IsNullOrEmpty(acc.Currency) &&
+            acc.Currency != primaryCurrency);
+
+        IReportDataProvider? provider = needsConversion
+            ? await _reportDataProviderFactory.CreateAsync()
+            : null;
+
+        // Aggregate by month
+        var monthlyData = AggregateBySum(transactions, accountDict, primaryCurrency, provider);
 
         // Sort by year and month ascending
         var sortedMonths = monthlyData
@@ -96,18 +87,14 @@ public class SpendingEvolutionQueries : ISpendingEvolutionQueries
     private static Dictionary<(int Year, int Month), (decimal FiatTotal, long SatsTotal, int TransactionCount)> AggregateBySum(
         List<TransactionEntity> transactions,
         Dictionary<ObjectId, AccountEntity> accountDict,
-        HashSet<ObjectId>? selectedCategoryIds,
         string primaryCurrency,
-        IReportDataProvider provider)
+        IReportDataProvider? provider)
     {
         var monthlyData = new Dictionary<(int Year, int Month), (decimal FiatTotal, long SatsTotal, int TransactionCount)>();
 
         foreach (var transaction in transactions)
         {
             if (!accountDict.TryGetValue(transaction.FromAccountId, out var account))
-                continue;
-
-            if (selectedCategoryIds is not null && !selectedCategoryIds.Contains(transaction.CategoryId))
                 continue;
 
             var yearMonth = (transaction.Date.Year, transaction.Date.Month);
@@ -124,7 +111,7 @@ public class SpendingEvolutionQueries : ISpendingEvolutionQueries
             {
                 var absoluteFiat = Math.Abs(transaction.FromFiatAmount.Value);
                 var transactionDate = DateOnly.FromDateTime(transaction.Date.ToUniversalTime());
-                var convertedFiat = ConvertToPrimaryCurrency(absoluteFiat, account.Currency, transactionDate, primaryCurrency, provider);
+                var convertedFiat = SpendingQueryHelper.ConvertToPrimaryCurrency(absoluteFiat, account.Currency, transactionDate, primaryCurrency, provider);
                 current.FiatTotal += convertedFiat;
             }
 
@@ -140,21 +127,5 @@ public class SpendingEvolutionQueries : ISpendingEvolutionQueries
         }
 
         return monthlyData;
-    }
-
-    private static decimal ConvertToPrimaryCurrency(decimal amount, string? sourceCurrency, DateOnly date, string targetCurrency, IReportDataProvider provider)
-    {
-        if (string.IsNullOrEmpty(sourceCurrency) || sourceCurrency == targetCurrency)
-            return amount;
-
-        try
-        {
-            return HistoricalRateConverter.ConvertToFiat(amount, sourceCurrency, targetCurrency, date, provider);
-        }
-        catch
-        {
-            // If conversion fails, return original amount
-            return amount;
-        }
     }
 }

@@ -61,7 +61,7 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
 
         try
         {
-            var allAssets = await _assetRepository.GetAllAsync();
+            var allAssets = await _assetRepository.GetActiveUnsoldAsync();
             var assetsToUpdate = allAssets
                 .Where(ShouldUpdatePrice)
                 .ToList();
@@ -75,6 +75,7 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
             _logger.LogInformation("[AssetPriceUpdaterJob] Found {Count} assets to update", assetsToUpdate.Count);
 
             var updatedCount = 0;
+            var lastRequestByProvider = new Dictionary<string, DateTime>(StringComparer.Ordinal);
             foreach (var asset in assetsToUpdate)
             {
                 if (stoppingToken.IsCancellationRequested)
@@ -85,21 +86,16 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
                     if (_liquidityPoolStateFetcher is null)
                         continue;
 
+                    var lpProviderKey = $"LP:{lp.Protocol}:{lp.Network}";
+                    await WaitForRateLimitAsync(lastRequestByProvider, lpProviderKey, stoppingToken);
+
                     try
                     {
                         var snapshot = await _liquidityPoolStateFetcher.FetchPositionStateAsync(
                             lp.Network, lp.Protocol, lp.PositionTokenId, lp.CustomRpcUrl, stoppingToken);
                         if (snapshot is not null)
                         {
-                            var updated = lp.WithUpdatedPoolState(
-                                snapshot.Token0Symbol, snapshot.Token1Symbol, snapshot.Token0Address, snapshot.Token1Address,
-                                snapshot.Token0Decimals, snapshot.Token1Decimals, snapshot.FeeTierBps,
-                                snapshot.TickLower, snapshot.TickUpper, snapshot.CurrentTick,
-                                snapshot.PriceLower, snapshot.PriceUpper, snapshot.CurrentPrice,
-                                snapshot.InvertPriceDisplay, snapshot.LiquidityRaw,
-                                snapshot.Token0Amount, snapshot.Token1Amount,
-                                snapshot.UncollectedFees0, snapshot.UncollectedFees1,
-                                snapshot.Token0PriceUsd, snapshot.Token1PriceUsd);
+                            var updated = snapshot.ApplyTo(lp);
 
                             asset.UpdateLiquidityPoolState(updated);
                             await _assetRepository.SaveAsync(asset);
@@ -117,13 +113,15 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
                             asset.Name.Value, lp.PositionTokenId);
                     }
 
-                    await Task.Delay(DelayBetweenRequests, stoppingToken);
                     continue;
                 }
 
                 var (priceSource, symbol, currencyCode) = GetPriceInfo(asset);
                 if (priceSource == AssetPriceSource.Manual || string.IsNullOrWhiteSpace(symbol))
                     continue;
+
+                var priceProviderKey = $"Price:{priceSource}";
+                await WaitForRateLimitAsync(lastRequestByProvider, priceProviderKey, stoppingToken);
 
                 try
                 {
@@ -151,9 +149,6 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
                         "[AssetPriceUpdaterJob] Error updating price for {AssetName} ({Symbol})",
                         asset.Name.Value, symbol);
                 }
-
-                // Add delay between requests to avoid rate limiting
-                await Task.Delay(DelayBetweenRequests, stoppingToken);
             }
 
             if (updatedCount > 0)
@@ -166,6 +161,21 @@ internal sealed class AssetPriceUpdaterJob : IBackgroundJob
         {
             _logger.LogError(ex, "[AssetPriceUpdaterJob] Error during execution");
         }
+    }
+
+    private static async Task WaitForRateLimitAsync(
+        Dictionary<string, DateTime> lastRequestByProvider,
+        string providerKey,
+        CancellationToken stoppingToken)
+    {
+        if (lastRequestByProvider.TryGetValue(providerKey, out var lastRequest))
+        {
+            var elapsed = DateTime.UtcNow - lastRequest;
+            if (elapsed < DelayBetweenRequests)
+                await Task.Delay(DelayBetweenRequests - elapsed, stoppingToken);
+        }
+
+        lastRequestByProvider[providerKey] = DateTime.UtcNow;
     }
 
     private static bool ShouldUpdatePrice(Asset asset)

@@ -1,4 +1,5 @@
 using LiteDB;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Valt.Core.Common;
 using Valt.Core.Kernel.Abstractions.Time;
@@ -13,16 +14,22 @@ internal class MonthlyTotalsReport : IMonthlyTotalsReport
 {
     private readonly IClock _clock;
     private readonly ILogger<MonthlyTotalsReport> _logger;
-    private readonly ILocalDatabase _localDatabase;
+    private readonly IWealthSnapshotRepository _wealthSnapshotRepository;
 
-    public MonthlyTotalsReport(IClock clock, ILogger<MonthlyTotalsReport> logger, ILocalDatabase localDatabase)
+    [ActivatorUtilitiesConstructor]
+    public MonthlyTotalsReport(IClock clock, ILogger<MonthlyTotalsReport> logger, IWealthSnapshotRepository wealthSnapshotRepository)
     {
         _clock = clock;
         _logger = logger;
-        _localDatabase = localDatabase;
+        _wealthSnapshotRepository = wealthSnapshotRepository;
     }
 
-    public Task<MonthlyTotalsData> GetAsync(
+    internal MonthlyTotalsReport(IClock clock, ILogger<MonthlyTotalsReport> logger, ILocalDatabase localDatabase)
+        : this(clock, logger, new WealthSnapshotRepository(localDatabase))
+    {
+    }
+
+    public async Task<MonthlyTotalsData> GetAsync(
         DateOnly baseDate,
         DateOnlyRange displayRange,
         FiatCurrency currency,
@@ -38,29 +45,18 @@ internal class MonthlyTotalsReport : IMonthlyTotalsReport
         var currentDate = _clock.GetCurrentLocalDate();
         var maxDate = displayRangeEnd < currentDate ? displayRangeEnd : currentDate;
 
-        var calculator = new Calculator(currency, provider, provider.MinTransactionDate, maxDate, displayRange, excludedCategoryIds,
-            LoadSnapshots());
+        var snapshots = await _wealthSnapshotRepository.GetAllOrderedByDayAsync();
+        var calculator = new Calculator(currency, provider, provider.MinTransactionDate, maxDate, displayRange, excludedCategoryIds, snapshots);
 
         try
         {
-            return Task.FromResult(calculator.Calculate());
+            return calculator.Calculate();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while calculating monthly totals");
             throw;
         }
-    }
-
-    private List<WealthSnapshotEntity> LoadSnapshots()
-    {
-        if (!_localDatabase.HasDatabaseOpen)
-            return [];
-
-        return _localDatabase.GetWealthSnapshots()
-            .FindAll()
-            .OrderBy(x => x.SnapshotDay)
-            .ToList();
     }
 
     private class Calculator

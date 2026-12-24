@@ -43,6 +43,12 @@ internal sealed class AssetRepository : IAssetRepository
         return Task.FromResult(entities.Select(e => e.AsDomainObject()));
     }
 
+    public Task<IReadOnlyList<Asset>> GetActiveUnsoldAsync()
+    {
+        var entities = _localDatabase.GetAssets().Find(x => !x.IsSold);
+        return Task.FromResult<IReadOnlyList<Asset>>(entities.Select(e => e.AsDomainObject()).ToList());
+    }
+
     public Task<IEnumerable<Asset>> GetVisibleAsync()
     {
         var entities = _localDatabase.GetAssets().Find(x => x.Visible);

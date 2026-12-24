@@ -26,7 +26,7 @@ public class AllTimeHighReportTests : DatabaseTest
     private static IAssetQueries CreateEmptyAssetQueries()
     {
         var queries = Substitute.For<IAssetQueries>();
-        queries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>()));
+        queries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>()));
         return queries;
     }
 
@@ -253,7 +253,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: FiatCurrency.Usd.Code,
@@ -291,7 +291,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: FiatCurrency.Usd.Code,
@@ -371,7 +371,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: "SATS",

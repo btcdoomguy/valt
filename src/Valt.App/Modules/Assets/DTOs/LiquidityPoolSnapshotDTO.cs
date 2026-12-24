@@ -1,4 +1,5 @@
 using Valt.Core.Modules.Assets;
+using Valt.Core.Modules.Assets.Details;
 
 namespace Valt.App.Modules.Assets.DTOs;
 
@@ -32,4 +33,28 @@ public sealed record LiquidityPoolSnapshotDTO
     public required decimal UncollectedFeesUsd { get; init; }
     public required LiquidityPoolRangeStatus RangeStatus { get; init; }
     public required string SuggestedName { get; init; }
+
+    public LiquidityPoolDetails ApplyTo(LiquidityPoolDetails lp) =>
+        lp.WithUpdatedPoolState(
+            Token0Symbol,
+            Token1Symbol,
+            Token0Address,
+            Token1Address,
+            Token0Decimals,
+            Token1Decimals,
+            FeeTierBps,
+            TickLower,
+            TickUpper,
+            CurrentTick,
+            PriceLower,
+            PriceUpper,
+            CurrentPrice,
+            InvertPriceDisplay,
+            LiquidityRaw,
+            Token0Amount,
+            Token1Amount,
+            UncollectedFees0,
+            UncollectedFees1,
+            Token0PriceUsd,
+            Token1PriceUsd);
 }

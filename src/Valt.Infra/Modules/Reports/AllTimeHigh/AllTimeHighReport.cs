@@ -27,7 +27,7 @@ internal class AllTimeHighReport : IAllTimeHighReport
         // Discard the current day because rates are not closed yet
         var maxDate = _clock.GetCurrentLocalDate().AddDays(-1);
 
-        var assets = await _assetQueries.GetAllAsync();
+        var assets = await _assetQueries.GetNetWorthActiveAsync();
         var calculator = new Calculator(currency, provider, provider.MinTransactionDate, maxDate, assets);
 
         return await calculator.CalculateAsync();

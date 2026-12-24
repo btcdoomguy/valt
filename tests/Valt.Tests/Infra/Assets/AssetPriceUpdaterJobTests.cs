@@ -74,7 +74,7 @@ public class AssetPriceUpdaterJobTests
             .WithLastPriceUpdateAt(DateTime.UtcNow.AddMinutes(-10))
             .Build();
 
-        _assetRepository.GetAllAsync().Returns(new[] { activeAsset, soldAsset });
+        _assetRepository.GetActiveUnsoldAsync().Returns(new[] { activeAsset, soldAsset });
         _priceProviderSelector.GetPriceAsync(Arg.Any<AssetPriceSource>(), Arg.Any<string>(), Arg.Any<string>())
             .Returns(new AssetPriceResult(150m, "USD", DateTime.UtcNow));
 
@@ -100,7 +100,7 @@ public class AssetPriceUpdaterJobTests
             .WithLastPriceUpdateAt(DateTime.UtcNow.AddMinutes(-10))
             .Build();
 
-        _assetRepository.GetAllAsync().Returns(new[] { soldAsset });
+        _assetRepository.GetActiveUnsoldAsync().Returns(new[] { soldAsset });
 
         await _job.RunAsync(CancellationToken.None);
 

@@ -44,7 +44,7 @@ public class MonthlyTotalsChartData : ReportChartDataBase
             NameTextSize = 13,
             NamePadding = new LiveChartsCore.Drawing.Padding(0, 10),
             Labeler = FiatLabeler,
-            LabelsPaint = new SolidColorPaint(FiatLight) { SKTypeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Normal) },
+            LabelsPaint = new SolidColorPaint(FiatLight) { SKTypeface = ReportChartDataBase.InterTypeface },
             TextSize = 12,
             SeparatorsPaint = new SolidColorPaint(GridColor.WithAlpha(40)) { StrokeThickness = 1 },
             MinLimit = 0,
@@ -58,7 +58,7 @@ public class MonthlyTotalsChartData : ReportChartDataBase
             NameTextSize = 13,
             NamePadding = new LiveChartsCore.Drawing.Padding(0, 10),
             Labeler = BitcoinLabeler,
-            LabelsPaint = new SolidColorPaint(BtcLight) { SKTypeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Normal) },
+            LabelsPaint = new SolidColorPaint(BtcLight) { SKTypeface = ReportChartDataBase.InterTypeface },
             TextSize = 12,
             SeparatorsPaint = null, // Don't duplicate grid lines
             Position = AxisPosition.End,

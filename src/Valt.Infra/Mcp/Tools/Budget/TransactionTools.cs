@@ -47,7 +47,7 @@ public class TransactionTools
     /// Adds a fiat expense transaction.
     /// </summary>
     [McpServerTool, Description("Add a fiat expense transaction (money leaving a fiat account)")]
-    public static async Task<string> AddFiatExpense(
+    public static Task<string> AddFiatExpense(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -58,37 +58,28 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
-        var parsedDate = DateOnly.Parse(date);
-
-        var result = await dispatcher.DispatchAsync(new AddTransactionCommand
-        {
-            Date = parsedDate,
-            Name = name,
-            CategoryId = categoryId,
-            Notes = notes,
-            IsExcluded = excluded,
-            Details = new FiatTransactionDto
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new FiatTransactionDto
             {
                 FromAccountId = accountId,
                 Amount = amount,
                 IsCredit = false
-            }
-        });
-
-        if (result.IsFailure)
-        {
-            return $"Error: {result.Error?.Message ?? "Unknown error"}";
-        }
-
-        await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Expense transaction created with ID: {result.Value.TransactionId}";
+            },
+            "Expense transaction");
     }
 
     /// <summary>
     /// Adds a fiat income transaction.
     /// </summary>
     [McpServerTool, Description("Add a fiat income transaction (money entering a fiat account)")]
-    public static async Task<string> AddFiatIncome(
+    public static Task<string> AddFiatIncome(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -99,37 +90,28 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
-        var parsedDate = DateOnly.Parse(date);
-
-        var result = await dispatcher.DispatchAsync(new AddTransactionCommand
-        {
-            Date = parsedDate,
-            Name = name,
-            CategoryId = categoryId,
-            Notes = notes,
-            IsExcluded = excluded,
-            Details = new FiatTransactionDto
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new FiatTransactionDto
             {
                 FromAccountId = accountId,
                 Amount = amount,
                 IsCredit = true
-            }
-        });
-
-        if (result.IsFailure)
-        {
-            return $"Error: {result.Error?.Message ?? "Unknown error"}";
-        }
-
-        await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Income transaction created with ID: {result.Value.TransactionId}";
+            },
+            "Income transaction");
     }
 
     /// <summary>
     /// Adds a fiat to fiat transfer transaction.
     /// </summary>
     [McpServerTool, Description("Add a transfer between two fiat accounts")]
-    public static async Task<string> AddFiatToFiatTransfer(
+    public static Task<string> AddFiatToFiatTransfer(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -142,38 +124,29 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
-        var parsedDate = DateOnly.Parse(date);
-
-        var result = await dispatcher.DispatchAsync(new AddTransactionCommand
-        {
-            Date = parsedDate,
-            Name = name,
-            CategoryId = categoryId,
-            Notes = notes,
-            IsExcluded = excluded,
-            Details = new FiatToFiatTransferDto
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new FiatToFiatTransferDto
             {
                 FromAccountId = fromAccountId,
                 FromAmount = fromAmount,
                 ToAccountId = toAccountId,
                 ToAmount = toAmount
-            }
-        });
-
-        if (result.IsFailure)
-        {
-            return $"Error: {result.Error?.Message ?? "Unknown error"}";
-        }
-
-        await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Transfer transaction created with ID: {result.Value.TransactionId}";
+            },
+            "Transfer transaction");
     }
 
     /// <summary>
     /// Adds a Bitcoin expense transaction.
     /// </summary>
     [McpServerTool, Description("Add a Bitcoin expense transaction (sats leaving a BTC account)")]
-    public static async Task<string> AddBitcoinExpense(
+    public static Task<string> AddBitcoinExpense(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -184,37 +157,28 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
-        var parsedDate = DateOnly.Parse(date);
-
-        var result = await dispatcher.DispatchAsync(new AddTransactionCommand
-        {
-            Date = parsedDate,
-            Name = name,
-            CategoryId = categoryId,
-            Notes = notes,
-            IsExcluded = excluded,
-            Details = new BitcoinTransactionDto
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new BitcoinTransactionDto
             {
                 FromAccountId = accountId,
                 AmountSats = amountSats,
                 IsCredit = false
-            }
-        });
-
-        if (result.IsFailure)
-        {
-            return $"Error: {result.Error?.Message ?? "Unknown error"}";
-        }
-
-        await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Bitcoin expense transaction created with ID: {result.Value.TransactionId}";
+            },
+            "Bitcoin expense transaction");
     }
 
     /// <summary>
     /// Adds a Bitcoin income transaction.
     /// </summary>
     [McpServerTool, Description("Add a Bitcoin income transaction (sats entering a BTC account)")]
-    public static async Task<string> AddBitcoinIncome(
+    public static Task<string> AddBitcoinIncome(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -225,37 +189,28 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
-        var parsedDate = DateOnly.Parse(date);
-
-        var result = await dispatcher.DispatchAsync(new AddTransactionCommand
-        {
-            Date = parsedDate,
-            Name = name,
-            CategoryId = categoryId,
-            Notes = notes,
-            IsExcluded = excluded,
-            Details = new BitcoinTransactionDto
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new BitcoinTransactionDto
             {
                 FromAccountId = accountId,
                 AmountSats = amountSats,
                 IsCredit = true
-            }
-        });
-
-        if (result.IsFailure)
-        {
-            return $"Error: {result.Error?.Message ?? "Unknown error"}";
-        }
-
-        await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Bitcoin income transaction created with ID: {result.Value.TransactionId}";
+            },
+            "Bitcoin income transaction");
     }
 
     /// <summary>
     /// Adds a fiat to Bitcoin purchase transaction.
     /// </summary>
     [McpServerTool, Description("Add a Bitcoin purchase (fiat leaves, BTC enters)")]
-    public static async Task<string> AddBitcoinPurchase(
+    public static Task<string> AddBitcoinPurchase(
         ICommandDispatcher dispatcher,
         INotificationPublisher publisher,
         [Description("Transaction date (format: yyyy-MM-dd)")] string date,
@@ -268,6 +223,35 @@ public class TransactionTools
         [Description("Optional notes")] string? notes = null,
         [Description("Exclude from reports and goals (wealth transfers)")] bool excluded = false)
     {
+        return ExecuteAddTransactionAsync(
+            dispatcher,
+            publisher,
+            date,
+            name,
+            categoryId,
+            notes,
+            excluded,
+            new FiatToBitcoinTransferDto
+            {
+                FromAccountId = fiatAccountId,
+                FromFiatAmount = fiatAmount,
+                ToAccountId = btcAccountId,
+                ToSatsAmount = satsAmount
+            },
+            "Bitcoin purchase transaction");
+    }
+
+    private static async Task<string> ExecuteAddTransactionAsync(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        string date,
+        string name,
+        string categoryId,
+        string? notes,
+        bool excluded,
+        TransactionDetailsDto details,
+        string successLabel)
+    {
         var parsedDate = DateOnly.Parse(date);
 
         var result = await dispatcher.DispatchAsync(new AddTransactionCommand
@@ -277,13 +261,7 @@ public class TransactionTools
             CategoryId = categoryId,
             Notes = notes,
             IsExcluded = excluded,
-            Details = new FiatToBitcoinTransferDto
-            {
-                FromAccountId = fiatAccountId,
-                FromFiatAmount = fiatAmount,
-                ToAccountId = btcAccountId,
-                ToSatsAmount = satsAmount
-            }
+            Details = details
         });
 
         if (result.IsFailure)
@@ -292,7 +270,7 @@ public class TransactionTools
         }
 
         await publisher.PublishAsync(new McpDataChangedNotification());
-        return $"Bitcoin purchase transaction created with ID: {result.Value.TransactionId}";
+        return $"{successLabel} created with ID: {result.Value!.TransactionId}";
     }
 
     /// <summary>

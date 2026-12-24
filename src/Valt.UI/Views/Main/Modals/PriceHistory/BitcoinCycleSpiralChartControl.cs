@@ -50,6 +50,8 @@ public sealed class BitcoinCycleSpiralChartControl : Control
     private static readonly IPen LatestPointPen = new ImmutablePen(BtcDarkBrush, 1.5);
     private static readonly IPen HoverMarkerPen = new ImmutablePen(HalvingStrokeBrush, 2.0);
     private static readonly IPen TooltipBorderPen = new ImmutablePen(TooltipBorderBrush, 1.0);
+    private static readonly Typeface LabelTypeface = new(FontFamily.Default, FontStyle.Normal, FontWeight.Medium);
+    private static readonly Typeface BoldLabelTypeface = new(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
 
     private Size _cachedSize;
     private IReadOnlyList<SpiralDataPoint>? _cachedSource;
@@ -109,21 +111,19 @@ public sealed class BitcoinCycleSpiralChartControl : Control
 
         var center = new Point(Bounds.Width / 2.0, Bounds.Height / 2.0);
         var maxRadius = Math.Max(40.0, Math.Min(Bounds.Width, Bounds.Height) / 2.0 - 34.0);
-        var typeface = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.Medium);
-        var boldTypeface = new Typeface(FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
 
         EnsureGeometryCache(center, maxRadius);
 
         DrawConcentricLogRings(context, center, maxRadius);
         DrawRadialSpokesAndOuterTicks(context, center, maxRadius);
-        DrawCardinalYearLabels(context, center, maxRadius, boldTypeface);
-        DrawHorizontalPriceAxisAndRotatedLabels(context, center, maxRadius, typeface);
+        DrawCardinalYearLabels(context, center, maxRadius, BoldLabelTypeface);
+        DrawHorizontalPriceAxisAndRotatedLabels(context, center, maxRadius, LabelTypeface);
         DrawSpiralTrajectoryAndMilestones(context, center);
-        DrawLegend(context, typeface);
+        DrawLegend(context, LabelTypeface);
 
         if (_hoveredPoint is not null)
         {
-            DrawHoverOverlayAndTooltip(context, _hoveredPoint, typeface, boldTypeface);
+            DrawHoverOverlayAndTooltip(context, _hoveredPoint, LabelTypeface, BoldLabelTypeface);
         }
     }
 

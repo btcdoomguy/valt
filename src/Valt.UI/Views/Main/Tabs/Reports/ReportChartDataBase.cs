@@ -16,7 +16,7 @@ public abstract class ReportChartDataBase : IDisposable
     protected static readonly SKColor TextColor = SKColor.Parse("#a8a6a4");        // Text400
     protected static readonly SKColor LegendTextColor = SKColor.Parse("#eeebe8");  // Text200
     protected static readonly SKColor ChartBackground = SKColor.Parse("#333333");  // Background800
-    protected static readonly SKTypeface InterTypeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Normal);
+    internal static readonly SKTypeface InterTypeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Normal);
 
     public SolidColorPaint LegendTextPaint { get; } = new(LegendTextColor) { SKTypeface = InterTypeface };
     public SolidColorPaint TooltipTextPaint { get; } = new(TextColor) { SKTypeface = InterTypeface };

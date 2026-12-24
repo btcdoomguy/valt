@@ -1,8 +1,6 @@
 using Valt.App.Kernel;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Validation;
-using Valt.Core.Common;
-using Valt.Core.Common.Exceptions;
 using Valt.Core.Modules.Assets;
 using Valt.Core.Modules.Assets.Contracts;
 using Valt.Core.Modules.Assets.Details;
@@ -26,22 +24,12 @@ internal sealed class CreateBasicAssetHandler : ICommandHandler<CreateBasicAsset
         CreateBasicAssetCommand command,
         CancellationToken ct = default)
     {
-        var validation = _validator.Validate(command);
-        if (!validation.IsValid)
-            return Result<CreateBasicAssetResult>.Failure(
-                new Error("VALIDATION_FAILED", "Validation failed", validation.Errors));
+        if (AssetCommandHelper.Validate(_validator, command) is { } validationError)
+            return Result<CreateBasicAssetResult>.Failure(validationError);
 
-        // Validate currency
-        try
-        {
-            FiatCurrency.GetFromCode(command.CurrencyCode);
-        }
-        catch (InvalidCurrencyCodeException)
-        {
-            return Result<CreateBasicAssetResult>.Failure(
-                "INVALID_CURRENCY",
-                $"Invalid currency code: {command.CurrencyCode}");
-        }
+        var currencyResult = AssetCommandHelper.TryValidateCurrency(command.CurrencyCode);
+        if (currencyResult.IsFailure)
+            return Result<CreateBasicAssetResult>.Failure(currencyResult.Error!);
 
         var assetName = new AssetName(command.Name);
         var assetType = (AssetTypes)command.AssetType;
@@ -57,9 +45,7 @@ internal sealed class CreateBasicAssetHandler : ICommandHandler<CreateBasicAsset
             acquisitionDate: command.AcquisitionDate,
             acquisitionPrice: command.AcquisitionPrice);
 
-        var icon = string.IsNullOrWhiteSpace(command.Icon)
-            ? Icon.Empty
-            : Icon.RestoreFromId(command.Icon);
+        var icon = AssetCommandHelper.ResolveIcon(command.Icon);
 
         var asset = Asset.New(
             assetName,

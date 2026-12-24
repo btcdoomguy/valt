@@ -53,7 +53,7 @@ internal sealed class CreateLiquidityPoolValidator : IValidator<CreateLiquidityP
 
         if (Enum.IsDefined(protocol) && Enum.IsDefined(network))
         {
-            var compatibilityError = ValidateProtocolNetwork(protocol, network);
+            var compatibilityError = LiquidityPoolSupportMatrix.GetUnsupportedMessage(protocol, network);
             if (compatibilityError is not null)
                 builder.AddError($"{prefix}Network", compatibilityError);
         }
@@ -85,27 +85,5 @@ internal sealed class CreateLiquidityPoolValidator : IValidator<CreateLiquidityP
 
         if (realizedFeesValue < 0)
             builder.AddError($"{prefix}RealizedFeesValue", "Realized fees value cannot be negative.");
-    }
-
-    private static string? ValidateProtocolNetwork(LiquidityPoolProtocol protocol, LiquidityPoolNetwork network)
-    {
-        return protocol switch
-        {
-            LiquidityPoolProtocol.UniswapV3 when network is not (LiquidityPoolNetwork.Base or LiquidityPoolNetwork.Ethereum or LiquidityPoolNetwork.Arbitrum or LiquidityPoolNetwork.Polygon or LiquidityPoolNetwork.Optimism)
-                => "Uniswap V3 is only supported on Base, Ethereum, Arbitrum, Polygon, and Optimism.",
-            LiquidityPoolProtocol.SushiSwapV3 when network is not (LiquidityPoolNetwork.Base or LiquidityPoolNetwork.Ethereum or LiquidityPoolNetwork.Arbitrum or LiquidityPoolNetwork.Polygon or LiquidityPoolNetwork.Optimism)
-                => "SushiSwap V3 is only supported on Base, Ethereum, Arbitrum, Polygon, and Optimism.",
-            LiquidityPoolProtocol.UniswapV4 when network is not (LiquidityPoolNetwork.Base or LiquidityPoolNetwork.Ethereum or LiquidityPoolNetwork.Arbitrum)
-                => "Uniswap V4 is only supported on Base, Ethereum, and Arbitrum.",
-            LiquidityPoolProtocol.PancakeSwapV3 when network is not (LiquidityPoolNetwork.Base or LiquidityPoolNetwork.Ethereum or LiquidityPoolNetwork.Arbitrum)
-                => "PancakeSwap V3 is only supported on Base, Ethereum, and Arbitrum.",
-            LiquidityPoolProtocol.AerodromeSlipstream when network != LiquidityPoolNetwork.Base
-                => "Aerodrome Slipstream is only supported on Base.",
-            LiquidityPoolProtocol.VelodromeSlipstream when network != LiquidityPoolNetwork.Optimism
-                => "Velodrome Slipstream is only supported on Optimism.",
-            LiquidityPoolProtocol.HyperSwapV3 when network != LiquidityPoolNetwork.HyperEvm
-                => "HyperSwap V3 is only supported on HyperEVM.",
-            _ => null
-        };
     }
 }
