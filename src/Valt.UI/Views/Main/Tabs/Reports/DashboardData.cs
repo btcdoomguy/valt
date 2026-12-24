@@ -5,9 +5,11 @@ using LiveChartsCore.Kernel;
 
 namespace Valt.UI.Views.Main.Tabs.Reports;
 
-public record DashboardData(string Title, ObservableCollection<RowItem> Rows, ICommand? ConfigureCommand = null, string? Icon = null, bool IsStale = false)
+public record DashboardData(string Title, ObservableCollection<RowItem> Rows, ICommand? ConfigureCommand = null, string? Icon = null, bool IsStale = false, string? FooterNote = null)
 {
     public bool HasConfiguration => ConfigureCommand is not null;
+
+    public bool HasFooterNote => !string.IsNullOrWhiteSpace(FooterNote);
 
     public int RowSpan => Rows.Count(r => !r.IsSeparator) switch
     {

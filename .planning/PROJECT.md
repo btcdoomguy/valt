@@ -106,16 +106,14 @@ None — all milestones through v0.11 shipped. The next milestone will be scoped
 - **Phase 56 complete** (2026-11-24) — Bitcoin 4-Year Cycle Spiral Chart in Price History: added `BitcoinCycleSpiralCalculator` (1,461-day polar angle mapping from `2009-01-01`, 10-decade $\log_{10}$ radial scaling from `$0.001` to `$1M`, halving milestone detection, and nearest-point hit-testing), `BitcoinCycleSpiralChartControl` custom Avalonia `Control` (concentric log10 price rings, 8 radial spokes, cardinal year labels, $+90^\circ$ rotated price labels, Bitcoin-orange spiral trajectory, halving markers, legend, and clamped hover tooltip), `PriceHistoryViewModel`/`PriceHistoryView.axaml` segmented mode toggle (`Line Chart (5Y)` vs `4-Year Cycle Spiral`), trilingual localization (`en-US`, `pt-BR`, `es`), and 10 NUnit unit tests. 1/1 plans, 1958 tests green.
 - **Phase 57 complete** (2026-11-30) — UI Look & Feel Overhaul (v0.14): added 1px `Background400Brush` outer window/modal border framing (`Border.modal-container`) and upgraded `CustomTitleBar` to 34px with a 1px bottom divider and semantic hover buttons; established `Border.card`, `Button.secondary`, `Geist`/`GeistMono` control and `DataGrid` typography, and bordered pill `DateCalendarSelector`; added Material Design icons to `MainView` menus, tab action buttons (`TransactionListView`, `ReportsView`, `AvgPriceView`, `AssetsView`), and dialog action buttons across `ValtMessageBox` and all 36 modal windows; modernized the Transactions tab 3-column layout (`280px` / `*` / `340px`, elevated Total Wealth card, unified Accounts header bar, 2-row `AccountItemControl`, 56px center toolbar, 44px Month/Year right pill); and upgraded Reports tab data presentation (340px `DashboardDataUserControl` KPI cards, integrated simulation/Category Filter bar, `Border.card` chart containers, and `GeistMono` right-aligned `MonthlyTotalsGrid`). 4/4 plans, 1972 tests green.
 
-## Current Milestone: v0.9 Goal Transparency — Transaction Breakdown
+## Current Milestone: v0.18 Reports Live-Price & Data Freshness
 
-**Goal:** Let users see exactly which transactions feed into any goal's total calculation, for deeper analysis and trust in the numbers.
+**Goal:** Ensure Reports tab summary KPI panels reflect live prices without degrading application performance, and clearly label all reports, charts, and indicators that rely on last-closed-day or cached daily prices.
 
 **Target features:**
-- "View summary" right-click context menu item on every goal entry in the Goals section (all goal types)
-- Modal window with a read-only grid of all contributing transactions: date, description, account, category, amount (fiat + sats), plus a running total column
-- Goal-progress strategies expose their contributing transactions through a new App-layer query
-- MCP tool for AI assistants to query contributing transactions per goal
-- Localization in all 3 languages (en, pt-BR, es)
+- Update All Time High, Statistics, and Burn Rate summary KPI panels to incorporate live BTC/fiat prices (`RatesState` / `AccountsTotalState`) for today's values
+- Implement a performance-safe refresh strategy: tab-visibility-gated + debounced live-price updates, immediate stale-on-activate refresh, and lightweight today-only/incremental calculations instead of rebuilding full `ReportDataProvider` history on 30s ticks
+- Add a clear, localized `* based on prices from last day` indicator across all Reports panels, charts, and Market Indicators that use last-closed-day or cached daily data
 
 ## Next Milestone Goals
 

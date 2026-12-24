@@ -1,5 +1,6 @@
 using System.Globalization;
 using LiteDB;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Valt.Core.Common;
 using Valt.Core.Kernel.Abstractions.Time;
@@ -14,50 +15,45 @@ internal class WealthOverviewReport : IWealthOverviewReport
     private const int MaxDataPoints = 12;
     private readonly IClock _clock;
     private readonly ILogger<WealthOverviewReport> _logger;
-    private readonly ILocalDatabase _localDatabase;
+    private readonly IWealthSnapshotRepository _wealthSnapshotRepository;
 
-    public WealthOverviewReport(IClock clock, ILogger<WealthOverviewReport> logger, ILocalDatabase localDatabase)
+    [ActivatorUtilitiesConstructor]
+    public WealthOverviewReport(IClock clock, ILogger<WealthOverviewReport> logger, IWealthSnapshotRepository wealthSnapshotRepository)
     {
         _clock = clock;
         _logger = logger;
-        _localDatabase = localDatabase;
+        _wealthSnapshotRepository = wealthSnapshotRepository;
     }
 
-    public Task<WealthOverviewData> GetAsync(WealthOverviewPeriod period, FiatCurrency currency, IReportDataProvider provider, int maxDataPoints = MaxDataPoints)
+    internal WealthOverviewReport(IClock clock, ILogger<WealthOverviewReport> logger, ILocalDatabase localDatabase)
+        : this(clock, logger, new WealthSnapshotRepository(localDatabase))
+    {
+    }
+
+    public async Task<WealthOverviewData> GetAsync(WealthOverviewPeriod period, FiatCurrency currency, IReportDataProvider provider, int maxDataPoints = MaxDataPoints)
     {
         if (provider.AllTransactions.Count == 0)
         {
-            return Task.FromResult(new WealthOverviewData
+            return new WealthOverviewData
             {
                 MainCurrency = currency,
                 Period = period,
                 Items = Array.Empty<WealthOverviewData.Item>()
-            });
+            };
         }
 
-        var calculator = new Calculator(currency, provider, _clock.GetCurrentLocalDate(), period, maxDataPoints,
-            LoadSnapshots());
+        var snapshots = await _wealthSnapshotRepository.GetAllOrderedByDayAsync();
+        var calculator = new Calculator(currency, provider, _clock.GetCurrentLocalDate(), period, maxDataPoints, snapshots);
 
         try
         {
-            return Task.FromResult(calculator.Calculate());
+            return calculator.Calculate();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while calculating wealth overview");
             throw;
         }
-    }
-
-    private List<WealthSnapshotEntity> LoadSnapshots()
-    {
-        if (!_localDatabase.HasDatabaseOpen)
-            return [];
-
-        return _localDatabase.GetWealthSnapshots()
-            .FindAll()
-            .OrderBy(x => x.SnapshotDay)
-            .ToList();
     }
 
     private class Calculator

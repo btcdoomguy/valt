@@ -52,44 +52,31 @@ public class FixedVsVariableQueries : IFixedVsVariableQueries
             .ToHashSet();
 
         // Load accounts and apply optional account filter
-        var allAccountsList = _localDatabase.GetAccounts().FindAll().ToList();
-        var selectedAccountIds = query.AccountIds.Length > 0
-            ? query.AccountIds.Select(id => new ObjectId(id)).ToList()
-            : allAccountsList.Select(a => a.Id).ToList();
-        var accountDict = allAccountsList.Where(a => selectedAccountIds.Contains(a.Id)).ToDictionary(a => a.Id);
+        var (accountDict, selectedAccountIds, isFiltered) = SpendingQueryHelper.LoadSelectedAccounts(_localDatabase, query.AccountIds);
 
-        var provider = await _reportDataProviderFactory.CreateAsync();
-
-        // Build transaction query with LiteDB-side filtering (mirrors SpendingEvolutionQueries)
-        var transactionQuery = _localDatabase.GetTransactions().Query();
-
-        var fromDate = query.From.ToValtDateTime();
-        var toDate = query.To.ToValtDateTime();
-        transactionQuery = transactionQuery.Where(x => x.Date >= fromDate && x.Date <= toDate);
-
-        // Excluded transactions never count toward the fixed/variable split.
-        // WARNING: never negate the bool here (e.g. "!" operator) — LiteDB's
-        // LinqExpressionVisitor translates bool negation to ($.excl = false), and legacy
-        // documents lacking the excl field read as NULL, so NULL = false silently drops them.
-        // "!=" keeps missing (NULL != true) and explicit-false rows while dropping only excl: true.
-        transactionQuery = transactionQuery.Where(x => x.IsExcluded != true);
-
-        if (query.CategoryIds.Length > 0)
-        {
-            var categoryObjectIds = query.CategoryIds.Select(id => new ObjectId(id)).ToList();
-            transactionQuery = transactionQuery.Where(x => categoryObjectIds.Contains(x.CategoryId));
-        }
-
-        if (selectedAccountIds.Count < allAccountsList.Count)
-        {
-            transactionQuery = transactionQuery.Where(x => selectedAccountIds.Contains(x.FromAccountId));
-        }
+        var transactionQuery = SpendingQueryHelper.BuildFilteredTransactionQuery(
+            _localDatabase,
+            query.From,
+            query.To,
+            query.CategoryIds,
+            selectedAccountIds,
+            isFiltered);
 
         transactionQuery = transactionQuery.Where(x =>
             (x.Type == TransactionEntityType.Fiat && x.FromFiatAmount.HasValue && x.FromFiatAmount.Value < 0) ||
             (x.Type == TransactionEntityType.Bitcoin && x.FromSatAmount.HasValue && x.FromSatAmount.Value < 0));
 
         var transactions = transactionQuery.ToList();
+
+        // Only load ReportDataProvider when at least one transaction requires FX conversion
+        var needsConversion = transactions.Any(t =>
+            accountDict.TryGetValue(t.FromAccountId, out var acc) &&
+            ((t.FromFiatAmount.HasValue && !string.IsNullOrEmpty(acc.Currency) && acc.Currency != primaryCurrency) ||
+             (!t.FromFiatAmount.HasValue && t.FromSatAmount.HasValue)));
+
+        IReportDataProvider? provider = needsConversion
+            ? await _reportDataProviderFactory.CreateAsync()
+            : null;
 
         // Aggregate per month, splitting fixed vs variable
         var monthlyData = AggregateByMonth(transactions, accountDict, paidTransactionIds, primaryCurrency, provider);
@@ -126,7 +113,7 @@ public class FixedVsVariableQueries : IFixedVsVariableQueries
         Dictionary<ObjectId, AccountEntity> accountDict,
         HashSet<ObjectId> paidTransactionIds,
         string primaryCurrency,
-        IReportDataProvider provider)
+        IReportDataProvider? provider)
     {
         var monthlyData = new Dictionary<(int Year, int Month), (decimal FixedTotal, decimal VariableTotal)>();
 
@@ -163,7 +150,7 @@ public class FixedVsVariableQueries : IFixedVsVariableQueries
             }
 
             var transactionDate = DateOnly.FromDateTime(transaction.Date.ToUniversalTime());
-            var converted = ConvertToPrimaryCurrency(amount, sourceCurrency, transactionDate, primaryCurrency, provider);
+            var converted = SpendingQueryHelper.ConvertToPrimaryCurrency(amount, sourceCurrency, transactionDate, primaryCurrency, provider);
 
             if (paidTransactionIds.Contains(transaction.Id))
             {
@@ -178,20 +165,5 @@ public class FixedVsVariableQueries : IFixedVsVariableQueries
         }
 
         return monthlyData;
-    }
-
-    private static decimal ConvertToPrimaryCurrency(decimal amount, string? sourceCurrency, DateOnly date, string targetCurrency, IReportDataProvider provider)
-    {
-        if (string.IsNullOrEmpty(sourceCurrency) || sourceCurrency == targetCurrency)
-            return amount;
-
-        try
-        {
-            return HistoricalRateConverter.ConvertToFiat(amount, sourceCurrency, targetCurrency, date, provider);
-        }
-        catch
-        {
-            return amount;
-        }
     }
 }

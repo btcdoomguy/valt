@@ -14,6 +14,8 @@
 - ✅ **v0.14 UI Look & Feel Overhaul** — Phase 57 (completed 2026-11-30)
 - ✅ **v0.15 New Database Onboarding Wizard** — Phase 58 (executed 2026-12-09)
 - ✅ **v0.16 Smart Liquidity Pool Assets** — Phase 59 (shipped 2026-12-18)
+- ✅ **v0.17 Multi-DEX Liquidity Pool Support** — Phases 60–61 (shipped 2026-12-22)
+- 🚧 **v0.18 Reports Live-Price & Data Freshness** — Phases 62–63 (in progress)
 
 ## Phases
 
@@ -580,5 +582,51 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
 
 </details>
 
+### 🚧 v0.18 Reports Live-Price & Data Freshness (Phases 62–63)
+
+- [x] **Phase 62: Live-Price KPI Panels & Performance-Safe Refresh Strategy** — 4/4 plans — completed 2026-12-22
+- [x] **Phase 63: Last-Closed-Day UI Disclaimers & Localization** — 2/2 plans — completed 2026-12-22
+
+### Phase 62: Live-Price KPI Panels & Performance-Safe Refresh Strategy
+
+**Goal**: Summary KPI panels in the Reports tab (All Time High, Statistics, Burn Rate) stay up-to-date with live BTC/fiat prices without causing UI lag or redundant historical recalculations on 30-second rate ticks.
+**Depends on**: Nothing (first v0.18 phase)
+**Requirements**: LIVE-01, LIVE-02, LIVE-03, PERF-01, PERF-02, PERF-03
+**Success Criteria** (what must be TRUE):
+
+  1. All Time High panel (`AllTimeHighReport`) reflects today's live wealth (`AccountsTotalState.CurrentWealth` / live `RatesState`) for ATH, days under water, and drawdown
+  2. Statistics panel (`StatisticsReport`) reflects live BTC/fiat prices for today's / current-month metrics
+  3. Burn Rate panel (`BurnRatePanelViewModel` / `GetBurnRateQuery`) reflects live BTC/fiat prices for today's spending and runway calculations
+  4. `ReportsViewModel` gates live-price panel refreshes on Reports tab visibility (marking stale when inactive and refreshing immediately upon activation) and debounces `RatesState` property changes
+  5. Live-price panel refreshes use lightweight today-only / cached-baseline calculations rather than rebuilding full `ReportDataProvider` history or redrawing all historical charts on every 30s tick
+  6. Unit and integration tests cover live-price overrides and refresh gating/debouncing, and `dotnet test` passes
+
+**Plans**: 4 plans
+**Wave 1**
+- [ ] 62-01-PLAN.md — AllTimeHigh O(1) live-wealth override (`ApplyLiveWealth`, `PostAthMinValue`, unit tests) (LIVE-01, PERF-03)
+- [ ] 62-02-PLAN.md — Statistics O(1) live-wealth coverage (`WithCurrentWealth`, unit tests) (LIVE-02, PERF-03)
+- [ ] 62-03-PLAN.md — BurnRate live-rate decorator (`LiveRateReportDataProvider`), `RunwayMonths`, and `System.Threading.Lock` baseline cache (LIVE-03, PERF-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 62-04-PLAN.md — `BurnRatePanelViewModel` live-rate & runway UI + `ReportsViewModel` tab gating (PERF-01), 200ms debounce (PERF-02), O(1) live KPI updates, and full test suite (LIVE-01..03, PERF-01..03)
+
+### Phase 63: Last-Closed-Day UI Disclaimers & Localization
+
+**Goal**: Users can immediately tell which Reports tab panels, indicators, and charts use live prices vs. last-closed-day / cached daily prices.
+**Depends on**: Phase 62
+**Requirements**: DISC-01, DISC-02, DISC-03
+**Success Criteria** (what must be TRUE):
+
+  1. Every Reports panel, chart, and grid backed by last-closed-day or cached daily data (Market Indicators panel, Wealth Overview, Monthly Totals chart & grid, Expenses/Income by Category, Fixed vs Variable, BTC-Denominated Metrics, Stack Velocity, Loan Cost, Liquidation Distance) displays a clear `* based on prices from last day` note
+  2. `DashboardDataUserControl` and chart/grid section headers or footers render the disclaimer cleanly without breaking existing card/grid alignment
+  3. All disclaimer strings are localized in `language.resx`, `language.pt-BR.resx`, and `language.es.resx` with Designer parity, and `dotnet test` passes
+
+**Plans**: 2 plans
+**Wave 1**
+- [ ] 63-01-PLAN.md — Tri-locale `Reports.Disclaimer.LastClosedDay` resources, `DashboardData.FooterNote` & `DashboardDataUserControl` footer, `IndicatorsPanelViewModel` wiring, and `ReportsView.axaml` disclaimers across all 9 chart/grid sections (DISC-01, DISC-02, DISC-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 63-02-PLAN.md — `DashboardGridPanelTests` (`FooterNote`/`HasFooterNote`), `IndicatorsPanelViewModelTests` (wiring + tri-locale parity), and full `dotnet test Valt.sln --no-restore` verification (DISC-01, DISC-02, DISC-03)
+
 ---
-*Last updated: 2026-12-22 — Milestone v0.17 archived and shipped*
+*Last updated: 2026-12-22 — Milestone v0.18 initialized (Phases 62–63)*

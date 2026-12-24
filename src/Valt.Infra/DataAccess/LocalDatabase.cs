@@ -184,10 +184,16 @@ internal sealed class LocalDatabase : ILocalDatabase
         transactionTerms.EnsureIndex(x => x.Count);
         transactionTerms.EnsureIndex(x => x.CategoryId);
 
+        var fixedExpenses = GetOpenDatabase().GetCollection<FixedExpenseEntity>("budget_fixedexpenses");
+        fixedExpenses.EnsureIndex(x => x.Enabled);
+        fixedExpenses.EnsureIndex(x => x.CategoryId);
+        fixedExpenses.EnsureIndex(x => x.PeriodStart);
+
         var fixedExpenseRecords = GetOpenDatabase().GetCollection<FixedExpenseRecordEntity>("budget_fixedexpenserecords");
         fixedExpenseRecords.EnsureIndex(x => x.ReferenceDate);
         fixedExpenseRecords.EnsureIndex(x => x.Transaction);
         fixedExpenseRecords.EnsureIndex(x => x.FixedExpense);
+        fixedExpenseRecords.EnsureIndex(x => x.FixedExpenseRecordStateId);
 
         var transactions = GetOpenDatabase().GetCollection<TransactionEntity>("budget_transactions");
         transactions.EnsureIndex(x => x.Date);

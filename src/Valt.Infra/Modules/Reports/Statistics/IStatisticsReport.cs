@@ -17,4 +17,12 @@ public interface IStatisticsReport
         decimal currentWealthInFiat,
         IReportDataProvider provider,
         IReadOnlySet<string>? excludedCategoryIds = null);
+
+    /// <summary>
+    /// Recomputes wealth coverage fields in O(1) from a cached statistics baseline and updated live wealth.
+    /// </summary>
+    /// <param name="baseline">The cached statistics baseline</param>
+    /// <param name="currentWealthInFiat">The updated current total wealth in the baseline currency</param>
+    /// <returns>Updated statistics data with recalculated wealth coverage</returns>
+    StatisticsData WithCurrentWealth(StatisticsData baseline, decimal currentWealthInFiat);
 }

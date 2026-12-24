@@ -42,6 +42,7 @@ public partial class ReportsView : ValtBaseUserControl
             _viewModel = vm;
             _viewModel.PropertyChanged += ViewModelOnPropertyChanged;
             _viewModel.Initialize();
+            _viewModel.Activate();
 
             Dispatcher.UIThread.Post(() => ForceWealthOverviewRedraw(), DispatcherPriority.Background);
         }
@@ -59,6 +60,7 @@ public partial class ReportsView : ValtBaseUserControl
 
         if (_viewModel is not null)
         {
+            _viewModel.Deactivate();
             _viewModel.PropertyChanged -= ViewModelOnPropertyChanged;
             _viewModel = null;
         }

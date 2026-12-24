@@ -657,14 +657,40 @@
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            IsVisible="{Binding !IsRefreshingPrices}" />
-                                <!-- Sync icon rotated (shown when refreshing) -->
-                                <TextBlock Text="&#xE627;"
-                                           FontFamily="{StaticResource MaterialDesign}"
-                                           FontSize="18"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Opacity="0.6"
-                                           IsVisible="{Binding IsRefreshingPrices}" />
+                                <!-- Spinning sync icon + "Updating..." caption (shown when refreshing) -->
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="6"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding IsRefreshingPrices}">
+                                    <TextBlock x:Name="RefreshSyncIcon"
+                                               Text="&#xE627;"
+                                               FontFamily="{StaticResource MaterialDesign}"
+                                               FontSize="18"
+                                               Width="18"
+                                               Height="18"
+                                               TextAlignment="Center"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               RenderTransformOrigin="50%,50%">
+                                        <TextBlock.Styles>
+                                            <Style Selector="TextBlock#RefreshSyncIcon">
+                                                <Style.Animations>
+                                                    <Animation Duration="0:0:1.2" IterationCount="INFINITE">
+                                                        <KeyFrame Cue="0%">
+                                                            <Setter Property="RotateTransform.Angle" Value="0" />
+                                                        </KeyFrame>
+                                                        <KeyFrame Cue="100%">
+                                                            <Setter Property="RotateTransform.Angle" Value="360" />
+                                                        </KeyFrame>
+                                                    </Animation>
+                                                </Style.Animations>
+                                            </Style>
+                                        </TextBlock.Styles>
+                                    </TextBlock>
+                                    <TextBlock Text="{x:Static lang:language.Assets_Updating}"
+                                               FontSize="{DynamicResource FontSizeSmall}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
                             </Panel>
                         </Button>
                         <Button Command="{Binding AddAssetCommand}">

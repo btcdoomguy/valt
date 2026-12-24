@@ -74,6 +74,21 @@ internal class StatisticsReport : IStatisticsReport
         };
     }
 
+    public StatisticsData WithCurrentWealth(StatisticsData baseline, decimal currentWealthInFiat)
+    {
+        ArgumentNullException.ThrowIfNull(baseline);
+
+        var (coverageMonths, coverageFormatted) = CalculateWealthCoverage(
+            currentWealthInFiat,
+            baseline.MedianMonthlyExpenses.Value);
+
+        return baseline with
+        {
+            WealthCoverageMonths = coverageMonths,
+            WealthCoverageFormatted = coverageFormatted
+        };
+    }
+
     /// <summary>
     /// Calculates sat medians for both current and previous periods in a single pass over transactions.
     /// This is more efficient than processing transactions twice.

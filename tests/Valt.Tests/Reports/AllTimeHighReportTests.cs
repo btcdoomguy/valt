@@ -26,7 +26,7 @@ public class AllTimeHighReportTests : DatabaseTest
     private static IAssetQueries CreateEmptyAssetQueries()
     {
         var queries = Substitute.For<IAssetQueries>();
-        queries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>()));
+        queries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>()));
         return queries;
     }
 
@@ -253,7 +253,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: FiatCurrency.Usd.Code,
@@ -291,7 +291,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: FiatCurrency.Usd.Code,
@@ -371,7 +371,7 @@ public class AllTimeHighReportTests : DatabaseTest
         var clock = new FakeClock(new DateTime(2025, 12, 31));
 
         var assetQueries = Substitute.For<IAssetQueries>();
-        assetQueries.GetAllAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
+        assetQueries.GetNetWorthActiveAsync().Returns(Task.FromResult<IReadOnlyList<AssetDTO>>(new List<AssetDTO>
         {
             CreateAssetDto(
                 currencyCode: "SATS",
@@ -444,6 +444,179 @@ public class AllTimeHighReportTests : DatabaseTest
             Assert.That(result.Date, Is.EqualTo(new DateOnly(2025, 12, 30)));
             Assert.That(result.DaysUnderWater, Is.EqualTo(0));
             Assert.That(result.DeclineFromAth, Is.EqualTo(0m));
+        }
+    }
+
+    [Test]
+    public void ApplyLiveWealth_WhenLiveWealthExceedsBaselineAth_SetsNewAthAndClearsDrawdown()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var report = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+        var today = new DateOnly(2025, 12, 31);
+
+        var baseline = new AllTimeHighData(new DateOnly(2025, 6, 1), FiatCurrency.Brl, FiatValue.New(100_000m), -15m)
+        {
+            HasAccountsWithoutTransactions = true,
+            DaysUnderWater = 212,
+            MaxDrawdownDate = new DateOnly(2025, 8, 15),
+            MaxDrawdownPercent = -25m,
+            PostAthMinValue = 75_000m
+        };
+
+        var updated = report.ApplyLiveWealth(baseline, 120_000m, today);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.Date, Is.EqualTo(today));
+            Assert.That(updated.Currency, Is.EqualTo(FiatCurrency.Brl));
+            Assert.That(updated.Value.Value, Is.EqualTo(120_000m));
+            Assert.That(updated.DeclineFromAth, Is.EqualTo(0m));
+            Assert.That(updated.DaysUnderWater, Is.EqualTo(0));
+            Assert.That(updated.MaxDrawdownDate, Is.Null);
+            Assert.That(updated.MaxDrawdownPercent, Is.Null);
+            Assert.That(updated.PostAthMinValue, Is.Null);
+            Assert.That(updated.HasAccountsWithoutTransactions, Is.True);
+        }
+    }
+
+    [Test]
+    public void ApplyLiveWealth_WhenBelowAthAndAbovePostAthMin_UpdatesDaysAndDeclinePreservingMaxDrawdown()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var report = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+        var today = new DateOnly(2025, 12, 31);
+        var athDate = new DateOnly(2025, 6, 1);
+        var troughDate = new DateOnly(2025, 8, 15);
+
+        var baseline = new AllTimeHighData(athDate, FiatCurrency.Brl, FiatValue.New(100_000m), -15m)
+        {
+            DaysUnderWater = 212,
+            MaxDrawdownDate = troughDate,
+            MaxDrawdownPercent = -30m,
+            PostAthMinValue = 70_000m
+        };
+
+        var updated = report.ApplyLiveWealth(baseline, 85_000m, today);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(updated.Date, Is.EqualTo(athDate));
+            Assert.That(updated.Value.Value, Is.EqualTo(100_000m));
+            Assert.That(updated.DaysUnderWater, Is.EqualTo(today.DayNumber - athDate.DayNumber));
+            Assert.That(updated.DeclineFromAth, Is.EqualTo(-15m));
+            Assert.That(updated.MaxDrawdownDate, Is.EqualTo(troughDate));
+            Assert.That(updated.MaxDrawdownPercent, Is.EqualTo(-30m));
+            Assert.That(updated.PostAthMinValue, Is.EqualTo(70_000m));
+        }
+    }
+
+    [Test]
+    public void ApplyLiveWealth_WhenBelowPostAthMinOrNullPostAthMin_UpdatesMaxDrawdownToToday()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var report = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+        var today = new DateOnly(2025, 12, 31);
+        var athDate = new DateOnly(2025, 6, 1);
+
+        var baselineWithTrough = new AllTimeHighData(athDate, FiatCurrency.Brl, FiatValue.New(100_000m), -25m)
+        {
+            DaysUnderWater = 212,
+            MaxDrawdownDate = new DateOnly(2025, 8, 15),
+            MaxDrawdownPercent = -30m,
+            PostAthMinValue = 70_000m
+        };
+
+        var deeperDrawdown = report.ApplyLiveWealth(baselineWithTrough, 60_000m, today);
+
+        var baselineWithoutTrough = new AllTimeHighData(athDate, FiatCurrency.Brl, FiatValue.New(100_000m), 0m)
+        {
+            DaysUnderWater = 0,
+            MaxDrawdownDate = null,
+            MaxDrawdownPercent = null,
+            PostAthMinValue = null
+        };
+
+        var firstDrawdown = report.ApplyLiveWealth(baselineWithoutTrough, 90_000m, today);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(deeperDrawdown.DeclineFromAth, Is.EqualTo(-40m));
+            Assert.That(deeperDrawdown.MaxDrawdownDate, Is.EqualTo(today));
+            Assert.That(deeperDrawdown.MaxDrawdownPercent, Is.EqualTo(-40m));
+            Assert.That(deeperDrawdown.PostAthMinValue, Is.EqualTo(60_000m));
+
+            Assert.That(firstDrawdown.DeclineFromAth, Is.EqualTo(-10m));
+            Assert.That(firstDrawdown.MaxDrawdownDate, Is.EqualTo(today));
+            Assert.That(firstDrawdown.MaxDrawdownPercent, Is.EqualTo(-10m));
+            Assert.That(firstDrawdown.PostAthMinValue, Is.EqualTo(90_000m));
+        }
+    }
+
+    [Test]
+    public void ApplyLiveWealth_WhenBaselineAthIsZero_GuardsDivideByZeroAndPromotesPositiveWealth()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var report = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+        var today = new DateOnly(2025, 12, 31);
+
+        var zeroBaseline = new AllTimeHighData(new DateOnly(2025, 12, 30), FiatCurrency.Brl, FiatValue.New(0m), 0m)
+        {
+            DaysUnderWater = 0
+        };
+
+        var withZero = report.ApplyLiveWealth(zeroBaseline, 0m, today);
+        var withNegative = report.ApplyLiveWealth(zeroBaseline, -500m, today);
+        var withPositive = report.ApplyLiveWealth(zeroBaseline, 1_500m, today);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(withZero, Is.EqualTo(zeroBaseline));
+            Assert.That(withNegative, Is.EqualTo(zeroBaseline));
+
+            Assert.That(withPositive.Date, Is.EqualTo(today));
+            Assert.That(withPositive.Value.Value, Is.EqualTo(1_500m));
+            Assert.That(withPositive.DeclineFromAth, Is.EqualTo(0m));
+            Assert.That(withPositive.DaysUnderWater, Is.EqualTo(0));
+            Assert.That(withPositive.MaxDrawdownDate, Is.Null);
+            Assert.That(withPositive.MaxDrawdownPercent, Is.Null);
+            Assert.That(withPositive.PostAthMinValue, Is.Null);
+        }
+    }
+
+    [Test]
+    public async Task GetAsync_WhenDrawdownOccursAfterAth_PopulatesPostAthMinValue()
+    {
+        var clock = new FakeClock(new DateTime(2025, 12, 31));
+        var allTimeHighReport = new AllTimeHighReport(clock, CreateEmptyAssetQueries());
+
+        // Deposit on 2025-02-01 brings BRL account to 1500
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Name = "Deposit",
+            CategoryId = new CategoryId(),
+            Date = new DateOnly(2025, 2, 1),
+            TransactionDetails = new FiatDetails(_brlAccount.Id.ToString(), 500m, true)
+        }.Build());
+
+        // Withdrawal on 2025-06-01 drops BRL account to 900 (40% drawdown from 1500)
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Name = "Withdrawal",
+            CategoryId = new CategoryId(),
+            Date = new DateOnly(2025, 6, 1),
+            TransactionDetails = new FiatDetails(_brlAccount.Id.ToString(), 600m, false)
+        }.Build());
+
+        var provider = new ReportDataProvider(_priceDatabase, _localDatabase, clock);
+        var result = await allTimeHighReport.GetAsync(FiatCurrency.Brl, provider);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Value.Value, Is.EqualTo(1500m));
+            Assert.That(result.Date, Is.EqualTo(new DateOnly(2025, 2, 1)));
+            Assert.That(result.MaxDrawdownDate, Is.EqualTo(new DateOnly(2025, 6, 1)));
+            Assert.That(result.MaxDrawdownPercent, Is.EqualTo(-40m));
+            Assert.That(result.PostAthMinValue, Is.EqualTo(900m));
         }
     }
 }

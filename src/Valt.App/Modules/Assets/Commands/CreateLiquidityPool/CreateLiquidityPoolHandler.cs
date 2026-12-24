@@ -2,8 +2,6 @@ using Valt.App.Kernel;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Validation;
 using Valt.App.Modules.Assets.Contracts;
-using Valt.Core.Common;
-using Valt.Core.Common.Exceptions;
 using Valt.Core.Modules.Assets;
 using Valt.Core.Modules.Assets.Contracts;
 using Valt.Core.Modules.Assets.Details;
@@ -30,18 +28,12 @@ internal sealed class CreateLiquidityPoolHandler : ICommandHandler<CreateLiquidi
         CreateLiquidityPoolCommand command,
         CancellationToken ct = default)
     {
-        var validation = _validator.Validate(command);
-        if (!validation.IsValid)
-            return Result<string>.Failure(new Error("VALIDATION_FAILED", "Validation failed", validation.Errors));
+        if (AssetCommandHelper.Validate(_validator, command) is { } validationError)
+            return Result<string>.Failure(validationError);
 
-        try
-        {
-            FiatCurrency.GetFromCode(command.CurrencyCode);
-        }
-        catch (InvalidCurrencyCodeException)
-        {
-            return Result<string>.Failure("INVALID_CURRENCY", $"Invalid currency code: {command.CurrencyCode}");
-        }
+        var currencyResult = AssetCommandHelper.TryValidateCurrency(command.CurrencyCode);
+        if (currencyResult.IsFailure)
+            return Result<string>.Failure(currencyResult.Error!);
 
         var snapshot = command.Snapshot ?? await _stateFetcher.FetchPositionStateAsync(
             command.Network,
@@ -57,7 +49,7 @@ internal sealed class CreateLiquidityPoolHandler : ICommandHandler<CreateLiquidi
                 $"Could not fetch {command.Protocol} position #{command.PositionTokenId} on {command.Network}.");
         }
 
-        var details = new LiquidityPoolDetails(
+        var details = snapshot.ApplyTo(new LiquidityPoolDetails(
             protocol: command.Protocol,
             network: command.Network,
             positionTokenId: command.PositionTokenId.Trim(),
@@ -68,36 +60,10 @@ internal sealed class CreateLiquidityPoolHandler : ICommandHandler<CreateLiquidi
             initialToken0Amount: command.InitialToken0Amount,
             initialToken1Amount: command.InitialToken1Amount,
             openedDate: command.OpenedDate,
-            realizedFeesValue: command.RealizedFeesValue,
-            token0Symbol: snapshot.Token0Symbol,
-            token1Symbol: snapshot.Token1Symbol,
-            token0Address: snapshot.Token0Address,
-            token1Address: snapshot.Token1Address,
-            token0Decimals: snapshot.Token0Decimals,
-            token1Decimals: snapshot.Token1Decimals,
-            feeTierBps: snapshot.FeeTierBps,
-            tickLower: snapshot.TickLower,
-            tickUpper: snapshot.TickUpper,
-            currentTick: snapshot.CurrentTick,
-            priceLower: snapshot.PriceLower,
-            priceUpper: snapshot.PriceUpper,
-            currentPrice: snapshot.CurrentPrice,
-            invertPriceDisplay: snapshot.InvertPriceDisplay,
-            liquidityRaw: snapshot.LiquidityRaw,
-            token0Amount: snapshot.Token0Amount,
-            token1Amount: snapshot.Token1Amount,
-            uncollectedFees0: snapshot.UncollectedFees0,
-            uncollectedFees1: snapshot.UncollectedFees1,
-            token0PriceUsd: snapshot.Token0PriceUsd,
-            token1PriceUsd: snapshot.Token1PriceUsd);
+            realizedFeesValue: command.RealizedFeesValue));
 
-        var icon = string.IsNullOrWhiteSpace(command.Icon)
-            ? Icon.RestoreFromId(string.Empty)
-            : Icon.RestoreFromId(command.Icon);
-
-        var groupId = string.IsNullOrWhiteSpace(command.GroupId)
-            ? null
-            : new AssetGroupId(command.GroupId);
+        var icon = AssetCommandHelper.ResolveIcon(command.Icon);
+        var groupId = AssetCommandHelper.ParseGroupId(command.GroupId);
 
         var asset = Asset.New(
             new AssetName(command.Name),

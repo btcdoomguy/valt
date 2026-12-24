@@ -20,6 +20,7 @@ public partial class DashboardDataUserControl : UserControl
         if (DataContext is DashboardData data)
         {
             UpdateStaleState(data.IsStale);
+            UpdateFooterState(data.HasFooterNote);
         }
     }
 
@@ -29,6 +30,14 @@ public partial class DashboardDataUserControl : UserControl
             Classes.Add("stale");
         else
             Classes.Remove("stale");
+    }
+
+    private void UpdateFooterState(bool hasFooterNote)
+    {
+        if (hasFooterNote)
+            Classes.Add("has-footer");
+        else
+            Classes.Remove("has-footer");
     }
 
     private void OnRowPointerPressed(object? sender, PointerPressedEventArgs e)

@@ -78,22 +78,29 @@ internal sealed class UniswapV4PoolProvider : ILiquidityPoolProvider
             AbiEncoder.EncodeInt24(tickLower),
             AbiEncoder.EncodeInt24(tickUpper));
 
-        var slot0Task = _rpcClient.EthCallAsync(network, contracts.StateView, slot0Call, customRpcUrl, ct);
-        var posInfoTask = _rpcClient.EthCallAsync(network, contracts.StateView, posInfoCall, customRpcUrl, ct);
-        var feeGrowthTask = _rpcClient.EthCallAsync(network, contracts.StateView, feeGrowthCall, customRpcUrl, ct);
+        EvmRpcCall[] stateCalls =
+        [
+            new(contracts.StateView, slot0Call),
+            new(contracts.StateView, posInfoCall),
+            new(contracts.StateView, feeGrowthCall)
+        ];
+        var stateResults = await _rpcClient.EthCallBatchAsync(network, stateCalls, customRpcUrl, ct);
+        if (stateResults is not { Count: > 0 })
+        {
+            stateResults = await Task.WhenAll(stateCalls.Select(c =>
+                _rpcClient.EthCallAsync(network, c.ContractAddress, c.CallDataHex, customRpcUrl, ct)));
+        }
 
-        await Task.WhenAll(slot0Task, posInfoTask, feeGrowthTask);
-
-        var slot0Data = slot0Task.Result;
+        var slot0Data = stateResults[0];
         var sqrtPriceX96 = AbiDecoder.DecodeUint256(slot0Data, 0);
         var currentTick = AbiDecoder.DecodeInt24(slot0Data, 1);
 
-        var posInfoData = posInfoTask.Result;
+        var posInfoData = stateResults[1];
         var liquidity = AbiDecoder.DecodeUint128(posInfoData, 0);
         var feeGrowthInside0Last = AbiDecoder.DecodeUint256(posInfoData, 1);
         var feeGrowthInside1Last = AbiDecoder.DecodeUint256(posInfoData, 2);
 
-        var feeGrowthData = feeGrowthTask.Result;
+        var feeGrowthData = stateResults[2];
         var feeGrowthInside0 = AbiDecoder.DecodeUint256(feeGrowthData, 0);
         var feeGrowthInside1 = AbiDecoder.DecodeUint256(feeGrowthData, 1);
 

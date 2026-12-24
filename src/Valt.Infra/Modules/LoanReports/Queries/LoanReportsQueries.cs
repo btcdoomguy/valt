@@ -38,8 +38,7 @@ public class LoanReportsQueries : ILoanReportsQueries
         var today = DateOnly.FromDateTime(_clock.GetCurrentDateTimeUtc());
         var provider = await _reportDataProviderFactory.CreateAsync();
 
-        var assets = await _assetQueries.GetAllAsync();
-        var loanAssets = assets.Where(a => a.AssetTypeId == (int)AssetTypes.BtcLoan).ToList();
+        var loanAssets = await _assetQueries.GetByTypeAsync(AssetTypes.BtcLoan);
 
         if (loanAssets.Count == 0)
         {

@@ -44,28 +44,7 @@ internal sealed class RefreshLiquidityPoolHandler : ICommandHandler<RefreshLiqui
         if (snapshot is null)
             return Result<Unit>.Failure("POOL_FETCH_FAILED", $"Failed to refresh {lp.Protocol} position #{lp.PositionTokenId} on {lp.Network}.");
 
-        var updated = lp.WithUpdatedPoolState(
-            snapshot.Token0Symbol,
-            snapshot.Token1Symbol,
-            snapshot.Token0Address,
-            snapshot.Token1Address,
-            snapshot.Token0Decimals,
-            snapshot.Token1Decimals,
-            snapshot.FeeTierBps,
-            snapshot.TickLower,
-            snapshot.TickUpper,
-            snapshot.CurrentTick,
-            snapshot.PriceLower,
-            snapshot.PriceUpper,
-            snapshot.CurrentPrice,
-            snapshot.InvertPriceDisplay,
-            snapshot.LiquidityRaw,
-            snapshot.Token0Amount,
-            snapshot.Token1Amount,
-            snapshot.UncollectedFees0,
-            snapshot.UncollectedFees1,
-            snapshot.Token0PriceUsd,
-            snapshot.Token1PriceUsd);
+        var updated = snapshot.ApplyTo(lp);
 
         asset.UpdateLiquidityPoolState(updated);
         await _assetRepository.SaveAsync(asset);

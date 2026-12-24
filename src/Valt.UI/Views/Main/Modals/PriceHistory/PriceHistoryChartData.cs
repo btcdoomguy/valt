@@ -7,6 +7,7 @@ using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
+using Valt.UI.Views.Main.Tabs.Reports;
 
 namespace Valt.UI.Views.Main.Modals.PriceHistory;
 
@@ -57,7 +58,7 @@ public class PriceHistoryChartData : IDisposable
         {
             new Axis
             {
-                LabelsPaint = new SolidColorPaint(TextColor) { SKTypeface = SKTypeface.FromFamilyName("Inter", SKFontStyle.Normal) },
+                LabelsPaint = new SolidColorPaint(TextColor) { SKTypeface = ReportChartDataBase.InterTypeface },
                 TextSize = 12,
                 SeparatorsPaint = new SolidColorPaint(GridColor.WithAlpha(40)) { StrokeThickness = 1 },
                 MinLimit = 0,

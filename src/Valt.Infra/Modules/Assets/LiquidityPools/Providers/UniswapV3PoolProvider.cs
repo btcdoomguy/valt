@@ -85,30 +85,34 @@ internal abstract class V3StylePoolProviderBase : ILiquidityPoolProvider
         }
 
         // 3. Pool.slot0(), feeGrowthGlobal0X128(), feeGrowthGlobal1X128(), ticks(tickLower), ticks(tickUpper) (+ fee() for Slipstream)
-        var slot0Task = _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("slot0()"), customRpcUrl, ct);
-        var fg0Task = _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("feeGrowthGlobal0X128()"), customRpcUrl, ct);
-        var fg1Task = _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("feeGrowthGlobal1X128()"), customRpcUrl, ct);
-        var tickLowerTask = _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("ticks(int24)", AbiEncoder.EncodeInt24(tickLower)), customRpcUrl, ct);
-        var tickUpperTask = _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("ticks(int24)", AbiEncoder.EncodeInt24(tickUpper)), customRpcUrl, ct);
-        Task<byte[]>? feeTask = QueryPoolFeeSeparately
-            ? _rpcClient.EthCallAsync(network, poolAddress, AbiEncoder.EncodeCall("fee()"), customRpcUrl, ct)
-            : null;
+        List<EvmRpcCall> poolCalls =
+        [
+            new(poolAddress, AbiEncoder.EncodeCall("slot0()")),
+            new(poolAddress, AbiEncoder.EncodeCall("feeGrowthGlobal0X128()")),
+            new(poolAddress, AbiEncoder.EncodeCall("feeGrowthGlobal1X128()")),
+            new(poolAddress, AbiEncoder.EncodeCall("ticks(int24)", AbiEncoder.EncodeInt24(tickLower))),
+            new(poolAddress, AbiEncoder.EncodeCall("ticks(int24)", AbiEncoder.EncodeInt24(tickUpper)))
+        ];
+        if (QueryPoolFeeSeparately)
+            poolCalls.Add(new(poolAddress, AbiEncoder.EncodeCall("fee()")));
 
-        if (feeTask is not null)
-            await Task.WhenAll(slot0Task, fg0Task, fg1Task, tickLowerTask, tickUpperTask, feeTask);
-        else
-            await Task.WhenAll(slot0Task, fg0Task, fg1Task, tickLowerTask, tickUpperTask);
+        var poolResults = await _rpcClient.EthCallBatchAsync(network, poolCalls, customRpcUrl, ct);
+        if (poolResults is not { Count: > 0 })
+        {
+            poolResults = await Task.WhenAll(poolCalls.Select(c =>
+                _rpcClient.EthCallAsync(network, c.ContractAddress, c.CallDataHex, customRpcUrl, ct)));
+        }
 
-        var slot0Data = slot0Task.Result;
+        var slot0Data = poolResults[0];
         var sqrtPriceX96 = AbiDecoder.DecodeUint256(slot0Data, 0);
         var currentTick = AbiDecoder.DecodeInt24(slot0Data, 1);
 
-        var feeGrowthGlobal0 = AbiDecoder.DecodeUint256(fg0Task.Result, 0);
-        var feeGrowthGlobal1 = AbiDecoder.DecodeUint256(fg1Task.Result, 0);
+        var feeGrowthGlobal0 = AbiDecoder.DecodeUint256(poolResults[1], 0);
+        var feeGrowthGlobal1 = AbiDecoder.DecodeUint256(poolResults[2], 0);
 
         // ticks(int24) returns: liquidityGross(0), liquidityNet(1), feeGrowthOutside0X128(2), feeGrowthOutside1X128(3), ...
-        var tickLowerData = tickLowerTask.Result;
-        var tickUpperData = tickUpperTask.Result;
+        var tickLowerData = poolResults[3];
+        var tickUpperData = poolResults[4];
         var fgOutside0Lower = AbiDecoder.DecodeUint256(tickLowerData, 2);
         var fgOutside1Lower = AbiDecoder.DecodeUint256(tickLowerData, 3);
         var fgOutside0Upper = AbiDecoder.DecodeUint256(tickUpperData, 2);
@@ -122,8 +126,8 @@ internal abstract class V3StylePoolProviderBase : ILiquidityPoolProvider
         var uncollected0 = ConcentratedLiquidityMath.ComputeUncollectedFees(liquidity, feeGrowthInside0, feeGrowthInside0Last, tokensOwed0);
         var uncollected1 = ConcentratedLiquidityMath.ComputeUncollectedFees(liquidity, feeGrowthInside1, feeGrowthInside1Last, tokensOwed1);
 
-        var feeTierBps = feeTask is not null
-            ? (feeTask.Result.Length >= 32 ? AbiDecoder.DecodeUint24(feeTask.Result, 0) : 0)
+        var feeTierBps = QueryPoolFeeSeparately
+            ? (poolResults[5].Length >= 32 ? AbiDecoder.DecodeUint24(poolResults[5], 0) : 0)
             : positionWord4Value;
 
         return new RawLiquidityPoolPosition(

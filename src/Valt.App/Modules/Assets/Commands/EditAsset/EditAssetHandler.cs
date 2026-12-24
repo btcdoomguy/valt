@@ -3,8 +3,6 @@ using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Validation;
 using Valt.App.Modules.Assets.Contracts;
 using Valt.App.Modules.Assets.DTOs;
-using Valt.Core.Common;
-using Valt.Core.Common.Exceptions;
 using Valt.Core.Modules.Assets;
 using Valt.Core.Modules.Assets.Contracts;
 using Valt.Core.Modules.Assets.Details;
@@ -31,35 +29,23 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
         EditAssetCommand command,
         CancellationToken ct = default)
     {
-        var validation = _validator.Validate(command);
-        if (!validation.IsValid)
-            return Result<Unit>.Failure(
-                new Error("VALIDATION_FAILED", "Validation failed", validation.Errors));
+        if (AssetCommandHelper.Validate(_validator, command) is { } validationError)
+            return Result<Unit>.Failure(validationError);
 
         var asset = await _assetRepository.GetByIdAsync(new AssetId(command.AssetId));
         if (asset is null)
             return Result<Unit>.NotFound("Asset", command.AssetId);
 
-        // Validate currency
-        try
-        {
-            FiatCurrency.GetFromCode(command.Details.CurrencyCode);
-        }
-        catch (InvalidCurrencyCodeException)
-        {
-            return Result<Unit>.Failure(
-                "INVALID_CURRENCY",
-                $"Invalid currency code: {command.Details.CurrencyCode}");
-        }
+        var currencyResult = AssetCommandHelper.TryValidateCurrency(command.Details.CurrencyCode);
+        if (currencyResult.IsFailure)
+            return Result<Unit>.Failure(currencyResult.Error!);
 
         var detailsResult = await BuildDetailsAsync(command.Details, asset, ct);
         if (detailsResult.IsFailure)
             return Result<Unit>.Failure(detailsResult.Error!);
 
         var assetName = new AssetName(command.Name);
-        var icon = string.IsNullOrWhiteSpace(command.Icon)
-            ? asset.Icon
-            : Icon.RestoreFromId(command.Icon);
+        var icon = AssetCommandHelper.ResolveIcon(command.Icon, asset.Icon);
 
         asset.Edit(assetName, detailsResult.Value!, icon, command.IncludeInNetWorth, command.Visible);
         await _assetRepository.SaveAsync(asset);
@@ -137,7 +123,7 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
 
         if (snapshot is not null)
         {
-            return Result<IAssetDetails>.Success(new LiquidityPoolDetails(
+            return Result<IAssetDetails>.Success(snapshot.ApplyTo(new LiquidityPoolDetails(
                 protocol: protocol,
                 network: network,
                 positionTokenId: tokenId,
@@ -148,28 +134,7 @@ internal sealed class EditAssetHandler : ICommandHandler<EditAssetCommand, Unit>
                 initialToken0Amount: input.InitialToken0Amount,
                 initialToken1Amount: input.InitialToken1Amount,
                 openedDate: input.OpenedDate,
-                realizedFeesValue: input.RealizedFeesValue,
-                token0Symbol: snapshot.Token0Symbol,
-                token1Symbol: snapshot.Token1Symbol,
-                token0Address: snapshot.Token0Address,
-                token1Address: snapshot.Token1Address,
-                token0Decimals: snapshot.Token0Decimals,
-                token1Decimals: snapshot.Token1Decimals,
-                feeTierBps: snapshot.FeeTierBps,
-                tickLower: snapshot.TickLower,
-                tickUpper: snapshot.TickUpper,
-                currentTick: snapshot.CurrentTick,
-                priceLower: snapshot.PriceLower,
-                priceUpper: snapshot.PriceUpper,
-                currentPrice: snapshot.CurrentPrice,
-                invertPriceDisplay: snapshot.InvertPriceDisplay,
-                liquidityRaw: snapshot.LiquidityRaw,
-                token0Amount: snapshot.Token0Amount,
-                token1Amount: snapshot.Token1Amount,
-                uncollectedFees0: snapshot.UncollectedFees0,
-                uncollectedFees1: snapshot.UncollectedFees1,
-                token0PriceUsd: snapshot.Token0PriceUsd,
-                token1PriceUsd: snapshot.Token1PriceUsd));
+                realizedFeesValue: input.RealizedFeesValue)));
         }
 
         if (existingLp is not null)

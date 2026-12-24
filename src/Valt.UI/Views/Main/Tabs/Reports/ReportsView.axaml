@@ -280,10 +280,14 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsVisible="{Binding IsWealthOverviewLoading}" />
                     </Grid>
-                    <TextBlock Text="{x:Static lang:language.Reports_WealthOverview_IncludesAssets}"
-                               FontSize="{DynamicResource FontSizeSmall}"
-                               Foreground="{DynamicResource Text500Brush}"
-                               Margin="0, 5, 0, 0" />
+                    <StackPanel Spacing="2" Margin="0, 5, 0, 0">
+                        <TextBlock Text="{x:Static lang:language.Reports_WealthOverview_IncludesAssets}"
+                                   FontSize="{DynamicResource FontSizeSmall}"
+                                   Foreground="{DynamicResource Text500Brush}" />
+                        <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                   FontSize="{DynamicResource FontSizeSmall}"
+                                   Foreground="{DynamicResource Text500Brush}" />
+                    </StackPanel>
                 </StackPanel>
             </Expander>
             <!--Monthly totals group-->
@@ -478,35 +482,15 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
                                            IsVisible="{Binding IsMonthlyTotalsLoading}" />
                             </Grid>
-                            <Grid MinHeight="500">
-                                <Border Background="{DynamicResource Background900Brush}"
-                                        BorderBrush="{DynamicResource Background600Brush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        Padding="14"
-                                        IsVisible="{Binding !IsMonthlyTotalsLoading}">
-                                    <avalonia:CartesianChart
-                                        x:Name="MonthlyTotalsChart"
-                                        Background="{DynamicResource Background900Brush}"
-                                        Series="{Binding MonthlyTotalsChartData.Series}"
-                                        XAxes="{Binding MonthlyTotalsChartData.XAxes}"
-                                        YAxes="{Binding MonthlyTotalsChartData.YAxes}"
-                                        LegendPosition="Top"
-                                        LegendTextSize="13"
-                                        TooltipTextSize="12"
-                                        ZoomMode="None"
-                                        Height="480"
-                                        Margin="20, 10, 20, 10">
-                                    </avalonia:CartesianChart>
-                                </Border>
-                                <TextBlock Text="{x:Static lang:language.Loading}" FontSize="{DynamicResource FontSizeMedium}" Foreground="{DynamicResource Text400Brush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           IsVisible="{Binding IsMonthlyTotalsLoading}" />
-                            </Grid>
                             <TextBlock Text="{x:Static lang:language.Reports_MonthlyTotals_IncludesAssets}"
                                        FontSize="{DynamicResource FontSizeSmall}"
                                        Foreground="{DynamicResource Text500Brush}"
                                        Margin="0, 5, 0, 0" />
+                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                       FontSize="{DynamicResource FontSizeSmall}"
+                                       Foreground="{DynamicResource Text500Brush}"
+                                       Margin="0, 2, 0, 0"
+                                       IsVisible="{Binding !IsMonthlyTotalsLoading}" />
                         </StackPanel>
                     </Expander>
                     <!--Fixed vs variable expenses-->
@@ -546,26 +530,32 @@
                                         </StackPanel>
                                     </Border>
                                     <Panel IsVisible="{Binding !HasNoFixedExpenses}">
-                                        <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background600Brush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="14"
-                                                IsVisible="{Binding !IsFixedVsVariableEmpty}">
-                                            <avalonia:CartesianChart
-                                                x:Name="FixedVsVariableChart"
-                                                Background="{DynamicResource Background900Brush}"
-                                                Series="{Binding FixedVsVariableChartData.Series}"
-                                                XAxes="{Binding FixedVsVariableChartData.XAxes}"
-                                                YAxes="{Binding FixedVsVariableChartData.YAxes}"
-                                                LegendPosition="Top"
-                                                LegendTextSize="13"
-                                                TooltipTextSize="12"
-                                                ZoomMode="None"
-                                                Height="400"
-                                                Margin="20, 10, 20, 10">
-                                            </avalonia:CartesianChart>
-                                        </Border>
+                                        <StackPanel Orientation="Vertical"
+                                                    IsVisible="{Binding !IsFixedVsVariableEmpty}">
+                                            <Border Background="{DynamicResource Background900Brush}"
+                                                    BorderBrush="{DynamicResource Background600Brush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <avalonia:CartesianChart
+                                                    x:Name="FixedVsVariableChart"
+                                                    Background="{DynamicResource Background900Brush}"
+                                                    Series="{Binding FixedVsVariableChartData.Series}"
+                                                    XAxes="{Binding FixedVsVariableChartData.XAxes}"
+                                                    YAxes="{Binding FixedVsVariableChartData.YAxes}"
+                                                    LegendPosition="Top"
+                                                    LegendTextSize="13"
+                                                    TooltipTextSize="12"
+                                                    ZoomMode="None"
+                                                    Height="400"
+                                                    Margin="20, 10, 20, 10">
+                                                </avalonia:CartesianChart>
+                                            </Border>
+                                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                       FontSize="{DynamicResource FontSizeSmall}"
+                                                       Foreground="{DynamicResource Text500Brush}"
+                                                       Margin="0, 5, 0, 0" />
+                                        </StackPanel>
                                         <Border Classes="hint-box"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -606,26 +596,32 @@
                             <Grid MinHeight="400">
                                 <Panel IsVisible="{Binding !IsBtcMetricsLoading}">
                                     <Panel IsVisible="{Binding !IsBtcMetricsError}">
-                                        <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background600Brush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="14"
-                                                IsVisible="{Binding !IsBtcMetricsEmpty}">
-                                            <avalonia:CartesianChart
-                                                x:Name="BtcDenominatedMetricsChart"
-                                                Background="{DynamicResource Background900Brush}"
-                                                Series="{Binding BtcDenominatedMetricsChartData.Series}"
-                                                XAxes="{Binding BtcDenominatedMetricsChartData.XAxes}"
-                                                YAxes="{Binding BtcDenominatedMetricsChartData.YAxes}"
-                                                LegendPosition="Top"
-                                                LegendTextSize="13"
-                                                TooltipTextSize="12"
-                                                ZoomMode="None"
-                                                Height="400"
-                                                Margin="20, 10, 20, 10">
-                                            </avalonia:CartesianChart>
-                                        </Border>
+                                        <StackPanel Orientation="Vertical"
+                                                    IsVisible="{Binding !IsBtcMetricsEmpty}">
+                                            <Border Background="{DynamicResource Background900Brush}"
+                                                    BorderBrush="{DynamicResource Background600Brush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <avalonia:CartesianChart
+                                                    x:Name="BtcDenominatedMetricsChart"
+                                                    Background="{DynamicResource Background900Brush}"
+                                                    Series="{Binding BtcDenominatedMetricsChartData.Series}"
+                                                    XAxes="{Binding BtcDenominatedMetricsChartData.XAxes}"
+                                                    YAxes="{Binding BtcDenominatedMetricsChartData.YAxes}"
+                                                    LegendPosition="Top"
+                                                    LegendTextSize="13"
+                                                    TooltipTextSize="12"
+                                                    ZoomMode="None"
+                                                    Height="400"
+                                                    Margin="20, 10, 20, 10">
+                                                </avalonia:CartesianChart>
+                                            </Border>
+                                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                       FontSize="{DynamicResource FontSizeSmall}"
+                                                       Foreground="{DynamicResource Text500Brush}"
+                                                       Margin="0, 5, 0, 0" />
+                                        </StackPanel>
                                         <Border Classes="hint-box"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -690,26 +686,32 @@
                             <Grid MinHeight="400">
                                 <Panel IsVisible="{Binding !IsStackVelocityLoading}">
                                     <Panel IsVisible="{Binding !IsStackVelocityError}">
-                                        <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background600Brush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="14"
-                                                IsVisible="{Binding !IsStackVelocityEmpty}">
-                                            <avalonia:CartesianChart
-                                                x:Name="StackVelocityChart"
-                                                Background="{DynamicResource Background900Brush}"
-                                                Series="{Binding StackVelocityChartData.Series}"
-                                                XAxes="{Binding StackVelocityChartData.XAxes}"
-                                                YAxes="{Binding StackVelocityChartData.YAxes}"
-                                                LegendPosition="Top"
-                                                LegendTextSize="13"
-                                                TooltipTextSize="12"
-                                                ZoomMode="None"
-                                                Height="400"
-                                                Margin="20, 10, 20, 10">
-                                            </avalonia:CartesianChart>
-                                        </Border>
+                                        <StackPanel Orientation="Vertical"
+                                                    IsVisible="{Binding !IsStackVelocityEmpty}">
+                                            <Border Background="{DynamicResource Background900Brush}"
+                                                    BorderBrush="{DynamicResource Background600Brush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <avalonia:CartesianChart
+                                                    x:Name="StackVelocityChart"
+                                                    Background="{DynamicResource Background900Brush}"
+                                                    Series="{Binding StackVelocityChartData.Series}"
+                                                    XAxes="{Binding StackVelocityChartData.XAxes}"
+                                                    YAxes="{Binding StackVelocityChartData.YAxes}"
+                                                    LegendPosition="Top"
+                                                    LegendTextSize="13"
+                                                    TooltipTextSize="12"
+                                                    ZoomMode="None"
+                                                    Height="400"
+                                                    Margin="20, 10, 20, 10">
+                                                </avalonia:CartesianChart>
+                                            </Border>
+                                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                       FontSize="{DynamicResource FontSizeSmall}"
+                                                       Foreground="{DynamicResource Text500Brush}"
+                                                       Margin="0, 5, 0, 0" />
+                                        </StackPanel>
                                         <Border Classes="hint-box"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -775,26 +777,32 @@
                             <Grid MinHeight="400">
                                 <Panel IsVisible="{Binding !IsLoanReportsLoading}">
                                     <Panel IsVisible="{Binding !IsLoanReportsError}">
-                                        <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background600Brush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="14"
-                                                IsVisible="{Binding !IsLoanReportsEmpty}">
-                                            <avalonia:CartesianChart
-                                                x:Name="LoanCostChart"
-                                                Background="{DynamicResource Background900Brush}"
-                                                Series="{Binding LoanCostChartData.Series}"
-                                                XAxes="{Binding LoanCostChartData.XAxes}"
-                                                YAxes="{Binding LoanCostChartData.YAxes}"
-                                                LegendPosition="Top"
-                                                LegendTextSize="13"
-                                                TooltipTextSize="12"
-                                                ZoomMode="None"
-                                                Height="400"
-                                                Margin="20, 10, 20, 10">
-                                            </avalonia:CartesianChart>
-                                        </Border>
+                                        <StackPanel Orientation="Vertical"
+                                                    IsVisible="{Binding !IsLoanReportsEmpty}">
+                                            <Border Background="{DynamicResource Background900Brush}"
+                                                    BorderBrush="{DynamicResource Background600Brush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <avalonia:CartesianChart
+                                                    x:Name="LoanCostChart"
+                                                    Background="{DynamicResource Background900Brush}"
+                                                    Series="{Binding LoanCostChartData.Series}"
+                                                    XAxes="{Binding LoanCostChartData.XAxes}"
+                                                    YAxes="{Binding LoanCostChartData.YAxes}"
+                                                    LegendPosition="Top"
+                                                    LegendTextSize="13"
+                                                    TooltipTextSize="12"
+                                                    ZoomMode="None"
+                                                    Height="400"
+                                                    Margin="20, 10, 20, 10">
+                                                </avalonia:CartesianChart>
+                                            </Border>
+                                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                       FontSize="{DynamicResource FontSizeSmall}"
+                                                       Foreground="{DynamicResource Text500Brush}"
+                                                       Margin="0, 5, 0, 0" />
+                                        </StackPanel>
                                         <Border Classes="hint-box"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -848,26 +856,32 @@
                             <Grid MinHeight="400">
                                 <Panel IsVisible="{Binding !IsLoanReportsLoading}">
                                     <Panel IsVisible="{Binding !IsLoanReportsError}">
-                                        <Border Background="{DynamicResource Background900Brush}"
-                                                BorderBrush="{DynamicResource Background600Brush}"
-                                                BorderThickness="1"
-                                                CornerRadius="6"
-                                                Padding="14"
-                                                IsVisible="{Binding !IsLoanReportsEmpty}">
-                                            <avalonia:CartesianChart
-                                                x:Name="LiquidationDistanceChart"
-                                                Background="{DynamicResource Background900Brush}"
-                                                Series="{Binding LiquidationDistanceChartData.Series}"
-                                                XAxes="{Binding LiquidationDistanceChartData.XAxes}"
-                                                YAxes="{Binding LiquidationDistanceChartData.YAxes}"
-                                                LegendPosition="Top"
-                                                LegendTextSize="13"
-                                                TooltipTextSize="12"
-                                                ZoomMode="None"
-                                                Height="400"
-                                                Margin="20, 10, 20, 10">
-                                            </avalonia:CartesianChart>
-                                        </Border>
+                                        <StackPanel Orientation="Vertical"
+                                                    IsVisible="{Binding !IsLoanReportsEmpty}">
+                                            <Border Background="{DynamicResource Background900Brush}"
+                                                    BorderBrush="{DynamicResource Background600Brush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="14">
+                                                <avalonia:CartesianChart
+                                                    x:Name="LiquidationDistanceChart"
+                                                    Background="{DynamicResource Background900Brush}"
+                                                    Series="{Binding LiquidationDistanceChartData.Series}"
+                                                    XAxes="{Binding LiquidationDistanceChartData.XAxes}"
+                                                    YAxes="{Binding LiquidationDistanceChartData.YAxes}"
+                                                    LegendPosition="Top"
+                                                    LegendTextSize="13"
+                                                    TooltipTextSize="12"
+                                                    ZoomMode="None"
+                                                    Height="400"
+                                                    Margin="20, 10, 20, 10">
+                                                </avalonia:CartesianChart>
+                                            </Border>
+                                            <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                       FontSize="{DynamicResource FontSizeSmall}"
+                                                       Foreground="{DynamicResource Text500Brush}"
+                                                       Margin="0, 5, 0, 0" />
+                                        </StackPanel>
                                         <Border Classes="hint-box"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Center"
@@ -995,35 +1009,41 @@
                                            Foreground="{DynamicResource Text200Brush}"
                                            Margin="0,0,0,8" />
                                 <Panel>
-                                    <Border Background="{DynamicResource Background900Brush}"
-                                            BorderBrush="{DynamicResource Background600Brush}"
-                                            BorderThickness="1"
-                                            CornerRadius="6"
-                                            Padding="14"
-                                            IsVisible="{Binding !IsSpendingByCategoriesLoading}">
-                                        <StackPanel Orientation="Vertical">
-                                            <TextBlock Text="{Binding ExpensesByCategoryChartData.TotalText}"
-                                                       FontFamily="{DynamicResource GeistMono}"
-                                                       FontSize="{DynamicResource FontSizeMedium}"
-                                                       Foreground="{DynamicResource Text200Brush}"
-                                                       HorizontalAlignment="Right"
-                                                       Margin="0,0,20,0" />
-                                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                                          HorizontalScrollBarVisibility="Disabled"
-                                                          MaxHeight="600">
-                                                <avalonia:CartesianChart x:Name="CategoryBarChart"
-                                                                         Background="{DynamicResource Background900Brush}"
-                                                                         Height="{Binding ExpensesByCategoryChartData.ChartHeight}"
-                                                                         Series="{Binding ExpensesByCategoryChartData.Series}"
-                                                                         XAxes="{Binding ExpensesByCategoryChartData.XAxes}"
-                                                                         YAxes="{Binding ExpensesByCategoryChartData.YAxes}"
-                                                                         TooltipTextSize="12"
-                                                                         ZoomMode="None"
-                                                                         Margin="20, 10, 20, 10">
-                                                </avalonia:CartesianChart>
-                                            </ScrollViewer>
-                                        </StackPanel>
-                                    </Border>
+                                    <StackPanel Orientation="Vertical"
+                                                IsVisible="{Binding !IsSpendingByCategoriesLoading}">
+                                        <Border Background="{DynamicResource Background900Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="14">
+                                            <StackPanel Orientation="Vertical">
+                                                <TextBlock Text="{Binding ExpensesByCategoryChartData.TotalText}"
+                                                           FontFamily="{DynamicResource GeistMono}"
+                                                           FontSize="{DynamicResource FontSizeMedium}"
+                                                           Foreground="{DynamicResource Text200Brush}"
+                                                           HorizontalAlignment="Right"
+                                                           Margin="0,0,20,0" />
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                              HorizontalScrollBarVisibility="Disabled"
+                                                              MaxHeight="600">
+                                                    <avalonia:CartesianChart x:Name="CategoryBarChart"
+                                                                             Background="{DynamicResource Background900Brush}"
+                                                                             Height="{Binding ExpensesByCategoryChartData.ChartHeight}"
+                                                                             Series="{Binding ExpensesByCategoryChartData.Series}"
+                                                                             XAxes="{Binding ExpensesByCategoryChartData.XAxes}"
+                                                                             YAxes="{Binding ExpensesByCategoryChartData.YAxes}"
+                                                                             TooltipTextSize="12"
+                                                                             ZoomMode="None"
+                                                                             Margin="20, 10, 20, 10">
+                                                    </avalonia:CartesianChart>
+                                                </ScrollViewer>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                   FontSize="{DynamicResource FontSizeSmall}"
+                                                   Foreground="{DynamicResource Text500Brush}"
+                                                   Margin="0, 5, 0, 0" />
+                                    </StackPanel>
                                     <TextBlock Text="{x:Static lang:language.Loading}" FontSize="{DynamicResource FontSizeMedium}" Foreground="{DynamicResource Text400Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                IsVisible="{Binding IsSpendingByCategoriesLoading}" />
@@ -1036,35 +1056,41 @@
                                            Foreground="{DynamicResource Text200Brush}"
                                            Margin="0,0,0,8" />
                                 <Panel>
-                                    <Border Background="{DynamicResource Background900Brush}"
-                                            BorderBrush="{DynamicResource Background600Brush}"
-                                            BorderThickness="1"
-                                            CornerRadius="6"
-                                            Padding="14"
-                                            IsVisible="{Binding !IsIncomeByCategoriesLoading}">
-                                        <StackPanel Orientation="Vertical">
-                                            <TextBlock Text="{Binding IncomeByCategoryChartData.TotalText}"
-                                                       FontFamily="{DynamicResource GeistMono}"
-                                                       FontSize="{DynamicResource FontSizeMedium}"
-                                                       Foreground="{DynamicResource Text200Brush}"
-                                                       HorizontalAlignment="Right"
-                                                       Margin="0,0,20,0" />
-                                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                                          HorizontalScrollBarVisibility="Disabled"
-                                                          MaxHeight="600">
-                                                <avalonia:CartesianChart x:Name="IncomeCategoryBarChart"
-                                                                         Background="{DynamicResource Background900Brush}"
-                                                                         Height="{Binding IncomeByCategoryChartData.ChartHeight}"
-                                                                         Series="{Binding IncomeByCategoryChartData.Series}"
-                                                                         XAxes="{Binding IncomeByCategoryChartData.XAxes}"
-                                                                         YAxes="{Binding IncomeByCategoryChartData.YAxes}"
-                                                                         TooltipTextSize="12"
-                                                                         ZoomMode="None"
-                                                                         Margin="20, 10, 20, 10">
-                                                </avalonia:CartesianChart>
-                                            </ScrollViewer>
-                                        </StackPanel>
-                                    </Border>
+                                    <StackPanel Orientation="Vertical"
+                                                IsVisible="{Binding !IsIncomeByCategoriesLoading}">
+                                        <Border Background="{DynamicResource Background900Brush}"
+                                                BorderBrush="{DynamicResource Background600Brush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="14">
+                                            <StackPanel Orientation="Vertical">
+                                                <TextBlock Text="{Binding IncomeByCategoryChartData.TotalText}"
+                                                           FontFamily="{DynamicResource GeistMono}"
+                                                           FontSize="{DynamicResource FontSizeMedium}"
+                                                           Foreground="{DynamicResource Text200Brush}"
+                                                           HorizontalAlignment="Right"
+                                                           Margin="0,0,20,0" />
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                              HorizontalScrollBarVisibility="Disabled"
+                                                              MaxHeight="600">
+                                                    <avalonia:CartesianChart x:Name="IncomeCategoryBarChart"
+                                                                             Background="{DynamicResource Background900Brush}"
+                                                                             Height="{Binding IncomeByCategoryChartData.ChartHeight}"
+                                                                             Series="{Binding IncomeByCategoryChartData.Series}"
+                                                                             XAxes="{Binding IncomeByCategoryChartData.XAxes}"
+                                                                             YAxes="{Binding IncomeByCategoryChartData.YAxes}"
+                                                                             TooltipTextSize="12"
+                                                                             ZoomMode="None"
+                                                                             Margin="20, 10, 20, 10">
+                                                    </avalonia:CartesianChart>
+                                                </ScrollViewer>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Text="{x:Static lang:language.Reports_Disclaimer_LastClosedDay}"
+                                                   FontSize="{DynamicResource FontSizeSmall}"
+                                                   Foreground="{DynamicResource Text500Brush}"
+                                                   Margin="0, 5, 0, 0" />
+                                    </StackPanel>
                                     <TextBlock Text="{x:Static lang:language.Loading}" FontSize="{DynamicResource FontSizeMedium}" Foreground="{DynamicResource Text400Brush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                IsVisible="{Binding IsIncomeByCategoriesLoading}" />

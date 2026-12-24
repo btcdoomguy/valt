@@ -194,6 +194,246 @@ public class BurnRateQueriesTests : DatabaseTest
         }
     }
 
+    [Test]
+    public async Task Should_Use_LiveBtcPrice_For_Today_And_Compute_RunwayMonths()
+    {
+        var btcAccount = new BtcAccountBuilder()
+        {
+            Name = "BTC Account",
+            Value = BtcValue.ParseBitcoin(1m)
+        }.Build();
+        _localDatabase.GetAccounts().Insert(btcAccount);
+
+        var today = new DateOnly(2025, 3, 15);
+        var clock = new FakeClock(today.ToDateTime(TimeOnly.MinValue));
+
+        // 0.001 BTC = 100_000 sats expense today. At live BTC price $120_000 and BRL 5.5, 0.001 * 120_000 * 5.5 = 660 BRL
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = _categoryId,
+            Date = today,
+            Name = "BTC Expense Today",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new BitcoinDetails(btcAccount.Id.ToString(), BtcValue.ParseSats(100_000), false)
+        }.Build());
+
+        var monthlyTotalsReport = new MonthlyTotalsReport(clock, new NullLogger<MonthlyTotalsReport>(), _localDatabase);
+        var statisticsReport = new StatisticsReport(clock, monthlyTotalsReport);
+        var currencySettings = new CurrencySettings(_localDatabase, Substitute.For<INotificationPublisher>())
+        {
+            MainFiatCurrency = FiatCurrency.Brl.Code
+        };
+        var factory = new ReportDataProviderFactory(_priceDatabase, _localDatabase, clock);
+        var sut = new BurnRateQueries(factory, monthlyTotalsReport, statisticsReport, clock, currencySettings);
+
+        var result = await sut.GetBurnRateAsync(new GetBurnRateQuery
+        {
+            CurrentWealthInFiat = 13_640m,
+            LiveBtcPriceUsd = 120_000m
+        });
+
+        var expectedTodaySpend = 660m;
+        var expectedMonthlyBurn = (expectedTodaySpend / 15m) * DateTime.DaysInMonth(2025, 3);
+        var expectedRunway = Math.Round(13_640m / expectedMonthlyBurn, 1);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.HasData, Is.True);
+            Assert.That(result.SpentSoFar, Is.EqualTo(expectedTodaySpend));
+            Assert.That(result.RunwayMonths, Is.EqualTo(expectedRunway));
+        }
+    }
+
+    [Test]
+    public async Task Should_Reuse_Cached_Baseline_On_Subsequent_Live_Ticks()
+    {
+        var today = new DateOnly(2025, 3, 15);
+        var clock = new FakeClock(today.ToDateTime(TimeOnly.MinValue));
+        AddExpenseTransaction(new DateOnly(2025, 2, 15), 1000m);
+        AddExpenseTransaction(new DateOnly(2025, 3, 10), 500m);
+
+        var provider = await new ReportDataProviderFactory(_priceDatabase, _localDatabase, clock).CreateAsync();
+        var factory = Substitute.For<IReportDataProviderFactory>();
+        factory.CreateAsync(Arg.Any<bool>()).Returns(provider);
+
+        var realMonthlyTotals = new MonthlyTotalsReport(clock, new NullLogger<MonthlyTotalsReport>(), _localDatabase);
+        var monthlyTotalsSpy = Substitute.For<IMonthlyTotalsReport>();
+        monthlyTotalsSpy.GetAsync(
+                Arg.Any<DateOnly>(),
+                Arg.Any<DateOnlyRange>(),
+                Arg.Any<FiatCurrency>(),
+                Arg.Any<IReportDataProvider>(),
+                Arg.Any<IReadOnlySet<string>?>())
+            .Returns(ci => realMonthlyTotals.GetAsync(
+                ci.ArgAt<DateOnly>(0),
+                ci.ArgAt<DateOnlyRange>(1),
+                ci.ArgAt<FiatCurrency>(2),
+                ci.ArgAt<IReportDataProvider>(3),
+                ci.ArgAt<IReadOnlySet<string>?>(4)));
+
+        var realStats = new StatisticsReport(clock, realMonthlyTotals);
+        var statsSpy = Substitute.For<IStatisticsReport>();
+        statsSpy.GetAsync(
+                Arg.Any<FiatCurrency>(),
+                Arg.Any<decimal>(),
+                Arg.Any<IReportDataProvider>(),
+                Arg.Any<IReadOnlySet<string>?>())
+            .Returns(ci => realStats.GetAsync(
+                ci.ArgAt<FiatCurrency>(0),
+                ci.ArgAt<decimal>(1),
+                ci.ArgAt<IReportDataProvider>(2),
+                ci.ArgAt<IReadOnlySet<string>?>(3)));
+
+        var currencySettings = new CurrencySettings(_localDatabase, Substitute.For<INotificationPublisher>())
+        {
+            MainFiatCurrency = FiatCurrency.Brl.Code
+        };
+
+        var sut = new BurnRateQueries(factory, monthlyTotalsSpy, statsSpy, clock, currencySettings);
+
+        var first = await sut.GetBurnRateAsync(new GetBurnRateQuery
+        {
+            CurrentWealthInFiat = 10_000m,
+            LiveBtcPriceUsd = 100_000m
+        });
+        var second = await sut.GetBurnRateAsync(new GetBurnRateQuery
+        {
+            CurrentWealthInFiat = 12_000m,
+            LiveBtcPriceUsd = 110_000m
+        });
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(first.SpentSoFar, Is.EqualTo(500m));
+            Assert.That(second.SpentSoFar, Is.EqualTo(500m));
+            Assert.That(second.RunwayMonths, Is.GreaterThan(first.RunwayMonths!.Value));
+        }
+
+        await statsSpy.Received(1).GetAsync(
+            Arg.Any<FiatCurrency>(),
+            Arg.Any<decimal>(),
+            Arg.Any<IReportDataProvider>(),
+            Arg.Any<IReadOnlySet<string>?>());
+        await monthlyTotalsSpy.Received(1).GetAsync(
+            Arg.Any<DateOnly>(),
+            Arg.Any<DateOnlyRange>(),
+            Arg.Any<FiatCurrency>(),
+            Arg.Any<IReportDataProvider>(),
+            Arg.Any<IReadOnlySet<string>?>());
+    }
+
+    [Test]
+    public async Task Should_Invalidate_Cached_Baseline_When_Filter_Currency_Date_Or_Provider_Changes()
+    {
+        var currentToday = new DateOnly(2025, 3, 15);
+        var clock = Substitute.For<Valt.Core.Kernel.Abstractions.Time.IClock>();
+        clock.GetCurrentLocalDate().Returns(_ => currentToday);
+        clock.GetCurrentDateTimeUtc().Returns(_ => currentToday.ToDateTime(TimeOnly.MinValue));
+
+        AddExpenseTransaction(new DateOnly(2025, 2, 15), 1000m);
+        AddExpenseTransaction(new DateOnly(2025, 3, 10), 500m);
+
+        var realFactory = new ReportDataProviderFactory(_priceDatabase, _localDatabase, clock);
+        var provider1 = await realFactory.CreateAsync();
+        var provider2 = await realFactory.CreateAsync(forceRefresh: true);
+
+        var currentProvider = provider1;
+        var factory = Substitute.For<IReportDataProviderFactory>();
+        factory.CreateAsync(Arg.Any<bool>()).Returns(_ => currentProvider);
+
+        var realMonthlyTotals = new MonthlyTotalsReport(clock, new NullLogger<MonthlyTotalsReport>(), _localDatabase);
+        var realStats = new StatisticsReport(clock, realMonthlyTotals);
+        var statsSpy = Substitute.For<IStatisticsReport>();
+        statsSpy.GetAsync(
+                Arg.Any<FiatCurrency>(),
+                Arg.Any<decimal>(),
+                Arg.Any<IReportDataProvider>(),
+                Arg.Any<IReadOnlySet<string>?>())
+            .Returns(ci => realStats.GetAsync(
+                ci.ArgAt<FiatCurrency>(0),
+                ci.ArgAt<decimal>(1),
+                ci.ArgAt<IReportDataProvider>(2),
+                ci.ArgAt<IReadOnlySet<string>?>(3)));
+
+        var currencySettings = new CurrencySettings(_localDatabase, Substitute.For<INotificationPublisher>())
+        {
+            MainFiatCurrency = FiatCurrency.Brl.Code
+        };
+
+        var sut = new BurnRateQueries(factory, realMonthlyTotals, statsSpy, clock, currencySettings);
+
+        // 1. Initial call
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m });
+        // 2. AccountIds changed
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m, AccountIds = [_brlAccount.Id.ToString()] });
+        // 3. CategoryIds changed
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m, CategoryIds = [_categoryId.ToString()!] });
+        // 4. MainFiatCurrency changed
+        currencySettings.MainFiatCurrency = FiatCurrency.Usd.Code;
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m });
+        // 5. Date changed
+        currentToday = new DateOnly(2025, 3, 16);
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m });
+        // 6. Provider instance changed
+        currentProvider = provider2;
+        await sut.GetBurnRateAsync(new GetBurnRateQuery { CurrentWealthInFiat = 10_000m });
+
+        await statsSpy.Received(6).GetAsync(
+            Arg.Any<FiatCurrency>(),
+            Arg.Any<decimal>(),
+            Arg.Any<IReportDataProvider>(),
+            Arg.Any<IReadOnlySet<string>?>());
+    }
+
+    [Test]
+    public async Task Should_Combine_PriorDays_Mtd_And_Today_Live_Btc_And_Fiat_Expenses()
+    {
+        var btcAccount = new BtcAccountBuilder()
+        {
+            Name = "BTC Account",
+            Value = BtcValue.ParseBitcoin(1m)
+        }.Build();
+        _localDatabase.GetAccounts().Insert(btcAccount);
+
+        var today = new DateOnly(2025, 3, 15);
+        var clock = new FakeClock(today.ToDateTime(TimeOnly.MinValue));
+
+        // Prior days MTD: 400 BRL
+        AddExpenseTransaction(new DateOnly(2025, 3, 10), 400m);
+        // Today fiat expense: 150 BRL
+        AddExpenseTransaction(today, 150m);
+        // Today BTC expense: 100_000 sats = 0.001 BTC. At $120_000 * 6.0 BRL/USD = 720 BRL
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = _categoryId,
+            Date = today,
+            Name = "BTC Expense Today",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new BitcoinDetails(btcAccount.Id.ToString(), BtcValue.ParseSats(100_000), false)
+        }.Build());
+
+        var monthlyTotalsReport = new MonthlyTotalsReport(clock, new NullLogger<MonthlyTotalsReport>(), _localDatabase);
+        var statisticsReport = new StatisticsReport(clock, monthlyTotalsReport);
+        var currencySettings = new CurrencySettings(_localDatabase, Substitute.For<INotificationPublisher>())
+        {
+            MainFiatCurrency = FiatCurrency.Brl.Code
+        };
+        var factory = new ReportDataProviderFactory(_priceDatabase, _localDatabase, clock);
+        var sut = new BurnRateQueries(factory, monthlyTotalsReport, statisticsReport, clock, currencySettings);
+
+        var result = await sut.GetBurnRateAsync(new GetBurnRateQuery
+        {
+            CurrentWealthInFiat = 20_000m,
+            LiveBtcPriceUsd = 120_000m,
+            LiveFiatRates = new Dictionary<string, decimal> { [FiatCurrency.Brl.Code] = 6.0m }
+        });
+
+        // Prior (400) + Today Fiat (150) + Today BTC (720) = 1270
+        Assert.That(result.SpentSoFar, Is.EqualTo(1270m));
+    }
+
     private async Task<BurnRateDataDto> ExecuteQuery(FakeClock clock, decimal currentWealth, string[] categoryIds)
     {
         return await ExecuteQuery(clock, currentWealth, categoryIds, [_brlAccount.Id.ToString()]);

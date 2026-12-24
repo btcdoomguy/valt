@@ -39,6 +39,7 @@ using Valt.Infra.Modules.Reports.WealthOverview;
 using Valt.Infra.Settings;
 using Valt.UI.Services;
 using Valt.UI.Base;
+using Valt.UI.Lang;
 using Valt.UI.State;
 using Valt.UI.UserControls;
 using Valt.UI.Views.Main.Tabs.Reports;
@@ -119,7 +120,7 @@ public class ReportsViewModelTests
 
         _wealthLogger = Substitute.For<ILogger<WealthPanelViewModel>>();
         _wealthPanel = Substitute.For<WealthPanelViewModel>(
-            _accountsTotalState, _customBtcPriceState, _ratesState, _currencySettings, _wealthLogger);
+            _queryDispatcher, _accountsTotalState, _customBtcPriceState, _ratesState, _currencySettings, _wealthLogger);
 
         _btcStackLogger = Substitute.For<ILogger<BtcStackPanelViewModel>>();
         _maxBtcStackReport = Substitute.For<IMaxBtcStackReport>();
@@ -135,7 +136,7 @@ public class ReportsViewModelTests
         _btcLoansPanel = Substitute.For<IBtcLoansPanelViewModel>();
         _burnRateLogger = Substitute.For<ILogger<BurnRatePanelViewModel>>();
         _burnRatePanel = new BurnRatePanelViewModel(
-            _queryDispatcher, _accountsTotalState, _currencySettings, _burnRateLogger);
+            _queryDispatcher, _accountsTotalState, _ratesState, _currencySettings, _burnRateLogger);
 
         _logger = Substitute.For<ILogger<ReportsViewModel>>();
         _allTimeHighReport = Substitute.For<IAllTimeHighReport>();
@@ -365,7 +366,7 @@ public class ReportsViewModelTests
         var realBtcLoansPanel = new BtcLoansPanelViewModel(
             _queryDispatcher, _accountsTotalState, _ratesState, _customBtcPriceState, _currencySettings, btcLoansLogger);
         var realBurnRatePanel = new BurnRatePanelViewModel(
-            _queryDispatcher, _accountsTotalState, _currencySettings, burnRateLogger);
+            _queryDispatcher, _accountsTotalState, _ratesState, _currencySettings, burnRateLogger);
 
         var viewModel = new ReportsViewModel(
             _allTimeHighReport,
@@ -441,7 +442,7 @@ public class ReportsViewModelTests
         var realBtcLoansPanel = new BtcLoansPanelViewModel(
             _queryDispatcher, _accountsTotalState, _ratesState, _customBtcPriceState, _currencySettings, btcLoansLogger);
         var realBurnRatePanel = new BurnRatePanelViewModel(
-            _queryDispatcher, _accountsTotalState, _currencySettings, burnRateLogger);
+            _queryDispatcher, _accountsTotalState, _ratesState, _currencySettings, burnRateLogger);
 
         // Act
         var viewModel = new ReportsViewModel(
@@ -915,5 +916,229 @@ public class ReportsViewModelTests
             action();
             return Task.CompletedTask;
         }
+    }
+
+    private static AccountSummariesDTO CreateBtcAccountSummaries(long btcSats)
+    {
+        return new AccountSummariesDTO(new List<AccountSummaryDTO>
+        {
+            new(
+                Id: "btc-account",
+                Type: "btc",
+                Name: "BTC Wallet",
+                Visible: true,
+                IconId: null,
+                Unicode: '\0',
+                Color: System.Drawing.Color.Empty,
+                Currency: null,
+                CurrencyDisplayName: null,
+                IsBtcAccount: true,
+                FiatTotal: null,
+                SatsTotal: btcSats,
+                HasFutureTotal: false,
+                FutureFiatTotal: null,
+                FutureSatsTotal: null,
+                GroupId: null,
+                GroupName: null)
+        });
+    }
+
+    [Test]
+    public async Task LiveWealthUpdate_Refreshes_AllTimeHighData_And_LeverageAth_Without_Rebuilding_Provider()
+    {
+        // Arrange
+        var provider = Substitute.For<IReportDataProvider>();
+        var baseline = new AllTimeHighData(
+            new DateOnly(2025, 1, 10),
+            FiatCurrency.Usd,
+            FiatValue.New(100_000m),
+            -20m)
+        {
+            DaysUnderWater = 5
+        };
+        var liveUpdatedAth = new AllTimeHighData(
+            new DateOnly(2025, 1, 10),
+            FiatCurrency.Usd,
+            FiatValue.New(100_000m),
+            -10m)
+        {
+            DaysUnderWater = 5
+        };
+
+        _clock.GetCurrentLocalDate().Returns(new DateOnly(2025, 1, 15));
+        _allTimeHighReport.GetAsync(FiatCurrency.Usd, provider).Returns(baseline);
+        _allTimeHighReport.ApplyLiveWealth(baseline, Arg.Any<decimal>(), Arg.Any<DateOnly>())
+            .Returns(liveUpdatedAth);
+
+        var viewModel = CreateViewModel();
+        viewModel.LiveRefreshDebounceDelayMs = 10;
+
+        // Seed baseline via FetchAllTimeHighDataAsync
+        var fetchAthMethod = typeof(ReportsViewModel).GetMethod(
+            "FetchAllTimeHighDataAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await (Task)fetchAthMethod.Invoke(viewModel, [provider])!;
+
+        _reportDataProviderFactory.ClearReceivedCalls();
+
+        // Act: update live rates and wealth (1 BTC @ $90,000 = $90,000)
+        _ratesState.BitcoinPrice = 90_000m;
+        _ratesState.FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        _accountsTotalState.AccountSummaries = CreateBtcAccountSummaries(100_000_000L);
+
+        await Task.Delay(80);
+
+        // Assert
+        _allTimeHighReport.Received().ApplyLiveWealth(baseline, 90_000m, new DateOnly(2025, 1, 15));
+        Assert.That(_leveragePanel.AllTimeHighFiatValue, Is.EqualTo(100_000m));
+        var declineRow = viewModel.AllTimeHighData.Rows.FirstOrDefault(r => r.LeftText == language.Reports_AllTimeHigh_DeclineFromAth);
+        Assert.That(declineRow?.RightText, Is.EqualTo("-10%"));
+        await _reportDataProviderFactory.DidNotReceive().CreateAsync(Arg.Any<bool>());
+    }
+
+    [Test]
+    public async Task LiveWealthUpdate_Refreshes_StatisticsData_Without_Rebuilding_Provider_Or_MonthlyTotals()
+    {
+        // Arrange
+        var provider = Substitute.For<IReportDataProvider>();
+        var baseline = new StatisticsData
+        {
+            MedianMonthlyExpenses = FiatValue.New(5_000m),
+            Currency = FiatCurrency.Usd,
+            WealthCoverageMonths = 10,
+            WealthCoverageFormatted = "10 months",
+            HasMedianMonthlyExpensesPreviousPeriod = false,
+            HasMedianMonthlyExpensesSats = false
+        };
+        var liveUpdatedStats = baseline with
+        {
+            WealthCoverageMonths = 18,
+            WealthCoverageFormatted = "1 year 6 months"
+        };
+
+        _statisticsReport.GetAsync(FiatCurrency.Usd, Arg.Any<decimal>(), provider, Arg.Any<IReadOnlySet<string>?>())
+            .Returns(baseline);
+        _statisticsReport.WithCurrentWealth(baseline, Arg.Any<decimal>())
+            .Returns(liveUpdatedStats);
+
+        var viewModel = CreateViewModel();
+        viewModel.LiveRefreshDebounceDelayMs = 10;
+
+        var fetchStatsMethod = typeof(ReportsViewModel).GetMethod(
+            "FetchStatisticsDataAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await (Task)fetchStatsMethod.Invoke(viewModel, [provider])!;
+
+        _reportDataProviderFactory.ClearReceivedCalls();
+        _monthlyTotalsReport.ClearReceivedCalls();
+
+        // Act
+        _ratesState.BitcoinPrice = 90_000m;
+        _ratesState.FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        _accountsTotalState.AccountSummaries = CreateBtcAccountSummaries(100_000_000L);
+
+        await Task.Delay(80);
+
+        // Assert
+        _statisticsReport.Received().WithCurrentWealth(baseline, 90_000m);
+        var coverageRow = viewModel.StatisticsData.Rows.FirstOrDefault(r => r.LeftText == language.Reports_Statistics_WealthCoverage);
+        Assert.That(coverageRow?.RightText, Is.EqualTo("1 year 6 months"));
+        await _reportDataProviderFactory.DidNotReceive().CreateAsync(Arg.Any<bool>());
+        await _monthlyTotalsReport.DidNotReceive().GetAsync(
+            Arg.Any<DateOnly>(),
+            Arg.Any<DateOnlyRange>(),
+            Arg.Any<FiatCurrency>(),
+            Arg.Any<IReportDataProvider>(),
+            Arg.Any<IReadOnlySet<string>?>());
+    }
+
+    [Test]
+    public async Task Deactivate_Gates_LiveRefresh_Marks_Stale_And_Activate_Triggers_Single_Refresh()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.LiveRefreshDebounceDelayMs = 10;
+        _wealthPanel.ClearReceivedCalls();
+        _btcStackPanel.ClearReceivedCalls();
+        _simulatedPricesPanel.ClearReceivedCalls();
+        _leveragePanel.ClearReceivedCalls();
+        _btcLoansPanel.ClearReceivedCalls();
+        _queryDispatcher.ClearReceivedCalls();
+
+        // Act: deactivate tab and fire live ticks
+        viewModel.Deactivate();
+        _ratesState.BitcoinPrice = 95_000m;
+        _ratesState.FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        _accountsTotalState.AccountSummaries = CreateBtcAccountSummaries(100_000_000L);
+
+        await Task.Delay(60);
+
+        // Assert: nothing refreshed while deactivated, and stale flag is set
+        Assert.That(viewModel.IsLiveKpiStale, Is.True);
+        _wealthPanel.DidNotReceive().Refresh();
+        _btcStackPanel.DidNotReceive().Refresh();
+        _simulatedPricesPanel.DidNotReceive().Refresh();
+        await _leveragePanel.DidNotReceive().RefreshAsync();
+
+        // Act: reactivate tab
+        viewModel.Activate();
+        await Task.Delay(60);
+
+        // Assert: stale flag cleared and single refresh triggered
+        Assert.That(viewModel.IsLiveKpiStale, Is.False);
+        _wealthPanel.Received(1).Refresh();
+        _btcStackPanel.Received(1).Refresh();
+        _simulatedPricesPanel.Received(1).Refresh();
+        await _leveragePanel.Received(1).RefreshAsync();
+    }
+
+    [Test]
+    public async Task Rapid_Rates_And_Wealth_Updates_Coalesce_Into_Single_Refresh()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.LiveRefreshDebounceDelayMs = 50;
+        _wealthPanel.ClearReceivedCalls();
+        _btcStackPanel.ClearReceivedCalls();
+        _simulatedPricesPanel.ClearReceivedCalls();
+        _leveragePanel.ClearReceivedCalls();
+
+        // Act: fire 3 rapid property changes within the debounce window
+        _ratesState.BitcoinPrice = 91_000m;
+        _ratesState.FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        _accountsTotalState.AccountSummaries = CreateBtcAccountSummaries(100_000_000L);
+
+        await Task.Delay(120);
+
+        // Assert: coalesced into 1 refresh cycle
+        _wealthPanel.Received(1).Refresh();
+        _btcStackPanel.Received(1).Refresh();
+        _simulatedPricesPanel.Received(1).Refresh();
+        await _leveragePanel.Received(1).RefreshAsync();
+    }
+
+    [Test]
+    public async Task LiveRefresh_Never_Calls_ReportDataProviderFactory_Or_WealthOverviewReport()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.LiveRefreshDebounceDelayMs = 10;
+        _reportDataProviderFactory.ClearReceivedCalls();
+        _wealthOverviewReport.ClearReceivedCalls();
+
+        // Act
+        _ratesState.BitcoinPrice = 92_000m;
+        _ratesState.FiatRates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        _accountsTotalState.AccountSummaries = CreateBtcAccountSummaries(100_000_000L);
+
+        await Task.Delay(60);
+
+        // Assert
+        await _reportDataProviderFactory.DidNotReceive().CreateAsync(Arg.Any<bool>());
+        await _wealthOverviewReport.DidNotReceive().GetAsync(
+            Arg.Any<WealthOverviewPeriod>(),
+            Arg.Any<FiatCurrency>(),
+            Arg.Any<IReportDataProvider>(),
+            Arg.Any<int>());
     }
 }

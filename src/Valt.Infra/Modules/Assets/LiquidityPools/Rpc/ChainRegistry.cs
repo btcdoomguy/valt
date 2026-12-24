@@ -150,9 +150,7 @@ internal static class ChainRegistry
             : throw new NotSupportedException($"Uniswap V4 is not configured for {network}");
 
     public static bool IsSupported(LiquidityPoolProtocol protocol, LiquidityPoolNetwork network) =>
-        protocol == LiquidityPoolProtocol.UniswapV4
-            ? V4Contracts.ContainsKey(network)
-            : V3ProtocolRegistry.TryGetValue(protocol, out var byNetwork) && byNetwork.ContainsKey(network);
+        LiquidityPoolSupportMatrix.IsSupported(protocol, network);
 
     public static IReadOnlyList<LiquidityPoolNetwork> GetSupportedNetworks(LiquidityPoolProtocol protocol) =>
         protocol == LiquidityPoolProtocol.UniswapV4

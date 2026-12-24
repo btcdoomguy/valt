@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Valt.Core.Modules.Assets;
 using Valt.Infra.Modules.Assets.LiquidityPools.Rpc;
 
@@ -10,8 +11,7 @@ internal sealed class Erc20MetadataCache
     private const string NativeAddress = "0x0000000000000000000000000000000000000000";
 
     private readonly IEvmJsonRpcClient _rpcClient;
-    private readonly Lock _lock = new();
-    private readonly Dictionary<(LiquidityPoolNetwork Network, string Address), Erc20Metadata> _cache = new();
+    private readonly ConcurrentDictionary<(LiquidityPoolNetwork Network, string Address), Task<Erc20Metadata>> _cache = new();
 
     public Erc20MetadataCache(IEvmJsonRpcClient rpcClient)
     {
@@ -32,30 +32,53 @@ internal sealed class Erc20MetadataCache
         }
 
         var key = (network, normalized);
-        lock (_lock)
+        var task = _cache.GetOrAdd(key, _ => FetchMetadataAsync(network, normalized, customRpcUrl));
+
+        try
         {
-            if (_cache.TryGetValue(key, out var cached))
-                return cached;
+            return ct.CanBeCanceled ? await task.WaitAsync(ct) : await task;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested && !task.IsFaulted && !task.IsCanceled)
+        {
+            throw;
+        }
+        catch
+        {
+            _cache.TryRemove(new KeyValuePair<(LiquidityPoolNetwork, string), Task<Erc20Metadata>>(key, task));
+            throw;
+        }
+    }
+
+    private async Task<Erc20Metadata> FetchMetadataAsync(
+        LiquidityPoolNetwork network,
+        string normalizedAddress,
+        string? customRpcUrl)
+    {
+        var symbolCall = AbiEncoder.EncodeCall("symbol()");
+        var decimalsCall = AbiEncoder.EncodeCall("decimals()");
+
+        EvmRpcCall[] calls =
+        [
+            new(normalizedAddress, symbolCall),
+            new(normalizedAddress, decimalsCall)
+        ];
+
+        var results = await _rpcClient.EthCallBatchAsync(network, calls, customRpcUrl, CancellationToken.None);
+        if (results is not { Count: >= 2 })
+        {
+            results = await Task.WhenAll(
+                _rpcClient.EthCallAsync(network, normalizedAddress, symbolCall, customRpcUrl, CancellationToken.None),
+                _rpcClient.EthCallAsync(network, normalizedAddress, decimalsCall, customRpcUrl, CancellationToken.None));
         }
 
-        var symbolTask = _rpcClient.EthCallAsync(network, normalized, AbiEncoder.EncodeCall("symbol()"), customRpcUrl, ct);
-        var decimalsTask = _rpcClient.EthCallAsync(network, normalized, AbiEncoder.EncodeCall("decimals()"), customRpcUrl, ct);
-        await Task.WhenAll(symbolTask, decimalsTask);
-
-        var symbol = AbiDecoder.DecodeString(symbolTask.Result);
+        var symbol = AbiDecoder.DecodeString(results[0]);
         if (string.IsNullOrWhiteSpace(symbol))
-            symbol = normalized[..8];
+            symbol = normalizedAddress[..8];
 
-        var decimals = decimalsTask.Result.Length >= 32
-            ? (int)AbiDecoder.DecodeUint256(decimalsTask.Result, 0)
+        var decimals = results[1].Length >= 32
+            ? (int)AbiDecoder.DecodeUint256(results[1], 0)
             : 18;
 
-        var metadata = new Erc20Metadata(symbol, decimals);
-        lock (_lock)
-        {
-            _cache[key] = metadata;
-        }
-
-        return metadata;
+        return new Erc20Metadata(symbol, decimals);
     }
 }

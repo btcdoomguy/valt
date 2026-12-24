@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -99,6 +100,29 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
     // Cached ATH fiat value for reuse by leverage positions panel
     private decimal? _allTimeHighFiatValue;
 
+    // Cached baselines for O(1) live KPI updates without rebuilding ReportDataProvider
+    private AllTimeHighData? _allTimeHighBaseline;
+    private StatisticsData? _statisticsBaseline;
+
+    // Tab visibility gating and coalescing debounce for live-price KPI refreshes
+    private bool _isTabActive = true;
+    private bool _isLiveKpiStale;
+    private CancellationTokenSource? _liveRefreshDebounceCts;
+    private readonly Lock _debounceLock = new();
+
+    public int LiveRefreshDebounceDelayMs { get; set; } = 200;
+
+    public bool IsLiveKpiStale
+    {
+        get
+        {
+            lock (_debounceLock)
+            {
+                return _isLiveKpiStale;
+            }
+        }
+    }
+
     [ObservableProperty] private DashboardData _wealthData = DashboardData.Empty;
     [ObservableProperty] private DashboardData _allTimeHighData = DashboardData.Empty;
     [ObservableProperty] private DashboardData _btcStackData = DashboardData.Empty;
@@ -109,7 +133,6 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
     [ObservableProperty] private DashboardData _indicatorsData = DashboardData.Empty;
     [ObservableProperty] private DashboardData _burnRateData = DashboardData.Empty;
     [ObservableProperty] private AvaloniaList<MonthlyReportItemViewModel> _monthlyReportItems = new();
-    [ObservableProperty] private MonthlyTotalsChartData _monthlyTotalsChartData = new();
     [ObservableProperty] private ExpensesByCategoryChartData _expensesByCategoryChartData = new();
     [ObservableProperty] private WealthOverviewChartData _wealthOverviewChartData = new();
     [ObservableProperty] private WealthOverviewPeriod _selectedWealthOverviewPeriod = WealthOverviewPeriod.Monthly;
@@ -306,6 +329,11 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
         if (Design.IsDesignMode)
             return;
 
+        lock (_debounceLock)
+        {
+            _isLiveKpiStale = false;
+        }
+
         // Temporarily disable event handlers to prevent cascading updates during initialization
         _ready = false;
         try
@@ -329,6 +357,33 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
         _btcStackPanel.Refresh();
         _simulatedPricesPanel.Refresh();
         _indicatorsPanel.RefreshAsync().FireAndForgetSafeAsync(_runner, _logger);
+    }
+
+    public void Activate()
+    {
+        bool shouldRefresh;
+        lock (_debounceLock)
+        {
+            _isTabActive = true;
+            shouldRefresh = _isLiveKpiStale;
+            _isLiveKpiStale = false;
+        }
+
+        if (shouldRefresh)
+        {
+            RefreshLiveKpiPanelsAsync().FireAndForgetSafeAsync(_runner, _logger);
+        }
+    }
+
+    public void Deactivate()
+    {
+        lock (_debounceLock)
+        {
+            _isTabActive = false;
+            _liveRefreshDebounceCts?.Cancel();
+            _liveRefreshDebounceCts?.Dispose();
+            _liveRefreshDebounceCts = null;
+        }
     }
 
     /// <summary>
@@ -646,49 +701,20 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
             var fiatCurrency = FiatCurrency.GetFromCode(_currencySettings.MainFiatCurrency);
 
             var allTimeHighData = await _allTimeHighReport.GetAsync(fiatCurrency, provider);
+            _allTimeHighBaseline = allTimeHighData;
 
-            var rows = new ObservableCollection<RowItem>
-            {
-                new(language.Reports_AllTimeHigh_AllTimeHigh,
-                    $"{CurrencyDisplay.FormatFiat(allTimeHighData.Value, fiatCurrency.Code)}"),
-                new(language.Reports_AllTimeHigh_Date, allTimeHighData.Date.ToString()),
-                new(language.Reports_AllTimeHigh_DaysUnderWater, allTimeHighData.DaysUnderWater.ToString()),
-                new(language.Reports_AllTimeHigh_DeclineFromAth, $"{allTimeHighData.DeclineFromAth}%",
-                    RightTextForeground: DashboardDataBrushes.ForAthDifference(allTimeHighData.DeclineFromAth))
-            };
-
-            if (allTimeHighData.MaxDrawdownDate.HasValue && allTimeHighData.MaxDrawdownPercent.HasValue)
-            {
-                rows.Add(RowItem.Separator());
-                rows.Add(new RowItem(language.Reports_AllTimeHigh_MaxDrawdownPercent,
-                    $"{allTimeHighData.MaxDrawdownPercent.Value}%"));
-                rows.Add(new RowItem(language.Reports_AllTimeHigh_MaxDrawdownDate,
-                    allTimeHighData.MaxDrawdownDate.Value.ToString()));
-            }
-
-            // Add BTC price to hit ATH calculation
-            var currentWealth = _accountsTotalState.CurrentWealth;
-            var currentFiat = currentWealth.WealthInMainFiatCurrency;
-            var currentBtcInBtc = currentWealth.WealthInSats / 100_000_000m;
-
-            if (currentBtcInBtc > 0)
-            {
-                var targetAthValue = allTimeHighData.Value.Value;
-                _allTimeHighFiatValue = targetAthValue;
-                _leveragePanel.AllTimeHighFiatValue = _allTimeHighFiatValue;
-                var requiredBtcPriceValue = targetAthValue - currentFiat;
-
-                if (requiredBtcPriceValue > 0)
-                {
-                    var requiredBtcPrice = requiredBtcPriceValue / currentBtcInBtc;
-                    rows.Add(new RowItem(language.Reports_AllTimeHigh_BtcPriceToHitAth,
-                        CurrencyDisplay.FormatFiat(requiredBtcPrice, fiatCurrency.Code)));
-                }
-            }
+            var liveAth = _accountsTotalState.CurrentWealth.NetWorthInMainFiatCurrency > 0
+                ? _allTimeHighReport.ApplyLiveWealth(
+                    allTimeHighData,
+                    _accountsTotalState.CurrentWealth.NetWorthInMainFiatCurrency,
+                    _clock.GetCurrentLocalDate())
+                : null;
+            var effectiveAth = liveAth ?? allTimeHighData;
+            var dashboardData = BuildAllTimeHighDashboardData(effectiveAth, fiatCurrency);
 
             await RunOnUiThread(() =>
             {
-                AllTimeHighData = new DashboardData(language.Reports_AllTimeHigh_Title, rows, Icon: "\uE8E5");
+                AllTimeHighData = dashboardData;
                 IsAllTimeHighLoading = false;
             });
         }
@@ -706,6 +732,54 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
                 IsAllTimeHighLoading = false;
             });
         }
+    }
+
+    private DashboardData BuildAllTimeHighDashboardData(AllTimeHighData allTimeHighData, FiatCurrency fiatCurrency)
+    {
+        var rows = new ObservableCollection<RowItem>
+        {
+            new(language.Reports_AllTimeHigh_AllTimeHigh,
+                $"{CurrencyDisplay.FormatFiat(allTimeHighData.Value, fiatCurrency.Code)}"),
+            new(language.Reports_AllTimeHigh_Date, allTimeHighData.Date.ToString()),
+            new(language.Reports_AllTimeHigh_DaysUnderWater, allTimeHighData.DaysUnderWater.ToString()),
+            new(language.Reports_AllTimeHigh_DeclineFromAth, $"{allTimeHighData.DeclineFromAth}%",
+                RightTextForeground: DashboardDataBrushes.ForAthDifference(allTimeHighData.DeclineFromAth))
+        };
+
+        if (allTimeHighData.MaxDrawdownDate.HasValue && allTimeHighData.MaxDrawdownPercent.HasValue)
+        {
+            rows.Add(RowItem.Separator());
+            rows.Add(new RowItem(language.Reports_AllTimeHigh_MaxDrawdownPercent,
+                $"{allTimeHighData.MaxDrawdownPercent.Value}%"));
+            rows.Add(new RowItem(language.Reports_AllTimeHigh_MaxDrawdownDate,
+                allTimeHighData.MaxDrawdownDate.Value.ToString()));
+        }
+
+        // Add BTC price to hit ATH calculation
+        var targetAthValue = allTimeHighData.Value.Value;
+        _allTimeHighFiatValue = targetAthValue;
+        _leveragePanel.AllTimeHighFiatValue = _allTimeHighFiatValue;
+
+        if (allTimeHighData.DeclineFromAth < 0)
+        {
+            var currentWealth = _accountsTotalState.CurrentWealth;
+            var currentFiat = currentWealth.WealthInMainFiatCurrency;
+            var currentBtcInBtc = currentWealth.WealthInSats / 100_000_000m;
+
+            if (currentBtcInBtc > 0)
+            {
+                var requiredBtcPriceValue = targetAthValue - currentFiat;
+
+                if (requiredBtcPriceValue > 0)
+                {
+                    var requiredBtcPrice = requiredBtcPriceValue / currentBtcInBtc;
+                    rows.Add(new RowItem(language.Reports_AllTimeHigh_BtcPriceToHitAth,
+                        CurrencyDisplay.FormatFiat(requiredBtcPrice, fiatCurrency.Code)));
+                }
+            }
+        }
+
+        return new DashboardData(language.Reports_AllTimeHigh_Title, rows, Icon: "\uE8E5");
     }
 
     private async Task FetchStatisticsDataAsync(IReportDataProvider provider)
@@ -727,58 +801,12 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
                 provider,
                 excludedCategoryIds.Count > 0 ? excludedCategoryIds : null);
 
-            var rows = new ObservableCollection<RowItem>
-            {
-                new(language.Reports_Statistics_MedianExpenses,
-                    $"{CurrencyDisplay.FormatFiat(statisticsData.MedianMonthlyExpenses, fiatCurrency.Code)}")
-            };
-
-            // Add previous period median and evolution if available
-            if (statisticsData.HasMedianMonthlyExpensesPreviousPeriod && statisticsData.MedianMonthlyExpensesPreviousPeriod is not null)
-            {
-                rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesPrevious,
-                    $"{CurrencyDisplay.FormatFiat(statisticsData.MedianMonthlyExpensesPreviousPeriod, fiatCurrency.Code)}"));
-
-                if (statisticsData.MedianMonthlyExpensesEvolution.HasValue)
-                {
-                    var evolutionSign = statisticsData.MedianMonthlyExpensesEvolution.Value >= 0 ? "+" : "";
-                    var evolutionFormatted = $"{evolutionSign}{statisticsData.MedianMonthlyExpensesEvolution.Value}%";
-                    var evolutionBrush = DashboardDataBrushes.ForYoYEvolution(statisticsData.MedianMonthlyExpensesEvolution.Value);
-                    rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesEvolution, evolutionFormatted,
-                        TooltipContent.Text(language.Reports_Statistics_MedianExpensesEvolution_Tooltip),
-                        RightTextForeground: evolutionBrush));
-                }
-            }
-
-            // Add sat-based median data if available (from AutoSatAmount calculations)
-            if (statisticsData.HasMedianMonthlyExpensesSats && statisticsData.MedianMonthlyExpensesSats.HasValue)
-            {
-                rows.Add(RowItem.Separator());
-                var satMedianFormatted = statisticsData.MedianMonthlyExpensesSats.Value.ToString("N0", CultureInfo.CurrentCulture) + " sats";
-                rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsLabel, satMedianFormatted));
-
-                if (statisticsData.MedianMonthlyExpensesPreviousPeriodSats.HasValue)
-                {
-                    var prevSatMedianFormatted = statisticsData.MedianMonthlyExpensesPreviousPeriodSats.Value.ToString("N0", CultureInfo.CurrentCulture) + " sats";
-                    rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsPrevious, prevSatMedianFormatted));
-
-                    if (statisticsData.MedianMonthlyExpensesSatsEvolution.HasValue)
-                    {
-                        var satEvolutionSign = statisticsData.MedianMonthlyExpensesSatsEvolution.Value >= 0 ? "+" : "";
-                        var satEvolutionFormatted = $"{satEvolutionSign}{statisticsData.MedianMonthlyExpensesSatsEvolution.Value}%";
-                        var satEvolutionBrush = DashboardDataBrushes.ForYoYEvolution(statisticsData.MedianMonthlyExpensesSatsEvolution.Value);
-                        rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsEvolution, satEvolutionFormatted,
-                            TooltipContent.Text(language.Reports_Statistics_MedianExpensesSatsEvolution_Tooltip),
-                            RightTextForeground: satEvolutionBrush));
-                    }
-                }
-            }
-
-            rows.Add(new RowItem(language.Reports_Statistics_WealthCoverage, statisticsData.WealthCoverageFormatted, TooltipContent.Text(language.Reports_Statistics_WealthCoverage_Tooltip)));
+            _statisticsBaseline = statisticsData;
+            var dashboardData = BuildStatisticsDashboardData(statisticsData, fiatCurrency);
 
             await RunOnUiThread(() =>
             {
-                StatisticsData = new DashboardData(language.Reports_Statistics_Title, rows, Icon: "\uE4FC");
+                StatisticsData = dashboardData;
                 IsStatisticsLoading = false;
             });
         }
@@ -796,6 +824,60 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
                 IsStatisticsLoading = false;
             });
         }
+    }
+
+    private DashboardData BuildStatisticsDashboardData(StatisticsData statisticsData, FiatCurrency fiatCurrency)
+    {
+        var rows = new ObservableCollection<RowItem>
+        {
+            new(language.Reports_Statistics_MedianExpenses,
+                $"{CurrencyDisplay.FormatFiat(statisticsData.MedianMonthlyExpenses, fiatCurrency.Code)}")
+        };
+
+        // Add previous period median and evolution if available
+        if (statisticsData.HasMedianMonthlyExpensesPreviousPeriod && statisticsData.MedianMonthlyExpensesPreviousPeriod is not null)
+        {
+            rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesPrevious,
+                $"{CurrencyDisplay.FormatFiat(statisticsData.MedianMonthlyExpensesPreviousPeriod, fiatCurrency.Code)}"));
+
+            if (statisticsData.MedianMonthlyExpensesEvolution.HasValue)
+            {
+                var evolutionSign = statisticsData.MedianMonthlyExpensesEvolution.Value >= 0 ? "+" : "";
+                var evolutionFormatted = $"{evolutionSign}{statisticsData.MedianMonthlyExpensesEvolution.Value}%";
+                var evolutionBrush = DashboardDataBrushes.ForYoYEvolution(statisticsData.MedianMonthlyExpensesEvolution.Value);
+                rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesEvolution, evolutionFormatted,
+                    TooltipContent.Text(language.Reports_Statistics_MedianExpensesEvolution_Tooltip),
+                    RightTextForeground: evolutionBrush));
+            }
+        }
+
+        // Add sat-based median data if available (from AutoSatAmount calculations)
+        if (statisticsData.HasMedianMonthlyExpensesSats && statisticsData.MedianMonthlyExpensesSats.HasValue)
+        {
+            rows.Add(RowItem.Separator());
+            var satMedianFormatted = statisticsData.MedianMonthlyExpensesSats.Value.ToString("N0", CultureInfo.CurrentCulture) + " sats";
+            rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsLabel, satMedianFormatted));
+
+            if (statisticsData.MedianMonthlyExpensesPreviousPeriodSats.HasValue)
+            {
+                var prevSatMedianFormatted = statisticsData.MedianMonthlyExpensesPreviousPeriodSats.Value.ToString("N0", CultureInfo.CurrentCulture) + " sats";
+                rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsPrevious, prevSatMedianFormatted));
+
+                if (statisticsData.MedianMonthlyExpensesSatsEvolution.HasValue)
+                {
+                    var satEvolutionSign = statisticsData.MedianMonthlyExpensesSatsEvolution.Value >= 0 ? "+" : "";
+                    var satEvolutionFormatted = $"{satEvolutionSign}{statisticsData.MedianMonthlyExpensesSatsEvolution.Value}%";
+                    var satEvolutionBrush = DashboardDataBrushes.ForYoYEvolution(statisticsData.MedianMonthlyExpensesSatsEvolution.Value);
+                    rows.Add(new RowItem(language.Reports_Statistics_MedianExpensesSatsEvolution, satEvolutionFormatted,
+                        TooltipContent.Text(language.Reports_Statistics_MedianExpensesSatsEvolution_Tooltip),
+                        RightTextForeground: satEvolutionBrush));
+                }
+            }
+        }
+
+        rows.Add(new RowItem(language.Reports_Statistics_WealthCoverage, statisticsData.WealthCoverageFormatted, TooltipContent.Text(language.Reports_Statistics_WealthCoverage_Tooltip)));
+
+        return new DashboardData(language.Reports_Statistics_Title, rows, Icon: "\uE4FC");
     }
 
     [RelayCommand]
@@ -1034,8 +1116,6 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
 
             await RunOnUiThread(() =>
             {
-                MonthlyTotalsChartData.RefreshChart(monthlyTotalsData);
-
                 var currency = FiatCurrency.GetFromCode(_currencySettings.MainFiatCurrency);
 
                 MonthlyReportItems.Clear();
@@ -1136,6 +1216,18 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
     protected virtual async Task RunOnUiThread(Action action)
     {
         await Dispatcher.UIThread.InvokeAsync(action);
+    }
+
+    protected virtual void PostOnUiThread(Action action)
+    {
+        if (Application.Current is not null && !Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(action);
+        }
+        else
+        {
+            action();
+        }
     }
 
     private async Task FetchLoanReportsAsync()
@@ -1239,10 +1331,7 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
     {
         if (e.PropertyName == nameof(AccountsTotalState.CurrentWealth))
         {
-            Dispatcher.UIThread.Post(_wealthPanel.Refresh);
-            Dispatcher.UIThread.Post(_btcStackPanel.Refresh);
-            Dispatcher.UIThread.Post(_simulatedPricesPanel.Refresh);
-            RefreshAssetDependentPanels();
+            PostOnUiThread(ScheduleLiveKpiRefresh);
         }
     }
 
@@ -1250,14 +1339,109 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
     {
         if (e.PropertyName is nameof(RatesState.BitcoinPrice) or nameof(RatesState.FiatRates))
         {
-            Dispatcher.UIThread.Post(() =>
+            if (!IsCustomPriceActive)
             {
-                if (!IsCustomPriceActive)
+                PostOnUiThread(ScheduleLiveKpiRefresh);
+            }
+        }
+    }
+
+    private void ScheduleLiveKpiRefresh()
+    {
+        CancellationToken ct;
+        lock (_debounceLock)
+        {
+            if (!_isTabActive)
+            {
+                _liveRefreshDebounceCts?.Cancel();
+                _liveRefreshDebounceCts?.Dispose();
+                _liveRefreshDebounceCts = null;
+                _isLiveKpiStale = true;
+                return;
+            }
+
+            _liveRefreshDebounceCts?.Cancel();
+            _liveRefreshDebounceCts?.Dispose();
+            _liveRefreshDebounceCts = new CancellationTokenSource();
+            ct = _liveRefreshDebounceCts.Token;
+        }
+
+        _ = DebounceLiveKpiRefreshAsync(ct);
+    }
+
+    private async Task DebounceLiveKpiRefreshAsync(CancellationToken ct)
+    {
+        try
+        {
+            if (LiveRefreshDebounceDelayMs > 0)
+            {
+                await Task.Delay(LiveRefreshDebounceDelayMs, ct);
+            }
+
+            if (ct.IsCancellationRequested)
+                return;
+
+            await RefreshLiveKpiPanelsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Coalesced by a newer tick or deactivated/disposed
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during debounced live KPI refresh");
+        }
+    }
+
+    private async Task RefreshLiveKpiPanelsAsync()
+    {
+        await RunOnUiThread(() =>
+        {
+            if (!IsCustomPriceActive)
+            {
+                UpdateCurrentBtcPriceFormatted();
+            }
+
+            _wealthPanel.Refresh();
+            _btcStackPanel.Refresh();
+            _simulatedPricesPanel.Refresh();
+        });
+
+        await RefreshAssetDependentPanelsAsync();
+
+        if (_allTimeHighBaseline is not null)
+        {
+            var liveAth = _allTimeHighReport.ApplyLiveWealth(
+                _allTimeHighBaseline,
+                _accountsTotalState.CurrentWealth.NetWorthInMainFiatCurrency,
+                _clock.GetCurrentLocalDate());
+            if (liveAth is not null)
+            {
+                var fiatCurrency = FiatCurrency.GetFromCode(_currencySettings.MainFiatCurrency);
+                var dashboardData = BuildAllTimeHighDashboardData(liveAth, fiatCurrency);
+                await RunOnUiThread(() =>
                 {
-                    UpdateCurrentBtcPriceFormatted();
-                    _simulatedPricesPanel.Refresh();
-                }
-            });
+                    AllTimeHighData = dashboardData;
+                    IsAllTimeHighLoading = false;
+                });
+            }
+        }
+
+        if (_statisticsBaseline is not null)
+        {
+            var liveStats = _statisticsReport.WithCurrentWealth(
+                _statisticsBaseline,
+                _accountsTotalState.CurrentWealth.AllWealthInMainFiatCurrency);
+            if (liveStats is not null)
+            {
+                var fiatCurrency = FiatCurrency.GetFromCode(_currencySettings.MainFiatCurrency);
+                var dashboardData = BuildStatisticsDashboardData(liveStats, fiatCurrency);
+                await RunOnUiThread(() =>
+                {
+                    StatisticsData = dashboardData;
+                    IsStatisticsLoading = false;
+                });
+            }
         }
     }
 
@@ -1327,6 +1511,13 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
 
     public void Dispose()
     {
+        lock (_debounceLock)
+        {
+            _liveRefreshDebounceCts?.Cancel();
+            _liveRefreshDebounceCts?.Dispose();
+            _liveRefreshDebounceCts = null;
+        }
+
         _filterDebounceTokenSource?.Cancel();
         _filterDebounceTokenSource?.Dispose();
 
@@ -1349,7 +1540,6 @@ public partial class ReportsViewModel : ValtTabViewModel, IDisposable
         WeakReferenceMessenger.Default.Unregister<AssetSummaryUpdatedMessage>(this);
         WeakReferenceMessenger.Default.Unregister<IndicatorsUpdatedMessage>(this);
 
-        MonthlyTotalsChartData.Dispose();
         ExpensesByCategoryChartData.Dispose();
         IncomeByCategoryChartData.Dispose();
         FixedVsVariableChartData.Dispose();

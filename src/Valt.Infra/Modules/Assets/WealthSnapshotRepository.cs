@@ -45,4 +45,16 @@ internal sealed class WealthSnapshotRepository : IWealthSnapshotRepository
         var entities = _localDatabase.GetWealthSnapshots().FindAll().ToList();
         return Task.FromResult<IReadOnlyList<WealthSnapshotEntity>>(entities);
     }
+
+    public Task<IReadOnlyList<WealthSnapshotEntity>> GetAllOrderedByDayAsync()
+    {
+        if (!_localDatabase.HasDatabaseOpen)
+            return Task.FromResult<IReadOnlyList<WealthSnapshotEntity>>([]);
+
+        var entities = _localDatabase.GetWealthSnapshots()
+            .Query()
+            .OrderBy(x => x.SnapshotDay)
+            .ToList();
+        return Task.FromResult<IReadOnlyList<WealthSnapshotEntity>>(entities);
+    }
 }

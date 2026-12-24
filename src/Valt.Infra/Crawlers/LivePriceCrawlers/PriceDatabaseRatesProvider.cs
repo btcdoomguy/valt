@@ -103,7 +103,8 @@ internal sealed class PriceDatabaseRatesProvider : IPriceDatabaseRatesProvider
                 }
 
                 var entry = _priceDatabase.GetFiatData()
-                    .Find(x => x.Currency == code)
+                    .Query()
+                    .Where(x => x.Currency == code)
                     .OrderByDescending(x => x.Date)
                     .FirstOrDefault();
 

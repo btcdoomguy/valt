@@ -147,6 +147,6 @@ public partial class IndicatorsPanelViewModel : DashboardPanelViewModel
                 RightTextForeground: DashboardDataBrushes.ForPuellMultiple(snapshot.PuellMultiple.Multiple)));
 
         var isStale = !snapshot.IsUpToDate;
-        SetData(language.Reports_Indicators_Title, rows, "\uE6C4", isStale);
+        SetData(language.Reports_Indicators_Title, rows, "\uE6C4", isStale, footerNote: language.Reports_Disclaimer_LastClosedDay);
     }
 }

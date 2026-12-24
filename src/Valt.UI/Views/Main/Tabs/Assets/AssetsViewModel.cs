@@ -63,6 +63,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
     private readonly ILogger<AssetsViewModel> _logger = null!;
     private readonly IFireAndForgetTaskRunner _runner = null!;
     private JobInfo? _assetPriceUpdaterJobInfo;
+    private bool _isManualRefreshInProgress;
 
     [ObservableProperty] private AvaloniaList<AssetViewModel> _assets = new();
     [ObservableProperty] private AvaloniaList<AssetGroupContainerViewModel> _assetGroups = new();
@@ -286,7 +287,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
             if (message.PropertyName == nameof(CurrencySettings.MainFiatCurrency))
             {
                 OnPropertyChanged(nameof(MainCurrencyCode));
-                LoadAssetsAsync().FireAndForgetSafeAsync(_runner, _logger);
+                LoadAssetsAsync(showLoadingIndicator: false).FireAndForgetSafeAsync(_runner, _logger);
             }
         });
 
@@ -294,7 +295,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
 
         WeakReferenceMessenger.Default.Register<LoanStateUpdatedMessage>(this, (recipient, message) =>
         {
-            LoadAssetsAsync().FireAndForgetSafeAsync(_runner, _logger);
+            LoadAssetsAsync(showLoadingIndicator: false).FireAndForgetSafeAsync(_runner, _logger);
         });
     }
 
@@ -312,14 +313,15 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
 
     public override async Task RefreshAsync()
     {
-        await LoadAssetsAsync();
+        await LoadAssetsAsync(showLoadingIndicator: AssetGroups.Count == 0 && Assets.Count == 0);
     }
 
-    private async Task LoadAssetsAsync()
+    private async Task LoadAssetsAsync(bool showLoadingIndicator = true)
     {
         try
         {
-            IsLoading = true;
+            if (showLoadingIndicator)
+                IsLoading = true;
 
             var assets = await _queryDispatcher.DispatchAsync(new GetAssetsQuery());
             var groups = await _queryDispatcher.DispatchAsync(new GetAssetGroupsQuery());
@@ -328,7 +330,53 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
                 .Select(a => new AssetViewModel(a, _currencySettings.MainFiatCurrency))
                 .ToList();
 
-            // Save current selection before clearing
+            var groupContainers = new List<AssetGroupContainerViewModel>();
+            foreach (var group in groups.OrderBy(g => g.DisplayOrder))
+            {
+                var groupAssets = viewModels
+                    .Where(a => a.GroupId == group.Id)
+                    .OrderBy(a => a.AssetType)
+                    .ThenBy(a => a.Name)
+                    .ToList();
+
+                if (groupAssets.Count > 0)
+                {
+                    var container = new AssetGroupContainerViewModel(group.Id, group.Name, group.Description);
+                    container.Assets.AddRange(groupAssets);
+                    groupContainers.Add(container);
+                }
+            }
+
+            var ungrouped = viewModels
+                .Where(a => string.IsNullOrEmpty(a.GroupId))
+                .OrderBy(a => a.AssetType)
+                .ThenBy(a => a.Name)
+                .ToList();
+
+            if (ungrouped.Count > 0)
+            {
+                var ungroupedContainer = new AssetGroupContainerViewModel(null, null, null);
+                ungroupedContainer.Assets.AddRange(ungrouped);
+                groupContainers.Add(ungroupedContainer);
+            }
+
+            var availableGroups = groups
+                .OrderBy(g => g.Name)
+                .Select(g => new AssetGroupMenuItem(g.Id, g.Name))
+                .ToList();
+
+            // Load summary before updating UI collections so cards and summary update together
+            var btcPriceUsd = _ratesState.BitcoinPrice;
+            var fiatRates = _ratesState.FiatRates;
+
+            var summary = await _queryDispatcher.DispatchAsync(new GetAssetSummaryQuery
+            {
+                MainCurrencyCode = _currencySettings.MainFiatCurrency,
+                BtcPriceUsd = btcPriceUsd,
+                FiatRates = fiatRates
+            });
+
+            // Save current selection before updating
             var currentSelectedAssetId = SelectedAsset?.Id;
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -336,60 +384,18 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
                 Assets.Clear();
                 Assets.AddRange(viewModels);
 
-                // Build grouped containers
                 AssetGroups.Clear();
+                AssetGroups.AddRange(groupContainers);
+
                 AvailableGroups.Clear();
+                AvailableGroups.AddRange(availableGroups);
 
-                // Add grouped assets
-                foreach (var group in groups.OrderBy(g => g.DisplayOrder))
-                {
-                    var groupAssets = viewModels
-                        .Where(a => a.GroupId == group.Id)
-                        .OrderBy(a => a.AssetType)
-                        .ThenBy(a => a.Name)
-                        .ToList();
-
-                    if (groupAssets.Count > 0)
-                    {
-                        var container = new AssetGroupContainerViewModel(group.Id, group.Name, group.Description);
-                        container.Assets.AddRange(groupAssets);
-                        AssetGroups.Add(container);
-                    }
-                }
-
-                // Add ungrouped assets as a container with no title
-                var ungrouped = viewModels
-                    .Where(a => string.IsNullOrEmpty(a.GroupId))
-                    .OrderBy(a => a.AssetType)
-                    .ThenBy(a => a.Name)
-                    .ToList();
-
-                if (ungrouped.Count > 0)
-                {
-                    var ungroupedContainer = new AssetGroupContainerViewModel(null, null, null);
-                    ungroupedContainer.Assets.AddRange(ungrouped);
-                    AssetGroups.Add(ungroupedContainer);
-                }
-
-                // Populate available groups for the "Move to Group" context menu
-                AvailableGroups.AddRange(groups.OrderBy(g => g.Name).Select(g => new AssetGroupMenuItem(g.Id, g.Name)));
-
-                // Restore selection after repopulating
                 if (!string.IsNullOrEmpty(currentSelectedAssetId))
                 {
                     SelectedAsset = Assets.FirstOrDefault(a => a.Id == currentSelectedAssetId);
                 }
-            });
 
-            // Load summary with current rates
-            var btcPriceUsd = _ratesState.BitcoinPrice;
-            var fiatRates = _ratesState.FiatRates;
-
-            Summary = await _queryDispatcher.DispatchAsync(new GetAssetSummaryQuery
-            {
-                MainCurrencyCode = _currencySettings.MainFiatCurrency,
-                BtcPriceUsd = btcPriceUsd,
-                FiatRates = fiatRates
+                Summary = summary;
             });
         }
         catch (Exception ex)
@@ -398,7 +404,8 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         }
         finally
         {
-            IsLoading = false;
+            if (showLoadingIndicator)
+                IsLoading = false;
         }
     }
 
@@ -773,9 +780,10 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
     {
         try
         {
+            _isManualRefreshInProgress = true;
             IsRefreshingPrices = true;
             await _backgroundJobManager.TriggerJobAndWaitAsync(BackgroundJobSystemNames.AssetPriceUpdater);
-            await LoadAssetsAsync();
+            await LoadAssetsAsync(showLoadingIndicator: false);
             NotifyAssetSummaryUpdated();
         }
         catch (Exception ex)
@@ -784,6 +792,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         }
         finally
         {
+            _isManualRefreshInProgress = false;
             IsRefreshingPrices = false;
         }
     }
@@ -941,8 +950,8 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         if (e.PropertyName is not nameof(RatesState.FiatRates))
             return;
 
-        // Refresh summary when rates change
-        LoadAssetsAsync().FireAndForgetSafeAsync(_runner, _logger);
+        // Refresh summary when rates change without flashing the loading overlay
+        LoadAssetsAsync(showLoadingIndicator: false).FireAndForgetSafeAsync(_runner, _logger);
     }
 
     private void OnAssetPriceUpdaterJobPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -951,6 +960,9 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         {
             Dispatcher.UIThread.Post(() =>
             {
+                if (_isManualRefreshInProgress)
+                    return;
+
                 IsRefreshingPrices = _assetPriceUpdaterJobInfo.State == BackgroundJobState.Running;
             });
         }

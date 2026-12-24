@@ -1,4 +1,5 @@
 using Valt.App.Modules.Assets.DTOs;
+using Valt.Core.Modules.Assets;
 
 namespace Valt.App.Modules.Assets.Contracts;
 
@@ -11,6 +12,16 @@ public interface IAssetQueries
     /// Gets all active assets (not sold), ordered by visibility (visible first), then display order, then name.
     /// </summary>
     Task<IReadOnlyList<AssetDTO>> GetAllAsync();
+
+    /// <summary>
+    /// Gets all active (unsold) assets of a specific asset type.
+    /// </summary>
+    Task<IReadOnlyList<AssetDTO>> GetByTypeAsync(AssetTypes assetType);
+
+    /// <summary>
+    /// Gets all active (unsold) assets included in net worth.
+    /// </summary>
+    Task<IReadOnlyList<AssetDTO>> GetNetWorthActiveAsync();
 
     /// <summary>
     /// Gets all sold assets, ordered by date sold descending, then by name.
