@@ -72,4 +72,38 @@ public class DeleteGoalHandlerTests : DatabaseTest
             Assert.That(result.Error!.Code, Is.EqualTo("GOAL_NOT_FOUND"));
         });
     }
+
+    [Test]
+    public async Task HandleAsync_WhenDeletingAutoMaterializedGoal_DisablesRecurrenceOnPredecessor()
+    {
+        var janGoalId = new GoalId();
+        var janGoal = GoalBuilder.AStackBitcoinGoal(1_000_000)
+            .WithId(janGoalId)
+            .WithRefDate(new DateOnly(2026, 1, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .WithIsRecurring(true)
+            .WithRecurrenceSeriesId(janGoalId)
+            .Build();
+        await _goalRepository.SaveAsync(janGoal);
+
+        var febGoal = janGoal.CloneForPeriod(new DateOnly(2026, 2, 1));
+        await _goalRepository.SaveAsync(febGoal);
+
+        var result = await _handler.HandleAsync(new DeleteGoalCommand
+        {
+            GoalId = febGoal.Id.Value
+        });
+
+        Assert.That(result.IsSuccess, Is.True);
+
+        var deletedFeb = await _goalRepository.GetByIdAsync(febGoal.Id);
+        var updatedJan = await _goalRepository.GetByIdAsync(janGoal.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(deletedFeb, Is.Null);
+            Assert.That(updatedJan, Is.Not.Null);
+            Assert.That(updatedJan!.IsRecurring, Is.False);
+        });
+    }
 }

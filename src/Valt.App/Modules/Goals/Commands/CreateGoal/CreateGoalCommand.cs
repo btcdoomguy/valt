@@ -24,6 +24,11 @@ public record CreateGoalCommand : ICommand<CreateGoalResult>
     /// The goal type configuration.
     /// </summary>
     public required GoalTypeInputDTO GoalType { get; init; }
+
+    /// <summary>
+    /// Whether this goal auto-repeats for future periods.
+    /// </summary>
+    public bool IsRecurring { get; init; } = false;
 }
 
 public record CreateGoalResult(string GoalId);

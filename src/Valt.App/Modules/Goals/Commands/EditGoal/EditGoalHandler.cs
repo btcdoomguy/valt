@@ -43,7 +43,7 @@ internal sealed class EditGoalHandler : ICommandHandler<EditGoalCommand, EditGoa
             return Result<EditGoalResult>.Failure(goalTypeResult.Error!);
 
         var period = (GoalPeriods)command.Period;
-        goal.Edit(command.RefDate, period, goalTypeResult.Value!, command.StartDate);
+        goal.Edit(command.RefDate, period, goalTypeResult.Value!, command.StartDate, isRecurring: command.IsRecurring);
 
         await _goalRepository.SaveAsync(goal);
 

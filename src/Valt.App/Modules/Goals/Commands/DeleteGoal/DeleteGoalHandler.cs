@@ -31,6 +31,23 @@ internal sealed class DeleteGoalHandler : ICommandHandler<DeleteGoalCommand, Del
             return Result<DeleteGoalResult>.Failure(
                 "GOAL_NOT_FOUND", $"Goal with id {command.GoalId} not found");
 
+        if (goal.RecurrenceSeriesId is not null)
+        {
+            var allGoals = await _goalRepository.GetAllAsync();
+            var predecessor = allGoals
+                .Where(g => (g.RecurrenceSeriesId ?? g.Id) == goal.RecurrenceSeriesId &&
+                            g.Id != goal.Id &&
+                            g.RefDate < goal.RefDate)
+                .OrderByDescending(g => g.RefDate)
+                .FirstOrDefault();
+
+            if (predecessor is not null && predecessor.IsRecurring)
+            {
+                predecessor.SetRecurring(false);
+                await _goalRepository.SaveAsync(predecessor);
+            }
+        }
+
         await _goalRepository.DeleteAsync(goal);
 
         return Result<DeleteGoalResult>.Success(new DeleteGoalResult());
