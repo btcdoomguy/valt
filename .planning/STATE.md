@@ -1,36 +1,36 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.18
-current_phase: 63
-status: completed
-stopped_at: Completed Phase 63 (2/2 plans verified; ready for visual UAT / milestone completion)
-last_updated: "2026-12-22T20:45:00.000Z"
-last_activity: 2026-12-22
-last_activity_desc: Completed Phase 63 Last-Closed-Day UI Disclaimers & Localization (2/2 plans, 23/23 Phase 63 tests passed)
-state_head: 0d70d8dc2c2de328465a857bbb94c646fe7aa973
+milestone: v0.19
+current_phase: 65
+status: in_progress
+stopped_at: Completed 65-01-PLAN.md
+last_updated: "2026-12-26T14:38:00.000Z"
+last_activity: 2026-12-26
+last_activity_desc: Completed Plan 65-01 (Recurring Goals Domain & LiteDB Persistence)
+state_head: d6c6a711f7ef32b269c9f6e0c038b5fb5cc8a5a3
 progress:
-  total_phases: 2
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-milestone_name: Reports Live-Price & Data Freshness
+  total_phases: 3
+  completed_phases: 0
+  total_plans: 3
+  completed_plans: 1
+milestone_name: Recurring Goals & Alerts Center
 ---
 
 # STATE.md
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-22)
+See: .planning/PROJECT.md (updated 2026-12-26)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Milestone v0.18 — Phases 62–63 complete (ready for `/gsd-verify-work` or `/gsd-complete-milestone`)
+**Current focus:** Milestone v0.19 — Recurring Goals & Alerts Center (Phases 65–67)
 
 ## Current Position
 
-Phase: 63 (Last-Closed-Day UI Disclaimers & Localization)
-Plan: 2/2 complete
-Status: Complete (9/9 must-haves verified; visual inspection recommended)
-Last activity: 2026-12-23 - Completed quick task 261223-rfh: Show progress and Updating... caption on Assets Refresh button
+Phase: 65 (Recurring Goals)
+Plan: 1/3
+Status: Executing Phase 65 (1/3 plans complete)
+Last activity: 2026-12-26 — Completed Plan 65-01 (Recurring Goals Domain & LiteDB Persistence)
 
 ## Performance Metrics
 
@@ -185,6 +185,7 @@ Last activity: 2026-12-23 - Completed quick task 261223-rfh: Show progress and U
 | Phase 57 P04 | 10min | 2 tasks | 37 files |
 | Phase 58 P01 | 8min | 3 tasks | 7 files |
 | Phase 58 P02 | 2min | 1 tasks | 1 files |
+| Phase 65 P01 | 4min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -304,6 +305,7 @@ Recent decisions affecting current work:
 - [Phase 57]: Used MinWidth instead of fixed Width on localized icon+text modal buttons so longer translated labels (pt-BR/es) never clip when paired with Material Design icons
 - [Phase 58]: Replaced single-screen CreateDatabase modal with fixed 640x560 3-step wizard using computed boolean step properties and Avalonia 12 PlaceholderText
 - [Phase 58]: 58-02: Removed all Geist font overrides and synthetic SemiBold in CreateDatabaseView.axaml to inherit Window GeistMono, expanded modal to 640x640 with ScrollViewer and fixed MinHeight=16 error slots
+- [Phase 65-01]: Kept backward-compatible Goal.Create and Goal.New overloads with optional recurrence defaults; IGoalType.ResetCalculated() delegates to WithResetProgress()
 
 ### Pending Todos
 

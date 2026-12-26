@@ -16,6 +16,7 @@
 - ✅ **v0.16 Smart Liquidity Pool Assets** — Phase 59 (shipped 2026-12-18)
 - ✅ **v0.17 Multi-DEX Liquidity Pool Support** — Phases 60–61 (shipped 2026-12-22)
 - 🚧 **v0.18 Reports Live-Price & Data Freshness** — Phases 62–63 (in progress)
+- 📋 **v0.19 Recurring Goals & Alerts Center** — Phases 65–67 (planned)
 
 ## Phases
 
@@ -629,4 +630,62 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
 - [ ] 63-02-PLAN.md — `DashboardGridPanelTests` (`FooterNote`/`HasFooterNote`), `IndicatorsPanelViewModelTests` (wiring + tri-locale parity), and full `dotnet test Valt.sln --no-restore` verification (DISC-01, DISC-02, DISC-03)
 
 ---
-*Last updated: 2026-12-22 — Milestone v0.18 initialized (Phases 62–63)*
+
+### 📋 v0.19 Recurring Goals & Alerts Center (Phases 65–67)
+
+- [ ] **Phase 65: Recurring Goals (End-to-End)** — `Goal.IsRecurring` / `CloneForPeriod`, LiteDB persistence, startup/rollover materialization, UI badge & context menu, `GoalTools` MCP, tri-locale strings, and tests
+- [ ] **Phase 66: Alerts Engine, Persistence & MCP** — Derived-state alerts evaluator for Loans, Leverage, LPs, Fixed Expenses & Goals, `AlertAcknowledgementEntity` snooze/dismiss with fingerprint resurfacing, `AlertSettings`, `AlertTools` MCP, and tests
+- [ ] **Phase 67: Alerts Center UI, Deep-Linking & Settings** — `MainView` header bell & severity badge, `AlertsView` with Safe Mode & deep-linking, `SettingsView` toggles & thresholds, tri-locale strings, and UI/VM tests
+
+### Phase 65: Recurring Goals (End-to-End)
+
+**Goal**: Monthly and yearly goals can auto-repeat into the next period without manual recreation, with full domain, persistence, UI, MCP, and localization support.
+**Depends on**: Nothing (first v0.19 phase; Phase 64 directory already exists)
+**Requirements**: RECG-01, RECG-02, RECG-03, RECG-04, RECG-05, RECG-06
+**Success Criteria** (what must be TRUE):
+
+  1. `Goal` supports `IsRecurring` and `RecurrenceSeriesId`, `CloneForPeriod(nextRefDate)` resets calculated fields via `IGoalType.ResetCalculated()` and shifts `Yearly` `StartDate` by 1 year (`Feb 29` → `Feb 28`), and `GoalEntity` persists/deserializes legacy documents null-safely.
+  2. `MaterializeRecurringGoalsCommand` idempotently creates the next period's goal on DB open / app bootstrap and month/year rollover without duplicating `(RecurrenceSeriesId, Period, RefDate)`, marking `GoalProgressState` stale.
+  3. `ManageGoalView` exposes an "Auto-repeat for next period" checkbox and `GoalsPanelView` shows a repeat badge and "Enable/Disable auto-repeat" context menu toggle.
+  4. `GoalTools` MCP supports `isRecurring` in `CreateGoal`/`EditGoal` and returns `IsRecurring` in `GetGoals`/`GetGoal`; all new strings are localized in `en-US`, `pt-BR`, and `es`, and `dotnet test` passes.
+
+**Plans**: 3 plans
+**Wave 1**
+- [x] 65-01-PLAN.md — Domain (`Goal.IsRecurring`, `RecurrenceSeriesId`, `SetRecurring`, `CloneForPeriod`, `Feb 29` → `Feb 28` clamping), LiteDB persistence (`recurring`/`recSeriesId`, indexes, null-safe legacy deserialization), and `GoalTests`/`GoalRepositoryTests` (RECG-01, RECG-04)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 65-02-PLAN.md — `GoalDTO`, `CreateGoal`/`EditGoal`, `SetGoalRecurrenceCommand`, `DeleteGoalHandler` predecessor-stop (D-02), `CopyGoalsFromLastMonth` exclusion (D-06), `MaterializeRecurringGoalsCommand` (D-01, D-03), and startup/rollover lifecycle wiring (RECG-02, RECG-03)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 65-03-PLAN.md — Tri-locale localization, `ManageGoalView` checkbox + height bump, `GoalsPanelView` repeat badge (D-04) & Safe-Mode context menu (D-05), `GoalTools` MCP parity, and full `dotnet test` verification (RECG-05, RECG-06)
+
+**UI hint**: yes
+
+### Phase 66: Alerts Engine, Persistence & MCP
+
+**Goal**: Active portfolio risks, overdue/due-today fixed expenses, and decreasing-goal warnings are evaluated on demand from live domain state with fingerprint-aware snooze/dismiss persistence and MCP tool exposure.
+**Depends on**: Phase 65
+**Requirements**: ALRT-01, ALRT-02, ALRT-03, ALRT-04, ALRT-05
+**Success Criteria** (what must be TRUE):
+
+  1. `GetActiveAlertsQuery` evaluates all 5 alert categories (BTC-Backed Loans, Leveraged Positions, Liquidity Pools, Fixed Expenses, Decreasing Goals) from live domain state and returns `AlertDTO` items with `Severity`, `Fingerprint`, `SafeModeMessage`, and deep-link targets.
+  2. `SnoozeAlertCommand`, `DismissAlertCommand`, and `ResetDismissedAlertsCommand` persist acknowledgements in LiteDB `alert_acknowledgements`, and an escalated state fingerprint (e.g., `Warning` → `Danger`) automatically resurfaces a previously dismissed alert.
+  3. `AlertSettings` persists per-category enable/disable toggles and configurable thresholds (`LoanRepaymentLeadDays`, `DecreasingGoalWarningPercent`).
+  4. `AlertTools` MCP exposes `GetAlerts`, `SnoozeAlert`, and `DismissAlert` with services forwarded in `McpServerService`, and unit/integration tests (`DatabaseTest` / `FakeClock`) pass.
+
+### Phase 67: Alerts Center UI, Deep-Linking & Settings
+
+**Goal**: Users see active alerts at a glance from a severity-colored bell badge in the main header, can inspect/snooze/dismiss/deep-link to items in the Alerts Center, and can configure alert categories and thresholds in Settings.
+**Depends on**: Phase 66
+**Requirements**: ALUI-01, ALUI-02, ALUI-03, ALUI-04
+**Success Criteria** (what must be TRUE):
+
+  1. `MainView` header displays a Bell icon button with an active alert count badge colored by highest severity (`Critical` / `Warning` / `Info`), reactively refreshed (debounced) when transactions, goals, fixed expenses, assets, or `RatesState` change.
+  2. `AlertsView` displays alerts sorted by severity descending then category, redacts monetary values when `SecureModeState` is enabled, supports **Go to item** tab/entity deep-linking, **Snooze (24h / 7d)**, **Dismiss**, empty state, and viewing/restoring snoozed/dismissed alerts.
+  3. `SettingsView` includes an Alerts section with per-category toggles and threshold inputs (`LoanRepaymentLeadDays`, `DecreasingGoalWarningPercent`).
+  4. All new UI strings are localized in `language.resx`, `language.pt-BR.resx`, and `language.es.resx` with Designer parity, and UI/ViewModel tests + `dotnet test` pass.
+
+**UI hint**: yes
+
+---
+*Last updated: 2026-12-26 — Milestone v0.19 initialized (Phases 65–67)*
