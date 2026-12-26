@@ -25,6 +25,13 @@ internal sealed class SetGoalRecurrenceHandler : ICommandHandler<SetGoalRecurren
                     { nameof(command.GoalId), ["Goal ID is required"] }
                 }));
 
+        if (command.GoalId.Length != 24 || !command.GoalId.All(Uri.IsHexDigit))
+            return Result<SetGoalRecurrenceResult>.Failure(
+                new Error("VALIDATION_FAILED", "Validation failed", new Dictionary<string, string[]>
+                {
+                    { nameof(command.GoalId), ["Goal ID must be a valid 24-character hex identifier"] }
+                }));
+
         var goal = await _goalRepository.GetByIdAsync(new GoalId(command.GoalId));
 
         if (goal is null)

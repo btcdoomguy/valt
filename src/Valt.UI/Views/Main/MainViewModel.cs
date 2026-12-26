@@ -558,7 +558,11 @@ public partial class MainViewModel : ValtViewModel, IDisposable
 
             if (_commandDispatcher is not null)
             {
-                await _commandDispatcher.DispatchAsync(new MaterializeRecurringGoalsCommand());
+                var materializeResult = await _commandDispatcher.DispatchAsync(new MaterializeRecurringGoalsCommand());
+                if (materializeResult.IsFailure)
+                {
+                    _logger.LogWarning("Failed to materialize recurring goals: {Error}", materializeResult.Error?.Message);
+                }
             }
 
             LoadingMessage = language.Loading_PriceDatabase;

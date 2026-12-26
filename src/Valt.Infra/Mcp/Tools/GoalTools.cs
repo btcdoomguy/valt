@@ -490,10 +490,12 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
-        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
+        [Description("Whether the goal auto-repeats for future periods. Omit to preserve current setting.")] bool? isRecurring = null)
     {
         if (string.IsNullOrWhiteSpace(goalId))
             return "Error: Goal ID is required";
+        if (goalId.Length != 24 || !goalId.All(Uri.IsHexDigit))
+            return "Error: Invalid goal ID format";
 
         if (!DateOnly.TryParse(refDate, out var parsedRefDate))
             return "Error: Invalid refDate format (expected yyyy-MM-dd)";
@@ -517,7 +519,7 @@ public class GoalTools
             Period = period,
             StartDate = parsedStartDate,
             GoalType = MapToInputDto(existingGoal.GoalType),
-            IsRecurring = isRecurring
+            IsRecurring = isRecurring ?? existingGoal.IsRecurring
         });
 
         if (result.IsFailure)
