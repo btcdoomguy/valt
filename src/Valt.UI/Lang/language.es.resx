@@ -2060,6 +2060,18 @@
     <data name="Goals_YearlyIndicator" xml:space="preserve">
         <value>(anual)</value>
     </data>
+    <data name="ManageGoal_AutoRepeat" xml:space="preserve">
+        <value>Repetir automáticamente en el próximo período</value>
+    </data>
+    <data name="Goals_RecurringTooltip" xml:space="preserve">
+        <value>Se repite automáticamente cada período</value>
+    </data>
+    <data name="Goals_EnableAutoRepeat" xml:space="preserve">
+        <value>Activar repetición automática</value>
+    </data>
+    <data name="Goals_DisableAutoRepeat" xml:space="preserve">
+        <value>Desactivar repetición automática</value>
+    </data>
     <!-- Goal Summary Modal -->
     <data name="Goals_ViewSummary" xml:space="preserve">
         <value>Ver resumen</value>

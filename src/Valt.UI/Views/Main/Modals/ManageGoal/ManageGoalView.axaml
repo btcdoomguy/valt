@@ -8,11 +8,11 @@
         xmlns:editors="clr-namespace:Valt.UI.Views.Main.Modals.ManageGoal.GoalTypeEditors"
         mc:Ignorable="d"
         d:DesignWidth="450"
-        d:DesignHeight="510"
+        d:DesignHeight="540"
         MinWidth="450"
-        MinHeight="510"
+        MinHeight="540"
         MaxWidth="450"
-        MaxHeight="510"
+        MaxHeight="540"
         x:Class="Valt.UI.Views.Main.Modals.ManageGoal.ManageGoalView"
         x:DataType="manageGoal:ManageGoalViewModel"
         Title="{x:Static local:language.ManageGoal_Title}"
@@ -31,7 +31,7 @@
             <userControls:CustomTitleBar Title="{x:Static local:language.ManageGoal_Title}"
                                          TitleBarPressed="CustomTitleBarButtonPressed"
                                          CloseClick="CustomTitleBarCloseClicked" />
-            <Border Classes="form-fields-area" Height="430">
+            <Border Classes="form-fields-area" Height="460">
                 <StackPanel>
                     <!-- Period Field -->
                     <StackPanel Classes="form-field">
@@ -115,6 +115,12 @@
                             </DataTemplate>
                         </ContentControl.DataTemplates>
                     </ContentControl>
+
+                    <!-- Auto-repeat CheckBox -->
+                    <StackPanel Classes="form-field" Margin="0, 8, 0, 0">
+                        <CheckBox Content="{x:Static local:language.ManageGoal_AutoRepeat}"
+                                  IsChecked="{Binding IsRecurring}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"

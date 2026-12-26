@@ -4167,6 +4167,30 @@ namespace Valt.UI.Lang {
             }
         }
         
+        public static string ManageGoal_AutoRepeat {
+            get {
+                return ResourceManager.GetString("ManageGoal_AutoRepeat", resourceCulture);
+            }
+        }
+        
+        public static string Goals_RecurringTooltip {
+            get {
+                return ResourceManager.GetString("Goals_RecurringTooltip", resourceCulture);
+            }
+        }
+        
+        public static string Goals_EnableAutoRepeat {
+            get {
+                return ResourceManager.GetString("Goals_EnableAutoRepeat", resourceCulture);
+            }
+        }
+        
+        public static string Goals_DisableAutoRepeat {
+            get {
+                return ResourceManager.GetString("Goals_DisableAutoRepeat", resourceCulture);
+            }
+        }
+        
         public static string GoalDescription_StackBitcoin {
             get {
                 return ResourceManager.GetString("GoalDescription_StackBitcoin", resourceCulture);

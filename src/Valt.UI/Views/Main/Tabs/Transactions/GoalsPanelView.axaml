@@ -75,17 +75,29 @@
                         <StackPanel Orientation="Vertical" Spacing="4">
                             <!-- Goal name with status label -->
                             <Grid ColumnDefinitions="*, Auto">
-                                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                    <TextBlock FontSize="{DynamicResource FontSizeNormal}"
+                                <Grid Grid.Column="0" ColumnDefinitions="*, Auto, Auto" HorizontalAlignment="Left">
+                                    <TextBlock Grid.Column="0"
+                                               FontSize="{DynamicResource FontSizeNormal}"
                                                Text="{Binding FriendlyName}"
                                                TextTrimming="CharacterEllipsis" />
                                     <!-- (yearly) indicator for yearly goals -->
-                                    <TextBlock FontSize="{DynamicResource FontSizeNormal}"
+                                    <TextBlock Grid.Column="1"
+                                               FontSize="{DynamicResource FontSizeNormal}"
                                                Text="{x:Static local:language.Goals_YearlyIndicator}"
                                                Foreground="{DynamicResource Text400Brush}"
                                                IsVisible="{Binding IsYearly}"
                                                Margin="4, 0, 0, 0" />
-                                </StackPanel>
+                                    <!-- Auto-repeat badge for recurring goals -->
+                                    <TextBlock Grid.Column="2"
+                                               FontFamily="{DynamicResource MaterialDesign}"
+                                               Text="&#xE040;"
+                                               FontSize="{DynamicResource FontSizeSmall}"
+                                               Foreground="{DynamicResource Text400Brush}"
+                                               VerticalAlignment="Center"
+                                               Margin="4, 0, 0, 0"
+                                               IsVisible="{Binding IsRecurring}"
+                                               ToolTip.Tip="{x:Static local:language.Goals_RecurringTooltip}" />
+                                </Grid>
                                 <!-- SUCCESS label for Completed goals -->
                                 <Border Grid.Column="1"
                                         IsVisible="{Binding ShowSuccessIcon}"
@@ -177,6 +189,15 @@
                                     IsEnabled="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
                                     <MenuItem.Icon>
                                         <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE8F4;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem
+                                    Header="{Binding ToggleAutoRepeatHeader}"
+                                    Command="{Binding $parent[UserControl].((vm:GoalsPanelViewModel)DataContext).ToggleAutoRepeatCommand}"
+                                    CommandParameter="{Binding .}"
+                                    IsEnabled="{Binding !$parent[UserControl].((vm:GoalsPanelViewModel)DataContext).IsSecureModeEnabled}">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}" Text="&#xE040;" FontSize="{DynamicResource FontSizeMedium}" VerticalAlignment="Center" HorizontalAlignment="Center" />
                                     </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />

@@ -2100,6 +2100,18 @@
     <data name="Goals_YearlyIndicator" xml:space="preserve">
         <value>(yearly)</value>
     </data>
+    <data name="ManageGoal_AutoRepeat" xml:space="preserve">
+        <value>Auto-repeat for next period</value>
+    </data>
+    <data name="Goals_RecurringTooltip" xml:space="preserve">
+        <value>Auto-repeats every period</value>
+    </data>
+    <data name="Goals_EnableAutoRepeat" xml:space="preserve">
+        <value>Enable auto-repeat</value>
+    </data>
+    <data name="Goals_DisableAutoRepeat" xml:space="preserve">
+        <value>Disable auto-repeat</value>
+    </data>
     <data name="GoalDescription_StackBitcoin" xml:space="preserve">
         <value>{0}/{1} sats</value>
     </data>

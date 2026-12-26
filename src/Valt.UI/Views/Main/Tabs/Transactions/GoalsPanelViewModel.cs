@@ -13,6 +13,7 @@ using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Goals.Commands.CopyGoalsFromLastMonth;
 using Valt.App.Modules.Goals.Commands.DeleteGoal;
 using Valt.App.Modules.Goals.Commands.RecalculateGoal;
+using Valt.App.Modules.Goals.Commands.SetGoalRecurrence;
 using Valt.App.Modules.Goals.Contracts;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.App.Modules.Goals.Queries.GetGoals;
@@ -273,6 +274,28 @@ public partial class GoalsPanelViewModel : ValtViewModel, IDisposable
             })!;
 
         await modal.ShowDialogSafeAsync<GoalSummaryViewModel.Response?>(ownerWindow!);
+    }
+
+    [RelayCommand]
+    private async Task ToggleAutoRepeat(GoalEntryViewModel? entry)
+    {
+        if (entry is null)
+            return;
+
+        var result = await _commandDispatcher.DispatchAsync(new SetGoalRecurrenceCommand
+        {
+            GoalId = entry.Id,
+            IsRecurring = !entry.IsRecurring
+        });
+
+        if (result.IsFailure)
+        {
+            await MessageBoxHelper.ShowErrorAsync(language.Error, result.Error!.Message, GetUserControlOwnerWindow()!);
+            return;
+        }
+
+        await FetchGoals();
+        WeakReferenceMessenger.Default.Send(new GoalListChanged());
     }
 
     [RelayCommand]

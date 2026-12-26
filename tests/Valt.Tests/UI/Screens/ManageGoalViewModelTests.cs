@@ -675,4 +675,83 @@ public class ManageGoalViewModelTests : DatabaseTest
     }
 
     #endregion
+
+    #region Recurrence Tests
+
+    [Test]
+    public async Task OnBindParameterAsync_Should_Load_IsRecurring_From_GoalDTO()
+    {
+        // Arrange
+        var goalId = "goal-recurring";
+        var goalDto = new GoalDTO
+        {
+            Id = goalId,
+            RefDate = new DateOnly(2025, 1, 1),
+            Period = (int)GoalPeriods.Monthly,
+            StartDate = null,
+            Progress = 0m,
+            IsUpToDate = true,
+            LastUpdatedAt = DateTime.UtcNow,
+            State = 0,
+            IsRecurring = true,
+            GoalType = new StackBitcoinGoalTypeOutputDTO { TargetSats = 1_000_000, CalculatedSats = 0 }
+        };
+
+        _queryDispatcher.DispatchAsync(Arg.Any<GetGoalQuery>(), Arg.Any<CancellationToken>())
+            .Returns(goalDto);
+
+        var vm = CreateViewModel();
+        vm.Parameter = goalId;
+
+        // Act
+        await vm.OnBindParameterAsync();
+
+        // Assert
+        Assert.That(vm.IsRecurring, Is.True);
+    }
+
+    [Test]
+    public async Task OkCommand_Should_Forward_IsRecurring_To_CreateGoalCommand_And_EditGoalCommand()
+    {
+        // Arrange - Create
+        var vmCreate = CreateViewModel();
+        vmCreate.IsRecurring = true;
+        var editor = (StackBitcoinGoalTypeEditorViewModel)vmCreate.CurrentGoalTypeEditor!;
+        editor.TargetBtcAmount = BtcValue.New(500_000);
+
+        CreateGoalCommand? capturedCreate = null;
+        _commandDispatcher.DispatchAsync(Arg.Do<CreateGoalCommand>(c => capturedCreate = c), Arg.Any<CancellationToken>())
+            .Returns(Result<CreateGoalResult>.Success(new CreateGoalResult("new-id")));
+
+        await vmCreate.OkCommand.ExecuteAsync(null);
+
+        Assert.That(capturedCreate, Is.Not.Null);
+        Assert.That(capturedCreate!.IsRecurring, Is.True);
+
+        // Arrange - Edit
+        var goalDto = CreateGoalDTO(
+            "goal-edit-rec",
+            new DateOnly(2025, 1, 1),
+            GoalPeriods.Monthly,
+            new StackBitcoinGoalTypeOutputDTO { TargetSats = 500_000, CalculatedSats = 0 });
+
+        _queryDispatcher.DispatchAsync(Arg.Any<GetGoalQuery>(), Arg.Any<CancellationToken>())
+            .Returns(goalDto);
+
+        var vmEdit = CreateViewModel();
+        vmEdit.Parameter = "goal-edit-rec";
+        await vmEdit.OnBindParameterAsync();
+        vmEdit.IsRecurring = true;
+
+        EditGoalCommand? capturedEdit = null;
+        _commandDispatcher.DispatchAsync(Arg.Do<EditGoalCommand>(c => capturedEdit = c), Arg.Any<CancellationToken>())
+            .Returns(Result<EditGoalResult>.Success(new EditGoalResult()));
+
+        await vmEdit.OkCommand.ExecuteAsync(null);
+
+        Assert.That(capturedEdit, Is.Not.Null);
+        Assert.That(capturedEdit!.IsRecurring, Is.True);
+    }
+
+    #endregion
 }
