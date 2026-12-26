@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using LiteDB;
 using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Infra.DataAccess.LiteDBMappers;
+using Valt.Infra.Modules.Alerts;
 using Valt.Infra.Modules.Assets;
 using Valt.Infra.Modules.AvgPrice;
 using Valt.Infra.Modules.Budget.Accounts;
@@ -227,6 +228,9 @@ internal sealed class LocalDatabase : ILocalDatabase
 
         var wealthSnapshots = GetOpenDatabase().GetCollection<WealthSnapshotEntity>("wealth_snapshots");
         wealthSnapshots.EnsureIndex(x => x.SnapshotDay);
+
+        var alertAcknowledgements = GetOpenDatabase().GetCollection<AlertAcknowledgementEntity>("alert_acknowledgements");
+        alertAcknowledgements.EnsureIndex(x => x.AlertKey, unique: true);
     }
 
     #region AvgPrice module
@@ -325,6 +329,15 @@ internal sealed class LocalDatabase : ILocalDatabase
     public ILiteCollection<WealthSnapshotEntity> GetWealthSnapshots()
     {
         return GetOpenDatabase().GetCollection<WealthSnapshotEntity>("wealth_snapshots");
+    }
+
+    #endregion
+
+    #region Alerts module
+
+    public ILiteCollection<AlertAcknowledgementEntity> GetAlertAcknowledgements()
+    {
+        return GetOpenDatabase().GetCollection<AlertAcknowledgementEntity>("alert_acknowledgements");
     }
 
     #endregion

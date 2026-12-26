@@ -70,6 +70,7 @@ public partial class App : Application
         //initialize all setting classes
         _ = serviceProvider.GetService<CurrencySettings>();
         _ = serviceProvider.GetService<DisplaySettings>();
+        _ = serviceProvider.GetService<AlertSettings>();
 
         // Initialize theme service (it loads and applies the theme from local storage)
         _ = serviceProvider.GetRequiredService<IThemeService>();

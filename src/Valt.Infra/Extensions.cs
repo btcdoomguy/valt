@@ -30,8 +30,10 @@ using Valt.App.Kernel.Notifications;
 using Valt.Infra.Kernel.Notifications;
 using Valt.Infra.Kernel.Scopes;
 using Valt.Infra.Kernel.Time;
+using Valt.App.Modules.Alerts.Contracts;
 using Valt.App.Modules.Assets.Contracts;
 using Valt.App.Modules.AvgPrice.Contracts;
+using Valt.Infra.Modules.Alerts;
 using Valt.Infra.Modules.Assets;
 using Valt.Infra.Modules.Assets.LiquidityPools;
 using Valt.Infra.Modules.Assets.LiquidityPools.Providers;
@@ -155,6 +157,8 @@ public static class Extensions
         services.AddSingleton<CurrencySettings>();
         services.AddSingleton<DisplaySettings>();
         services.AddSingleton<UISettings>();
+        services.AddSingleton<AlertSettings>();
+        services.AddSingleton<IAlertSettings>(sp => sp.GetRequiredService<AlertSettings>());
 
         //mcp server
         services.AddSingleton<McpServerState>();
@@ -283,6 +287,7 @@ public static class Extensions
         services.AddSingleton<IAssetRepository, AssetRepository>();
         services.AddSingleton<IAssetGroupRepository, AssetGroupRepository>();
         services.AddSingleton<IWealthSnapshotRepository, WealthSnapshotRepository>();
+        services.AddSingleton<IAlertAcknowledgementRepository, AlertAcknowledgementRepository>();
 
         return services;
     }
@@ -301,6 +306,7 @@ public static class Extensions
         services.AddSingleton<IFixedVsVariableQueries, FixedVsVariableQueries>();
         services.AddSingleton<IBtcDenominatedMetricsQueries, BtcDenominatedMetricsQueries>();
         services.AddSingleton<ILoanReportsQueries, LoanReportsQueries>();
+        services.AddSingleton<IAlertAcknowledgementQueries, AlertAcknowledgementQueries>();
 
         return services;
     }
