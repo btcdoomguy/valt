@@ -215,6 +215,8 @@ internal sealed class LocalDatabase : ILocalDatabase
         goals.EnsureIndex(x => x.RefDate);
         goals.EnsureIndex(x => x.IsUpToDate);
         goals.EnsureIndex(x => x.StateId);
+        goals.EnsureIndex(x => x.IsRecurring);
+        goals.EnsureIndex(x => x.RecurrenceSeriesId);
 
         var assets = GetOpenDatabase().GetCollection<AssetEntity>("assets");
         assets.EnsureIndex(x => x.Visible);

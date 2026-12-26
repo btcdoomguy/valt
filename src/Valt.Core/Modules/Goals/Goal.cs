@@ -14,9 +14,11 @@ public sealed class Goal : AggregateRoot<GoalId>
     public bool IsUpToDate { get; private set; }
     public DateTime LastUpdatedAt { get; private set; }
     public GoalStates State { get; private set; }
+    public bool IsRecurring { get; private set; }
+    public GoalId? RecurrenceSeriesId { get; private set; }
 
     private Goal(GoalId id, DateOnly refDate, GoalPeriods period, DateOnly? startDate, IGoalType goalType, decimal progress,
-        bool isUpToDate, DateTime lastUpdatedAt, GoalStates state, int version)
+        bool isUpToDate, DateTime lastUpdatedAt, GoalStates state, int version, bool isRecurring, GoalId? recurrenceSeriesId)
     {
         Id = id;
         RefDate = refDate;
@@ -28,24 +30,36 @@ public sealed class Goal : AggregateRoot<GoalId>
         LastUpdatedAt = lastUpdatedAt;
         State = state;
         Version = version;
+        IsRecurring = isRecurring;
+        RecurrenceSeriesId = recurrenceSeriesId;
     }
 
     public static Goal Create(GoalId id, DateOnly refDate, GoalPeriods period, IGoalType goalType,
         decimal progress, bool isUpToDate, DateTime lastUpdatedAt, GoalStates state, int version)
     {
-        return Create(id, refDate, period, null, goalType, progress, isUpToDate, lastUpdatedAt, state, version);
+        return Create(id, refDate, period, null, goalType, progress, isUpToDate, lastUpdatedAt, state, version, false, null);
     }
 
     public static Goal Create(GoalId id, DateOnly refDate, GoalPeriods period, DateOnly? startDate, IGoalType goalType,
         decimal progress, bool isUpToDate, DateTime lastUpdatedAt, GoalStates state, int version)
     {
-        return new Goal(id, refDate, period, startDate, goalType, progress, isUpToDate, lastUpdatedAt, state, version);
+        return Create(id, refDate, period, startDate, goalType, progress, isUpToDate, lastUpdatedAt, state, version, false, null);
     }
 
-    public static Goal New(DateOnly refDate, GoalPeriods period, IGoalType goalType, DateOnly? startDate = null)
+    public static Goal Create(GoalId id, DateOnly refDate, GoalPeriods period, DateOnly? startDate, IGoalType goalType,
+        decimal progress, bool isUpToDate, DateTime lastUpdatedAt, GoalStates state, int version,
+        bool isRecurring, GoalId? recurrenceSeriesId = null)
     {
+        return new Goal(id, refDate, period, startDate, goalType, progress, isUpToDate, lastUpdatedAt, state, version, isRecurring, recurrenceSeriesId);
+    }
+
+    public static Goal New(DateOnly refDate, GoalPeriods period, IGoalType goalType, DateOnly? startDate = null,
+        bool isRecurring = false, GoalId? recurrenceSeriesId = null)
+    {
+        var id = new GoalId();
+        var seriesId = isRecurring ? recurrenceSeriesId ?? id : recurrenceSeriesId;
         var goal = new Goal(
-            new GoalId(),
+            id,
             refDate,
             period,
             startDate,
@@ -54,7 +68,9 @@ public sealed class Goal : AggregateRoot<GoalId>
             false,
             DateTime.MinValue,
             GoalStates.Open,
-            0);
+            0,
+            isRecurring,
+            seriesId);
 
         goal.AddEvent(new GoalCreatedEvent(goal));
         return goal;
@@ -100,12 +116,50 @@ public sealed class Goal : AggregateRoot<GoalId>
         AddEvent(new GoalUpdatedEvent(this));
     }
 
-    public void Edit(DateOnly refDate, GoalPeriods period, IGoalType goalType, DateOnly? startDate = null)
+    public void SetRecurring(bool isRecurring)
+    {
+        if (IsRecurring == isRecurring)
+            return;
+
+        IsRecurring = isRecurring;
+        if (isRecurring)
+            RecurrenceSeriesId ??= Id;
+
+        AddEvent(new GoalUpdatedEvent(this));
+    }
+
+    public Goal CloneForPeriod(DateOnly nextRefDate)
+    {
+        DateOnly? nextStartDate = null;
+        if (Period == GoalPeriods.Yearly && StartDate.HasValue)
+        {
+            var yearDelta = nextRefDate.Year - StartDate.Value.Year;
+            nextStartDate = yearDelta > 0
+                ? StartDate.Value.AddYears(yearDelta)
+                : StartDate.Value.AddYears(1);
+        }
+
+        return New(
+            nextRefDate,
+            Period,
+            GoalType.ResetCalculated(),
+            nextStartDate,
+            isRecurring: true,
+            recurrenceSeriesId: RecurrenceSeriesId ?? Id);
+    }
+
+    public void Edit(DateOnly refDate, GoalPeriods period, IGoalType goalType, DateOnly? startDate = null, bool? isRecurring = null)
     {
         RefDate = refDate;
         Period = period;
         StartDate = startDate;
         GoalType = goalType;
+        if (isRecurring.HasValue)
+        {
+            IsRecurring = isRecurring.Value;
+            if (isRecurring.Value)
+                RecurrenceSeriesId ??= Id;
+        }
         IsUpToDate = false;
         AddEvent(new GoalUpdatedEvent(this));
     }

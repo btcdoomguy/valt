@@ -20,6 +20,8 @@ public class GoalBuilder
     private DateTime _lastUpdatedAt = DateTime.MinValue;
     private GoalStates _state = GoalStates.Open;
     private int _version = 1;
+    private bool _isRecurring = false;
+    private GoalId? _recurrenceSeriesId = null;
 
     public GoalBuilder WithId(GoalId id)
     {
@@ -81,9 +83,21 @@ public class GoalBuilder
         return this;
     }
 
+    public GoalBuilder WithIsRecurring(bool isRecurring)
+    {
+        _isRecurring = isRecurring;
+        return this;
+    }
+
+    public GoalBuilder WithRecurrenceSeriesId(GoalId? seriesId)
+    {
+        _recurrenceSeriesId = seriesId;
+        return this;
+    }
+
     public Goal Build()
     {
-        return Goal.Create(_id, _refDate, _period, _startDate, _goalType, _progress, _isUpToDate, _lastUpdatedAt, _state, _version);
+        return Goal.Create(_id, _refDate, _period, _startDate, _goalType, _progress, _isUpToDate, _lastUpdatedAt, _state, _version, _isRecurring, _recurrenceSeriesId);
     }
 
     public static GoalBuilder AGoal() => new();
