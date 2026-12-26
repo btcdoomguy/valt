@@ -4,9 +4,12 @@ using Valt.App.Modules.Alerts.DTOs;
 using Valt.App.Modules.Assets.Contracts;
 using Valt.App.Modules.Assets.DTOs;
 using Valt.App.Modules.Budget.FixedExpenses.Contracts;
+using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpensesOfMonth;
 using Valt.App.Modules.Goals.Contracts;
+using Valt.App.Modules.Goals.DTOs;
 using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Core.Modules.Assets;
+using Valt.Core.Modules.Goals;
 
 namespace Valt.App.Modules.Alerts.Queries.GetActiveAlerts;
 
@@ -50,6 +53,24 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
 
             if (_settings.EnableLoanAlerts)
                 EvaluateBtcLoans(assets, today, candidates);
+
+            if (_settings.EnableLeverageAlerts)
+                EvaluateLeveragedPositions(assets, candidates);
+
+            if (_settings.EnableLiquidityPoolAlerts)
+                EvaluateLiquidityPools(assets, candidates);
+        }
+
+        if (_settings.EnableFixedExpenseAlerts)
+        {
+            var expenses = await _fixedExpenseQueries.GetFixedExpensesOfMonthAsync(today);
+            EvaluateFixedExpenses(expenses, today, candidates);
+        }
+
+        if (_settings.EnableGoalAlerts)
+        {
+            var goals = await _goalQueries.GetGoalsAsync(today);
+            EvaluateDecreasingGoals(goals, candidates);
         }
 
         var acknowledgements = await _acknowledgementQueries.GetAllAsync();
@@ -138,6 +159,172 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                         TargetEntityId = asset.Id
                     });
                 }
+            }
+        }
+    }
+
+    private static void EvaluateLeveragedPositions(
+        IReadOnlyList<AssetDTO> assets,
+        List<AlertDTO> candidates)
+    {
+        foreach (var asset in assets)
+        {
+            if (asset.AssetTypeId != (int)AssetTypes.LeveragedPosition || asset.IsAtRisk != true)
+                continue;
+
+            candidates.Add(new AlertDTO
+            {
+                AlertKey = $"LeverageRisk:{asset.Id}",
+                Fingerprint = "LeverageRisk:AtRisk",
+                Category = AlertCategory.LeveragedPosition,
+                Severity = AlertSeverity.Critical,
+                Title = $"{asset.Name} Liquidation Risk",
+                Message = asset.DistanceToLiquidation.HasValue
+                    ? $"Leveraged position '{asset.Name}' is at risk ({asset.DistanceToLiquidation.Value:F1}% to liquidation)"
+                    : $"Leveraged position '{asset.Name}' is at risk of liquidation",
+                SafeModeMessage = $"Leveraged position '{asset.Name}' is at risk of liquidation",
+                TargetTab = "Assets",
+                TargetEntityId = asset.Id
+            });
+        }
+    }
+
+    private static void EvaluateLiquidityPools(
+        IReadOnlyList<AssetDTO> assets,
+        List<AlertDTO> candidates)
+    {
+        foreach (var asset in assets)
+        {
+            if (asset.AssetTypeId != (int)AssetTypes.LiquidityPool)
+                continue;
+
+            if (asset.RangeStatusId == (int)LiquidityPoolRangeStatus.BelowRange)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"LiquidityPoolRange:{asset.Id}",
+                    Fingerprint = "LiquidityPool:BelowRange",
+                    Category = AlertCategory.LiquidityPool,
+                    Severity = AlertSeverity.Warning,
+                    Title = $"{asset.Name} Below Range",
+                    Message = $"Liquidity pool '{asset.Name}' is below range",
+                    SafeModeMessage = $"Liquidity pool '{asset.Name}' is below range",
+                    TargetTab = "Assets",
+                    TargetEntityId = asset.Id
+                });
+            }
+            else if (asset.RangeStatusId == (int)LiquidityPoolRangeStatus.AboveRange)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"LiquidityPoolRange:{asset.Id}",
+                    Fingerprint = "LiquidityPool:AboveRange",
+                    Category = AlertCategory.LiquidityPool,
+                    Severity = AlertSeverity.Warning,
+                    Title = $"{asset.Name} Above Range",
+                    Message = $"Liquidity pool '{asset.Name}' is above range",
+                    SafeModeMessage = $"Liquidity pool '{asset.Name}' is above range",
+                    TargetTab = "Assets",
+                    TargetEntityId = asset.Id
+                });
+            }
+        }
+    }
+
+    private static void EvaluateFixedExpenses(
+        IReadOnlyList<FixedExpenseEntryDTO> expenses,
+        DateOnly today,
+        List<AlertDTO> candidates)
+    {
+        foreach (var entry in expenses)
+        {
+            if (!entry.Empty)
+                continue;
+
+            if (entry.ReferenceDate.Year != today.Year || entry.ReferenceDate.Month != today.Month)
+                continue;
+
+            if (entry.ReferenceDate < today)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"FixedExpense:{entry.Id}:{today:yyyy-MM}",
+                    Fingerprint = "Expense:Overdue",
+                    Category = AlertCategory.FixedExpense,
+                    Severity = AlertSeverity.Warning,
+                    Title = $"{entry.Name} Overdue",
+                    Message = $"Fixed expense '{entry.Name}' was due on {entry.ReferenceDate:yyyy-MM-dd}",
+                    SafeModeMessage = $"Fixed expense '{entry.Name}' is overdue",
+                    TargetTab = "Transactions",
+                    TargetEntityId = entry.Id
+                });
+            }
+            else if (entry.ReferenceDate == today)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"FixedExpense:{entry.Id}:{today:yyyy-MM}",
+                    Fingerprint = "Expense:DueToday",
+                    Category = AlertCategory.FixedExpense,
+                    Severity = AlertSeverity.Info,
+                    Title = $"{entry.Name} Due Today",
+                    Message = entry.MinimumAmount > 0
+                        ? $"Fixed expense '{entry.Name}' is due today ({entry.Currency} {entry.MinimumAmount:N2})"
+                        : $"Fixed expense '{entry.Name}' is due today",
+                    SafeModeMessage = $"Fixed expense '{entry.Name}' is due today",
+                    TargetTab = "Transactions",
+                    TargetEntityId = entry.Id
+                });
+            }
+        }
+    }
+
+    private void EvaluateDecreasingGoals(
+        IReadOnlyList<GoalDTO> goals,
+        List<AlertDTO> candidates)
+    {
+        foreach (var goal in goals)
+        {
+            if (goal.GoalType.ProgressionMode != (int)ProgressionMode.DecreasingSuccess)
+                continue;
+
+            var goalName = goal.GoalType switch
+            {
+                SpendingLimitGoalTypeOutputDTO => "Spending Limit",
+                ReduceExpenseCategoryGoalTypeOutputDTO r => $"Reduce {r.CategoryName}",
+                BitcoinHodlGoalTypeOutputDTO => "Bitcoin HODL",
+                _ => "Decreasing Goal"
+            };
+
+            if (goal.State == (int)GoalStates.Failed)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"Goal:{goal.Id}",
+                    Fingerprint = "Goal:Failed",
+                    Category = AlertCategory.DecreasingGoal,
+                    Severity = AlertSeverity.Warning,
+                    Title = $"{goalName} Failed",
+                    Message = $"Goal '{goalName}' has exceeded its limit ({goal.Progress:F0}%)",
+                    SafeModeMessage = $"Goal '{goalName}' has failed",
+                    TargetTab = "Transactions",
+                    TargetEntityId = goal.Id
+                });
+            }
+            else if (goal.State == (int)GoalStates.Open && goal.Progress >= _settings.DecreasingGoalWarningPercent)
+            {
+                candidates.Add(new AlertDTO
+                {
+                    AlertKey = $"Goal:{goal.Id}",
+                    Fingerprint = "Goal:OpenThreshold",
+                    Category = AlertCategory.DecreasingGoal,
+                    Severity = AlertSeverity.Info,
+                    Title = $"{goalName} Approaching Limit",
+                    Message = $"Goal '{goalName}' is at {goal.Progress:F0}% of its limit",
+                    SafeModeMessage = $"Goal '{goalName}' is approaching its limit",
+                    TargetTab = "Transactions",
+                    TargetEntityId = goal.Id
+                });
             }
         }
     }
