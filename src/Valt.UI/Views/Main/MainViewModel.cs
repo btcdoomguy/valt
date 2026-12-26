@@ -18,6 +18,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
+using Valt.App.Kernel.Commands;
+using Valt.App.Modules.Goals.Commands.MaterializeRecurringGoals;
 using Valt.Core.Common;
 using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Infra.Kernel.BackgroundJobs;
@@ -62,6 +64,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     private readonly AccountsTotalState _accountsTotalState = null!;
     private readonly FilterState _filterState = null!;
     private readonly IBitcoinQuoteProvider _bitcoinQuoteProvider;
+    private readonly ICommandDispatcher? _commandDispatcher;
     private Timer? _quoteRotationTimer;
     private int _currentQuoteIndex = -1;
     private volatile bool _disposed;
@@ -195,7 +198,8 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         ILocalStorageService localStorageService,
         AccountsTotalState accountsTotalState,
         FilterState filterState,
-        IBitcoinQuoteProvider? bitcoinQuoteProvider = null)
+        IBitcoinQuoteProvider? bitcoinQuoteProvider = null,
+        ICommandDispatcher? commandDispatcher = null)
     {
         _pageFactory = pageFactory;
         _modalLauncher = modalLauncher;
@@ -217,6 +221,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _accountsTotalState = accountsTotalState;
         _filterState = filterState;
         _bitcoinQuoteProvider = bitcoinQuoteProvider ?? new BitcoinQuoteProvider();
+        _commandDispatcher = commandDispatcher;
 
         _mcpServerState.PropertyChanged += McpServerStateOnPropertyChanged;
         
@@ -550,7 +555,12 @@ public partial class MainViewModel : ValtViewModel, IDisposable
             }
 
             await _dbLifecycle.MigrateAsync();
-            
+
+            if (_commandDispatcher is not null)
+            {
+                await _commandDispatcher.DispatchAsync(new MaterializeRecurringGoalsCommand());
+            }
+
             LoadingMessage = language.Loading_PriceDatabase;
             IsLoading = true;
 
