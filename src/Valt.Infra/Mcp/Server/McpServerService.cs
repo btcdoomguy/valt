@@ -22,7 +22,9 @@ using Valt.Infra.Modules.Reports.MonthlyTotals;
 using Valt.Infra.Modules.Reports.Statistics;
 using Valt.Infra.Modules.Reports.WealthOverview;
 using Valt.App.Kernel.Notifications;
+using Valt.App.Modules.Alerts.Contracts;
 using Valt.App.Modules.Assets.Contracts;
+using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Infra.Settings;
 
 namespace Valt.Infra.Mcp.Server;
@@ -284,5 +286,10 @@ public class McpServerService
         services.AddSingleton(_appServices.GetRequiredService<IBitcoinPriceProvider>());
         services.AddSingleton(_appServices.GetRequiredService<IFiatPriceProviderSelector>());
         services.AddSingleton(_appServices.GetRequiredService<IAssetPriceProviderSelector>());
+
+        // Alert services (needed by AlertTools)
+        services.AddSingleton(_appServices.GetRequiredService<AlertSettings>());
+        services.AddSingleton(_appServices.GetRequiredService<IAlertSettings>());
+        services.AddSingleton(_appServices.GetRequiredService<IClock>());
     }
 }
