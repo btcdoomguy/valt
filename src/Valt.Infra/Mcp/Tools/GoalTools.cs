@@ -5,6 +5,7 @@ using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Goals.Commands.CreateGoal;
 using Valt.App.Modules.Goals.Commands.DeleteGoal;
 using Valt.App.Modules.Goals.Commands.EditGoal;
+using Valt.App.Modules.Goals.Commands.SetGoalRecurrence;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.App.Modules.Goals.Queries.GetGoal;
 using Valt.App.Modules.Goals.Queries.GetGoalContributingTransactions;
@@ -149,14 +150,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target amount in satoshis")] long targetSats,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new StackBitcoinGoalTypeDTO { TargetSats = targetSats }
+            GoalType = new StackBitcoinGoalTypeDTO { TargetSats = targetSats },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -178,14 +181,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Maximum spending amount")] decimal targetAmount,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new SpendingLimitGoalTypeDTO { TargetAmount = targetAmount }
+            GoalType = new SpendingLimitGoalTypeDTO { TargetAmount = targetAmount },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -207,14 +212,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target number of purchases")] int targetPurchaseCount,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new DcaGoalTypeDTO { TargetPurchaseCount = targetPurchaseCount }
+            GoalType = new DcaGoalTypeDTO { TargetPurchaseCount = targetPurchaseCount },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -236,14 +243,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target income amount")] decimal targetAmount,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new IncomeFiatGoalTypeDTO { TargetAmount = targetAmount }
+            GoalType = new IncomeFiatGoalTypeDTO { TargetAmount = targetAmount },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -265,14 +274,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target income in satoshis")] long targetSats,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new IncomeBtcGoalTypeDTO { TargetSats = targetSats }
+            GoalType = new IncomeBtcGoalTypeDTO { TargetSats = targetSats },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -295,7 +306,8 @@ public class GoalTools
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Category ID to track")] string categoryId,
         [Description("Maximum spending amount for the category")] decimal targetAmount,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
@@ -306,7 +318,8 @@ public class GoalTools
             {
                 CategoryId = categoryId,
                 TargetAmount = targetAmount
-            }
+            },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -328,14 +341,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Maximum sats that can be sold (0 = no selling allowed)")] long maxSellableSats,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new BitcoinHodlGoalTypeDTO { MaxSellableSats = maxSellableSats }
+            GoalType = new BitcoinHodlGoalTypeDTO { MaxSellableSats = maxSellableSats },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -357,14 +372,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target savings amount")] decimal targetAmount,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new SaveFiatGoalTypeDTO { TargetAmount = targetAmount }
+            GoalType = new SaveFiatGoalTypeDTO { TargetAmount = targetAmount },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -386,14 +403,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target savings rate percentage (1-100)")] decimal targetPercentage,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new SavingsRateGoalTypeDTO { TargetPercentage = targetPercentage }
+            GoalType = new SavingsRateGoalTypeDTO { TargetPercentage = targetPercentage },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -415,14 +434,16 @@ public class GoalTools
         [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
         [Description("Period type: 0=Monthly, 1=Yearly")] int period,
         [Description("Target net worth in satoshis")] long targetSats,
-        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null)
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
     {
         var result = await dispatcher.DispatchAsync(new CreateGoalCommand
         {
             RefDate = DateOnly.Parse(refDate),
             Period = period,
             StartDate = string.IsNullOrWhiteSpace(startDate) ? null : DateOnly.Parse(startDate),
-            GoalType = new NetWorthBtcGoalTypeDTO { TargetSats = targetSats }
+            GoalType = new NetWorthBtcGoalTypeDTO { TargetSats = targetSats },
+            IsRecurring = isRecurring
         });
 
         if (result.IsFailure)
@@ -456,6 +477,100 @@ public class GoalTools
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Goal {goalId} deleted successfully";
     }
+
+    /// <summary>
+    /// Edits an existing goal's period, dates, and auto-repeat setting while preserving its goal type configuration.
+    /// </summary>
+    [McpServerTool, Description("Edit an existing financial goal's dates, period, and auto-repeat setting")]
+    public static async Task<string> EditGoal(
+        ICommandDispatcher commandDispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The goal ID to edit")] string goalId,
+        [Description("Reference date (format: yyyy-MM-dd)")] string refDate,
+        [Description("Period type: 0=Monthly, 1=Yearly")] int period,
+        [Description("Optional start date for yearly goals (format: yyyy-MM-dd). Must be in the same year as refDate.")] string? startDate = null,
+        [Description("Whether the goal auto-repeats for future periods")] bool isRecurring = false)
+    {
+        if (string.IsNullOrWhiteSpace(goalId))
+            return "Error: Goal ID is required";
+
+        if (!DateOnly.TryParse(refDate, out var parsedRefDate))
+            return "Error: Invalid refDate format (expected yyyy-MM-dd)";
+
+        DateOnly? parsedStartDate = null;
+        if (!string.IsNullOrWhiteSpace(startDate))
+        {
+            if (!DateOnly.TryParse(startDate, out var sd))
+                return "Error: Invalid startDate format (expected yyyy-MM-dd)";
+            parsedStartDate = sd;
+        }
+
+        var existingGoal = await queryDispatcher.DispatchAsync(new GetGoalQuery { GoalId = goalId });
+        if (existingGoal is null)
+            return "Error: Goal not found";
+
+        var result = await commandDispatcher.DispatchAsync(new EditGoalCommand
+        {
+            GoalId = goalId,
+            RefDate = parsedRefDate,
+            Period = period,
+            StartDate = parsedStartDate,
+            GoalType = MapToInputDto(existingGoal.GoalType),
+            IsRecurring = isRecurring
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Goal {goalId} updated successfully";
+    }
+
+    /// <summary>
+    /// Enables or disables auto-repeat on an existing goal.
+    /// </summary>
+    [McpServerTool, Description("Enable or disable auto-repeat for a financial goal")]
+    public static async Task<string> SetGoalRecurrence(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The goal ID")] string goalId,
+        [Description("Whether the goal should auto-repeat for future periods")] bool isRecurring)
+    {
+        if (string.IsNullOrWhiteSpace(goalId))
+            return "Error: Goal ID is required";
+
+        var result = await dispatcher.DispatchAsync(new SetGoalRecurrenceCommand
+        {
+            GoalId = goalId,
+            IsRecurring = isRecurring
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Goal {goalId} auto-repeat {(isRecurring ? "enabled" : "disabled")}";
+    }
+
+    private static GoalTypeInputDTO MapToInputDto(GoalTypeOutputDTO output) => output switch
+    {
+        StackBitcoinGoalTypeOutputDTO s => new StackBitcoinGoalTypeDTO { TargetSats = s.TargetSats },
+        SpendingLimitGoalTypeOutputDTO s => new SpendingLimitGoalTypeDTO { TargetAmount = s.TargetAmount },
+        DcaGoalTypeOutputDTO d => new DcaGoalTypeDTO { TargetPurchaseCount = d.TargetPurchaseCount },
+        IncomeFiatGoalTypeOutputDTO i => new IncomeFiatGoalTypeDTO { TargetAmount = i.TargetAmount },
+        IncomeBtcGoalTypeOutputDTO i => new IncomeBtcGoalTypeDTO { TargetSats = i.TargetSats },
+        ReduceExpenseCategoryGoalTypeOutputDTO r => new ReduceExpenseCategoryGoalTypeDTO
+        {
+            CategoryId = r.CategoryId,
+            TargetAmount = r.TargetAmount
+        },
+        BitcoinHodlGoalTypeOutputDTO b => new BitcoinHodlGoalTypeDTO { MaxSellableSats = b.MaxSellableSats },
+        SaveFiatGoalTypeOutputDTO s => new SaveFiatGoalTypeDTO { TargetAmount = s.TargetAmount },
+        SavingsRateGoalTypeOutputDTO s => new SavingsRateGoalTypeDTO { TargetPercentage = s.TargetPercentage },
+        NetWorthBtcGoalTypeOutputDTO n => new NetWorthBtcGoalTypeDTO { TargetSats = n.TargetSats },
+        _ => throw new ArgumentOutOfRangeException(nameof(output))
+    };
 }
 
 /// <summary>

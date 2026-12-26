@@ -4,7 +4,10 @@ using NUnit.Framework;
 using System.Linq;
 using Valt.App;
 using Valt.App.Kernel;
+using Valt.App.Kernel.Commands;
+using Valt.App.Kernel.Notifications;
 using Valt.App.Kernel.Queries;
+using Valt.Infra.Mcp.Notifications;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.App.Modules.Goals.Queries.GetGoal;
 using Valt.App.Modules.Goals.Queries.GetGoalContributingTransactions;
@@ -21,6 +24,7 @@ namespace Valt.Tests.Infrastructure.Mcp.Tools;
 public class GoalToolsTests : IntegrationTest
 {
     private IQueryDispatcher _queryDispatcher = null!;
+    private ICommandDispatcher _commandDispatcher = null!;
     private IGoalRepository _goalRepository = null!;
 
     [OneTimeSetUp]
@@ -34,6 +38,7 @@ public class GoalToolsTests : IntegrationTest
     public new async Task SetUp()
     {
         _queryDispatcher = _serviceProvider.GetRequiredService<IQueryDispatcher>();
+        _commandDispatcher = _serviceProvider.GetRequiredService<ICommandDispatcher>();
         _goalRepository = _serviceProvider.GetRequiredService<IGoalRepository>();
 
         var existingGoals = (await _goalRepository.GetAllAsync()).ToList();
@@ -207,5 +212,106 @@ public class GoalToolsTests : IntegrationTest
             Assert.That(result.FinalTotal, Is.Null);
             Assert.That(result.Rows, Is.Empty);
         });
+    }
+
+    [Test]
+    public async Task CreateStackBitcoinGoal_WithIsRecurring_PersistsAndReturnsInGetGoalsAndGetGoal()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+
+        // Act
+        var createResult = await GoalTools.CreateStackBitcoinGoal(
+            _commandDispatcher,
+            publisher,
+            refDate: "2025-02-01",
+            period: (int)GoalPeriods.Monthly,
+            targetSats: 250_000,
+            isRecurring: true);
+
+        // Assert
+        Assert.That(createResult, Does.Contain("Stack Bitcoin goal created with ID:"));
+        var goalId = createResult.Split("ID: ")[1].Trim();
+
+        var fetchedGoal = await GoalTools.GetGoal(_queryDispatcher, goalId);
+        var fetchedGoals = await GoalTools.GetGoals(_queryDispatcher, "2025-02-15");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(fetchedGoal, Is.Not.Null);
+            Assert.That(fetchedGoal!.IsRecurring, Is.True);
+            Assert.That(fetchedGoal.RecurrenceSeriesId, Is.Not.Null.And.Not.Empty);
+            Assert.That(fetchedGoals.Any(g => g.Id == goalId && g.IsRecurring), Is.True);
+        });
+
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task SetGoalRecurrence_TogglesIsRecurring_AndPublishesNotification()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+        var goal = GoalBuilder.AStackBitcoinGoal(500_000)
+            .WithRefDate(new DateOnly(2025, 3, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .Build();
+        await _goalRepository.SaveAsync(goal);
+
+        // Act - enable
+        var enableResult = await GoalTools.SetGoalRecurrence(
+            _commandDispatcher, publisher, goal.Id.Value, isRecurring: true);
+        var afterEnable = await GoalTools.GetGoal(_queryDispatcher, goal.Id.Value);
+
+        // Act - disable
+        var disableResult = await GoalTools.SetGoalRecurrence(
+            _commandDispatcher, publisher, goal.Id.Value, isRecurring: false);
+        var afterDisable = await GoalTools.GetGoal(_queryDispatcher, goal.Id.Value);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(enableResult, Does.Contain("enabled"));
+            Assert.That(afterEnable!.IsRecurring, Is.True);
+            Assert.That(disableResult, Does.Contain("disabled"));
+            Assert.That(afterDisable!.IsRecurring, Is.False);
+        });
+
+        await publisher.Received(2).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task EditGoal_UpdatesIsRecurring_AndPublishesNotification()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+        var goal = GoalBuilder.ASpendingLimitGoal(1_000m)
+            .WithRefDate(new DateOnly(2025, 4, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .Build();
+        await _goalRepository.SaveAsync(goal);
+
+        // Act
+        var editResult = await GoalTools.EditGoal(
+            _commandDispatcher,
+            _queryDispatcher,
+            publisher,
+            goalId: goal.Id.Value,
+            refDate: "2025-04-01",
+            period: (int)GoalPeriods.Monthly,
+            startDate: null,
+            isRecurring: true);
+
+        var updated = await GoalTools.GetGoal(_queryDispatcher, goal.Id.Value);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(editResult, Does.Contain("updated successfully"));
+            Assert.That(updated, Is.Not.Null);
+            Assert.That(updated!.IsRecurring, Is.True);
+        });
+
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
     }
 }
