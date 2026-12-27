@@ -15,6 +15,7 @@ using Valt.UI.Views;
 using Valt.UI.Views.Main;
 using Valt.UI.Views.Main.Controls;
 using Valt.UI.Views.Main.Modals.About;
+using Valt.UI.Views.Main.Modals.Alerts;
 using Valt.UI.Views.Main.Modals.ChangeCategoryTransactions;
 using Valt.UI.Views.Main.Modals.ChangePassword;
 using Valt.UI.Views.Main.Modals.CreateDatabase;
@@ -162,6 +163,7 @@ public static class Extensions
         services.AddTransient<DateSoldPromptViewModel>();
         services.AddTransient<ReportsCategoryFilterConfigViewModel>();
         services.AddTransient<GoalSummaryViewModel>();
+        services.AddTransient<AlertsViewModel>();
 
         //other
         services.AddSingleton<IInitialCategoryNameLanguageProvider, InitialCategoryNameLanguageProvider>();
@@ -324,6 +326,10 @@ public static class Extensions
                 ApplicationModalNames.GoalSummary => new GoalSummaryView()
                 {
                     DataContext = services.GetRequiredService<GoalSummaryViewModel>(),
+                },
+                ApplicationModalNames.Alerts => new AlertsView()
+                {
+                    DataContext = services.GetRequiredService<AlertsViewModel>(),
                 },
                 _ => throw new ArgumentOutOfRangeException(nameof(modalNames), modalNames, null)
             };

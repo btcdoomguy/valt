@@ -12,6 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Alerts.DTOs;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.IgnoreFixedExpense;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.MarkFixedExpenseAsPaid;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.UndoIgnoreFixedExpense;
@@ -30,6 +31,7 @@ using Valt.UI.Base;
 using Valt.UI.Helpers;
 using Valt.UI.Services;
 using Valt.UI.State;
+using Valt.UI.UserControls;
 using Valt.UI.Views.Main.Modals.FixedExpenseEditor;
 using Valt.UI.Views.Main.Modals.FixedExpenseHistory;
 using Valt.UI.Views.Main.Modals.FixedExpenseOverview;
@@ -50,6 +52,7 @@ public partial class FixedExpensesPanelViewModel : ValtViewModel, IDisposable
     private readonly IClock _clock = null!;
     private readonly ILogger<FixedExpensesPanelViewModel> _logger = null!;
     private readonly SecureModeState _secureModeState = null!;
+    private string? _pendingTargetFixedExpenseId;
 
     [ObservableProperty] private AvaloniaList<FixedExpensesEntryViewModel> _fixedExpenseEntries = new();
 
@@ -87,8 +90,31 @@ public partial class FixedExpensesPanelViewModel : ValtViewModel, IDisposable
 
         WeakReferenceMessenger.Default.Register<TransactionListChanged>(this, OnTransactionListChangedReceive);
         WeakReferenceMessenger.Default.Register<FilterDateRangeChanged>(this, OnFilterDateRangeChangedReceive);
+        WeakReferenceMessenger.Default.Register<NavigateToAlertTargetMessage>(this, OnNavigateToAlertTarget);
 
         _ = FetchFixedExpenses();
+    }
+
+    private void OnNavigateToAlertTarget(object recipient, NavigateToAlertTargetMessage message)
+    {
+        if (message.Category != AlertCategory.FixedExpense)
+            return;
+
+        var target = FixedExpenseEntries.FirstOrDefault(e => e.Id == message.TargetEntityId);
+        if (target is not null)
+        {
+            SelectedFixedExpense = target;
+            return;
+        }
+
+        _pendingTargetFixedExpenseId = message.TargetEntityId;
+        var today = _clock.GetCurrentLocalDate();
+        if (_filterState.MainDate.Year != today.Year || _filterState.MainDate.Month != today.Month)
+        {
+            var targetMonth = new DateTime(today.Year, today.Month, 1);
+            _filterState.MainDate = targetMonth;
+            _filterState.Range = new DateRange(targetMonth, targetMonth.AddMonths(1).AddDays(-1));
+        }
     }
 
     private void FilterStateOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -158,6 +184,16 @@ public partial class FixedExpensesPanelViewModel : ValtViewModel, IDisposable
 
             FixedExpenseEntries.Clear();
             FixedExpenseEntries.AddRange(entries);
+
+            if (!string.IsNullOrEmpty(_pendingTargetFixedExpenseId))
+            {
+                var pendingTarget = FixedExpenseEntries.FirstOrDefault(e => e.Id == _pendingTargetFixedExpenseId);
+                _pendingTargetFixedExpenseId = null;
+                if (pendingTarget is not null)
+                {
+                    SelectedFixedExpense = pendingTarget;
+                }
+            }
 
             if (minTotal == maxTotal)
             {
@@ -363,5 +399,6 @@ public partial class FixedExpensesPanelViewModel : ValtViewModel, IDisposable
 
         WeakReferenceMessenger.Default.Unregister<TransactionListChanged>(this);
         WeakReferenceMessenger.Default.Unregister<FilterDateRangeChanged>(this);
+        WeakReferenceMessenger.Default.Unregister<NavigateToAlertTargetMessage>(this);
     }
 }

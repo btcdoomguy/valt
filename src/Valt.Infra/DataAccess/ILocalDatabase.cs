@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LiteDB;
+using Valt.Infra.Modules.Alerts;
 using Valt.Infra.Modules.Assets;
 using Valt.Infra.Modules.AvgPrice;
 using Valt.Infra.Modules.Budget.Accounts;
@@ -73,6 +74,12 @@ public interface ILocalDatabase : INotifyPropertyChanged, IDisposable
     ILiteCollection<AssetEntity> GetAssets();
     ILiteCollection<AssetGroupEntity> GetAssetGroups();
     ILiteCollection<WealthSnapshotEntity> GetWealthSnapshots();
+
+    #endregion
+
+    #region Alerts module
+
+    ILiteCollection<AlertAcknowledgementEntity> GetAlertAcknowledgements();
 
     #endregion
 

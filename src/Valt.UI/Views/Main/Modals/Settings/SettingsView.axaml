@@ -154,6 +154,58 @@
                             </Button>
                         </StackPanel>
                     </TabItem>
+                    <TabItem Header="{x:Static local:language.Settings_Tab_Alerts}"
+                             FontSize="{DynamicResource FontSizeLarge}">
+                        <StackPanel Orientation="Vertical" Spacing="8" Margin="16">
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_EnableLoans}" />
+                                <ToggleSwitch IsChecked="{Binding EnableLoanAlerts}" OnContent="" OffContent="" />
+                            </DockPanel>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_EnableLeverage}" />
+                                <ToggleSwitch IsChecked="{Binding EnableLeverageAlerts}" OnContent="" OffContent="" />
+                            </DockPanel>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_EnableLiquidityPools}" />
+                                <ToggleSwitch IsChecked="{Binding EnableLiquidityPoolAlerts}" OnContent="" OffContent="" />
+                            </DockPanel>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_EnableFixedExpenses}" />
+                                <ToggleSwitch IsChecked="{Binding EnableFixedExpenseAlerts}" OnContent="" OffContent="" />
+                            </DockPanel>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_EnableGoals}" />
+                                <ToggleSwitch IsChecked="{Binding EnableGoalAlerts}" OnContent="" OffContent="" />
+                            </DockPanel>
+                            <Separator Margin="0, 4" />
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_LoanRepaymentLeadDays}" />
+                                <NumericUpDown Value="{Binding LoanRepaymentLeadDays}"
+                                               Minimum="1" Maximum="90" Increment="1"
+                                               FormatString="0" Width="120" HorizontalAlignment="Left" />
+                            </DockPanel>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock DockPanel.Dock="Left" Width="300" TextAlignment="Right"
+                                           Margin="0, 0, 8, 0" VerticalAlignment="Center" TextWrapping="Wrap"
+                                           Text="{x:Static local:language.Settings_Alerts_DecreasingGoalWarningPercent}" />
+                                <NumericUpDown Value="{Binding DecreasingGoalWarningPercent}"
+                                               Minimum="1" Maximum="100" Increment="5"
+                                               FormatString="0" Width="120" HorizontalAlignment="Left" />
+                            </DockPanel>
+                        </StackPanel>
+                    </TabItem>
                 </TabControl>
             </Border>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10"

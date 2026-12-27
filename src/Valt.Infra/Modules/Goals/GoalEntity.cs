@@ -16,4 +16,6 @@ public class GoalEntity
     [BsonField("lastUpdated")] public DateTime LastUpdatedAt { get; set; }
     [BsonField("state")] public int StateId { get; set; }
     [BsonField("v")] public int Version { get; set; }
+    [BsonField("recurring")] public bool IsRecurring { get; set; }
+    [BsonField("recSeriesId")] public string? RecurrenceSeriesId { get; set; }
 }

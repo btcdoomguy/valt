@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Valt.App.Kernel.Commands;
+using Valt.App.Modules.Goals.Commands.MaterializeRecurringGoals;
 using Valt.App.Modules.Goals.Contracts;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.Core.Kernel.Abstractions.Time;
@@ -23,6 +25,8 @@ internal class GoalProgressUpdaterJob : IBackgroundJob
     private readonly INotificationPublisher _notificationPublisher;
     private readonly IClock _clock;
     private readonly ILogger<GoalProgressUpdaterJob> _logger;
+    private readonly ICommandDispatcher? _commandDispatcher;
+    private (int Year, int Month)? _lastCheckedPeriod;
 
     public string Name => "Goal Progress Updater";
     public BackgroundJobSystemNames SystemName => BackgroundJobSystemNames.GoalProgressUpdater;
@@ -37,7 +41,8 @@ internal class GoalProgressUpdaterJob : IBackgroundJob
         IGoalProgressState progressState,
         INotificationPublisher notificationPublisher,
         IClock clock,
-        ILogger<GoalProgressUpdaterJob> logger)
+        ILogger<GoalProgressUpdaterJob> logger,
+        ICommandDispatcher? commandDispatcher = null)
     {
         _localDatabase = localDatabase;
         _goalQueries = goalQueries;
@@ -47,6 +52,7 @@ internal class GoalProgressUpdaterJob : IBackgroundJob
         _notificationPublisher = notificationPublisher;
         _clock = clock;
         _logger = logger;
+        _commandDispatcher = commandDispatcher;
     }
 
     public Task StartAsync(CancellationToken stoppingToken)
@@ -61,6 +67,29 @@ internal class GoalProgressUpdaterJob : IBackgroundJob
         {
             _logger.LogDebug("[GoalProgressUpdaterJob] Local database not open, skipping");
             return;
+        }
+
+        var today = _clock.GetCurrentLocalDate();
+        var currentPeriod = (today.Year, today.Month);
+        if (_lastCheckedPeriod is null)
+        {
+            _lastCheckedPeriod = currentPeriod;
+        }
+        else if (_lastCheckedPeriod.Value != currentPeriod)
+        {
+            _lastCheckedPeriod = currentPeriod;
+            if (_commandDispatcher is not null)
+            {
+                var materializeResult = await _commandDispatcher.DispatchAsync(
+                    new MaterializeRecurringGoalsCommand { Today = today }, stoppingToken);
+
+                if (materializeResult.IsSuccess && materializeResult.Value?.MaterializedCount > 0)
+                {
+                    _logger.LogInformation("[GoalProgressUpdaterJob] Materialized {Count} recurring goals on period rollover",
+                        materializeResult.Value.MaterializedCount);
+                    await _notificationPublisher.PublishAsync(new GoalProgressUpdated());
+                }
+            }
         }
 
         // Bootstrap phase: query database for stale goals on first run

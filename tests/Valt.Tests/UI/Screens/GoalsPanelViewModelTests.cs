@@ -8,6 +8,7 @@ using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Goals.Commands.CopyGoalsFromLastMonth;
 using Valt.App.Modules.Goals.Commands.DeleteGoal;
 using Valt.App.Modules.Goals.Commands.RecalculateGoal;
+using Valt.App.Modules.Goals.Commands.SetGoalRecurrence;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.App.Modules.Goals.Queries.GetGoals;
 using Valt.App.Modules.Goals.Queries.GetGoalContributingTransactions;
@@ -695,6 +696,90 @@ public class GoalsPanelViewModelTests : DatabaseTest
         // Assert - GoalEntries should be null or empty since Design.IsDesignMode is false
         // Design-time constructor only populates data when Avalonia designer is running
         Assert.DoesNotThrow(() => _ = vm.GoalEntries);
+    }
+
+    #endregion
+
+    #region Recurrence Tests
+
+    [Test]
+    public void GoalEntryViewModel_Should_Expose_IsRecurring_And_ToggleAutoRepeatHeader()
+    {
+        // Arrange
+        var nonRecurringDto = CreateStackBitcoinGoalDTO("1", GoalPeriods.Monthly, new DateOnly(2025, 1, 1));
+        var recurringDto = nonRecurringDto with { IsRecurring = true };
+
+        var nonRecurringEntry = new GoalEntryViewModel(nonRecurringDto, _currencySettings.MainFiatCurrency);
+        var recurringEntry = new GoalEntryViewModel(recurringDto, _currencySettings.MainFiatCurrency);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(nonRecurringEntry.IsRecurring, Is.False);
+            Assert.That(nonRecurringEntry.ToggleAutoRepeatHeader, Is.EqualTo(Valt.UI.Lang.language.Goals_EnableAutoRepeat));
+            Assert.That(recurringEntry.IsRecurring, Is.True);
+            Assert.That(recurringEntry.ToggleAutoRepeatHeader, Is.EqualTo(Valt.UI.Lang.language.Goals_DisableAutoRepeat));
+        });
+    }
+
+    [Test]
+    public void GoalEntryViewModel_UpdateGoal_Should_Notify_IsRecurring_And_ToggleAutoRepeatHeader()
+    {
+        // Arrange
+        var initialDto = CreateStackBitcoinGoalDTO("1", GoalPeriods.Monthly, new DateOnly(2025, 1, 1));
+        var entry = new GoalEntryViewModel(initialDto, _currencySettings.MainFiatCurrency);
+        var changedProps = new List<string>();
+        entry.PropertyChanged += (_, args) => changedProps.Add(args.PropertyName!);
+
+        // Act
+        entry.UpdateGoal(initialDto with { IsRecurring = true });
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(entry.IsRecurring, Is.True);
+            Assert.That(changedProps, Contains.Item(nameof(GoalEntryViewModel.IsRecurring)));
+            Assert.That(changedProps, Contains.Item(nameof(GoalEntryViewModel.ToggleAutoRepeatHeader)));
+        });
+    }
+
+    [Test]
+    public async Task ToggleAutoRepeatCommand_Should_Dispatch_SetGoalRecurrenceCommand_And_Refresh()
+    {
+        // Arrange
+        var goalDto = CreateStackBitcoinGoalDTO("goal-rec", GoalPeriods.Monthly, new DateOnly(2025, 1, 1));
+        _goals.Add(goalDto);
+
+        _commandDispatcher.DispatchAsync(Arg.Any<SetGoalRecurrenceCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<SetGoalRecurrenceResult>.Success(new SetGoalRecurrenceResult()));
+
+        var vm = CreateViewModel();
+        await Task.Delay(200);
+
+        var entry = vm.GoalEntries.Single();
+
+        // Act
+        await vm.ToggleAutoRepeatCommand.ExecuteAsync(entry);
+
+        // Assert
+        await _commandDispatcher.Received(1).DispatchAsync(
+            Arg.Is<SetGoalRecurrenceCommand>(c => c.GoalId == "goal-rec" && c.IsRecurring),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task ToggleAutoRepeatCommand_NullEntry_DoesNothing()
+    {
+        // Arrange
+        var vm = CreateViewModel();
+
+        // Act
+        await vm.ToggleAutoRepeatCommand.ExecuteAsync(null);
+
+        // Assert
+        await _commandDispatcher.DidNotReceive().DispatchAsync(
+            Arg.Any<SetGoalRecurrenceCommand>(),
+            Arg.Any<CancellationToken>());
     }
 
     #endregion

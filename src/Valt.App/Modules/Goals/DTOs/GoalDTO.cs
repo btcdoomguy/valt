@@ -13,6 +13,8 @@ public record GoalDTO
     public required bool IsUpToDate { get; init; }
     public required DateTime LastUpdatedAt { get; init; }
     public required int State { get; init; }
+    public bool IsRecurring { get; init; }
+    public string? RecurrenceSeriesId { get; init; }
     public required GoalTypeOutputDTO GoalType { get; init; }
 }
 

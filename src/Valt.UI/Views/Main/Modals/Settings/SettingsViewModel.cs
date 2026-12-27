@@ -41,6 +41,7 @@ public partial class SettingsViewModel : ValtModalViewModel
     private readonly IConfigurationManager? _configurationManager;
     private readonly IThemeService? _themeService;
     private readonly IFontScaleService? _fontScaleService;
+    private readonly AlertSettings? _alertSettings;
     private readonly IFireAndForgetTaskRunner _runner = null!;
     private readonly ILogger<SettingsViewModel> _logger = null!;
 
@@ -52,6 +53,13 @@ public partial class SettingsViewModel : ValtModalViewModel
     [ObservableProperty] private FontScaleItem? _selectedFontScale;
     [ObservableProperty] private bool _mcpServerEnabled;
     [ObservableProperty] private int _mcpServerPort = 5200;
+    [ObservableProperty] private bool _enableLoanAlerts = true;
+    [ObservableProperty] private bool _enableLeverageAlerts = true;
+    [ObservableProperty] private bool _enableLiquidityPoolAlerts = true;
+    [ObservableProperty] private bool _enableFixedExpenseAlerts = true;
+    [ObservableProperty] private bool _enableGoalAlerts = true;
+    [ObservableProperty] private int _loanRepaymentLeadDays = 7;
+    [ObservableProperty] private int _decreasingGoalWarningPercent = 80;
 
     private List<string> _initialSelectedCurrencies = new();
     private HashSet<string> _currenciesInUse = new();
@@ -135,7 +143,8 @@ public partial class SettingsViewModel : ValtModalViewModel
         IThemeService themeService,
         IFontScaleService fontScaleService,
         IFireAndForgetTaskRunner runner,
-        ILogger<SettingsViewModel> logger)
+        ILogger<SettingsViewModel> logger,
+        AlertSettings? alertSettings = null)
     {
         _currencySettings = currencySettings;
         _displaySettings = displaySettings;
@@ -146,6 +155,7 @@ public partial class SettingsViewModel : ValtModalViewModel
         _configurationManager = configurationManager;
         _themeService = themeService;
         _fontScaleService = fontScaleService;
+        _alertSettings = alertSettings;
         _runner = runner;
         _logger = logger;
 
@@ -159,6 +169,17 @@ public partial class SettingsViewModel : ValtModalViewModel
                             ?? FontScaleItem.All.First(x => x.Scale == FontScale.Medium);
         McpServerEnabled = _localStorageService.LoadMcpServerEnabled();
         McpServerPort = _displaySettings.McpServerPort;
+
+        if (_alertSettings is not null)
+        {
+            EnableLoanAlerts = _alertSettings.EnableLoanAlerts;
+            EnableLeverageAlerts = _alertSettings.EnableLeverageAlerts;
+            EnableLiquidityPoolAlerts = _alertSettings.EnableLiquidityPoolAlerts;
+            EnableFixedExpenseAlerts = _alertSettings.EnableFixedExpenseAlerts;
+            EnableGoalAlerts = _alertSettings.EnableGoalAlerts;
+            LoanRepaymentLeadDays = _alertSettings.LoanRepaymentLeadDays;
+            DecreasingGoalWarningPercent = _alertSettings.DecreasingGoalWarningPercent;
+        }
 
         // Initialize currencies
         InitializeFiatCurrencies();
@@ -274,6 +295,18 @@ public partial class SettingsViewModel : ValtModalViewModel
         _displaySettings.AlwaysShowPepe = AlwaysShowPepe;
         _displaySettings.McpServerPort = McpServerPort;
         _displaySettings.Save();
+
+        if (_alertSettings is not null)
+        {
+            _alertSettings.EnableLoanAlerts = EnableLoanAlerts;
+            _alertSettings.EnableLeverageAlerts = EnableLeverageAlerts;
+            _alertSettings.EnableLiquidityPoolAlerts = EnableLiquidityPoolAlerts;
+            _alertSettings.EnableFixedExpenseAlerts = EnableFixedExpenseAlerts;
+            _alertSettings.EnableGoalAlerts = EnableGoalAlerts;
+            _alertSettings.LoanRepaymentLeadDays = Math.Clamp(LoanRepaymentLeadDays, 1, 90);
+            _alertSettings.DecreasingGoalWarningPercent = Math.Clamp(DecreasingGoalWarningPercent, 1, 100);
+            _alertSettings.Save();
+        }
 
         // Apply and save font scale if changed
         if (SelectedFontScale != null && _fontScaleService != null)

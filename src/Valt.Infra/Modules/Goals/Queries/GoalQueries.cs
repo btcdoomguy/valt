@@ -112,6 +112,8 @@ internal class GoalQueries : IGoalQueries
             IsUpToDate = entity.IsUpToDate,
             LastUpdatedAt = entity.LastUpdatedAt,
             State = entity.StateId,
+            IsRecurring = entity.IsRecurring,
+            RecurrenceSeriesId = entity.RecurrenceSeriesId,
             GoalType = MapGoalTypeToDto((GoalTypeNames)entity.GoalTypeNameId, entity.GoalTypeJson)
         };
     }

@@ -21,6 +21,26 @@
         TransparencyLevelHint="None"
         ExtendClientAreaTitleBarHeightHint="30"
         ExtendClientAreaToDecorationsHint="True">
+    <Window.Styles>
+        <Style Selector="Border.alert-badge.critical">
+            <Setter Property="Background" Value="{DynamicResource SemanticNegative500Brush}" />
+        </Style>
+        <Style Selector="Border.alert-badge.critical TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+        </Style>
+        <Style Selector="Border.alert-badge.warning">
+            <Setter Property="Background" Value="{DynamicResource SemanticWarning500Brush}" />
+        </Style>
+        <Style Selector="Border.alert-badge.warning TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BlackBrush}" />
+        </Style>
+        <Style Selector="Border.alert-badge.info">
+            <Setter Property="Background" Value="{DynamicResource SemanticInfo500Brush}" />
+        </Style>
+        <Style Selector="Border.alert-badge.info TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource WhiteBrush}" />
+        </Style>
+    </Window.Styles>
     <Design.DataContext>
         <main1:MainViewModel />
     </Design.DataContext>
@@ -298,6 +318,37 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <!-- Alerts Center Bell Button & Severity Badge -->
+                    <Grid Margin="0, 24, 8, 0"
+                          VerticalAlignment="Top"
+                          IsVisible="{Binding HasDatabaseOpen}">
+                        <Button Classes="icon-only transparent link"
+                                FontFamily="{DynamicResource MaterialDesign}"
+                                FontSize="28"
+                                Padding="8"
+                                Content="&#xE7F4;"
+                                Command="{Binding OpenAlertsCommand}"
+                                ToolTip.Tip="{Binding AlertsTooltip}" />
+                        <Border IsHitTestVisible="False"
+                                IsVisible="{Binding HasActiveAlerts}"
+                                Classes="alert-badge"
+                                Classes.critical="{Binding IsCriticalAlert}"
+                                Classes.warning="{Binding IsWarningAlert}"
+                                Classes.info="{Binding IsInfoAlert}"
+                                MinWidth="18"
+                                Height="18"
+                                CornerRadius="9"
+                                Padding="4, 0"
+                                Margin="0, 4, 4, 0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top">
+                            <TextBlock Text="{Binding ActiveAlertBadgeText}"
+                                       FontSize="{DynamicResource FontSizeXSmall}"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
                     <Button Classes="icon-only transparent link"
                             FontFamily="{DynamicResource MaterialDesign}"
                             FontSize="28"

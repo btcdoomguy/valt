@@ -29,4 +29,9 @@ public interface IGoalType
     /// Used when copying goals to a new period.
     /// </summary>
     IGoalType WithResetProgress();
+
+    /// <summary>
+    /// Resets calculated fields to zero for a new period.
+    /// </summary>
+    IGoalType ResetCalculated() => WithResetProgress();
 }

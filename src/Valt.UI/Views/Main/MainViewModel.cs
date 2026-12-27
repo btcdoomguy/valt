@@ -18,9 +18,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
+using Valt.App.Kernel.Commands;
+using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Alerts.DTOs;
+using Valt.App.Modules.Alerts.Queries.GetActiveAlerts;
+using Valt.App.Modules.Goals.Commands.MaterializeRecurringGoals;
 using Valt.Core.Common;
 using Valt.Core.Kernel.Abstractions.Time;
 using Valt.Infra.Kernel.BackgroundJobs;
+using Valt.Infra.Modules.Goals.Services;
 using Valt.Infra.Services.CsvExport;
 using Valt.Infra.Settings;
 using Valt.UI.Base;
@@ -33,8 +39,10 @@ using Valt.UI.State;
 using Valt.UI.State.Events;
 using Valt.UI.UserControls;
 using Valt.UI.Views.Main.Controls;
+using Valt.UI.Views.Main.Modals.Alerts;
 using Valt.UI.Views.Main.Modals.InitialSelection;
 using Valt.UI.Views.Main.Modals.InputPassword;
+using Valt.UI.Views.Main.Tabs.Transactions;
 using Valt.Infra.Mcp.Notifications;
 using Valt.Infra.Mcp.Server;
 
@@ -62,6 +70,10 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     private readonly AccountsTotalState _accountsTotalState = null!;
     private readonly FilterState _filterState = null!;
     private readonly IBitcoinQuoteProvider _bitcoinQuoteProvider;
+    private readonly ICommandDispatcher? _commandDispatcher;
+    private readonly IQueryDispatcher? _queryDispatcher;
+    private readonly Lock _alertRefreshLock = new();
+    private CancellationTokenSource? _alertRefreshCts;
     private Timer? _quoteRotationTimer;
     private int _currentQuoteIndex = -1;
     private volatile bool _disposed;
@@ -71,6 +83,27 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     public Window? Window { get; set; }
 
     [ObservableProperty] private bool _hasDatabaseOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveAlerts))]
+    [NotifyPropertyChangedFor(nameof(ActiveAlertBadgeText))]
+    [NotifyPropertyChangedFor(nameof(AlertsTooltip))]
+    private int _activeAlertCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCriticalAlert))]
+    [NotifyPropertyChangedFor(nameof(IsWarningAlert))]
+    [NotifyPropertyChangedFor(nameof(IsInfoAlert))]
+    private AlertSeverity? _highestAlertSeverity;
+
+    public bool HasActiveAlerts => ActiveAlertCount > 0;
+    public string ActiveAlertBadgeText => ActiveAlertCount > 99 ? "99+" : ActiveAlertCount.ToString();
+    public string AlertsTooltip => ActiveAlertCount == 0
+        ? language.Main_Alerts_Tooltip_Empty
+        : string.Format(language.Main_Alerts_Tooltip_Count, ActiveAlertCount);
+    public bool IsCriticalAlert => HighestAlertSeverity == AlertSeverity.Critical;
+    public bool IsWarningAlert => HighestAlertSeverity == AlertSeverity.Warning;
+    public bool IsInfoAlert => HighestAlertSeverity == AlertSeverity.Info;
     
     public bool ShowUsdFiatLabels => _currencySettings.MainFiatCurrency != FiatCurrency.Usd.Code;
 
@@ -195,7 +228,9 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         ILocalStorageService localStorageService,
         AccountsTotalState accountsTotalState,
         FilterState filterState,
-        IBitcoinQuoteProvider? bitcoinQuoteProvider = null)
+        IBitcoinQuoteProvider? bitcoinQuoteProvider = null,
+        ICommandDispatcher? commandDispatcher = null,
+        IQueryDispatcher? queryDispatcher = null)
     {
         _pageFactory = pageFactory;
         _modalLauncher = modalLauncher;
@@ -217,6 +252,8 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _accountsTotalState = accountsTotalState;
         _filterState = filterState;
         _bitcoinQuoteProvider = bitcoinQuoteProvider ?? new BitcoinQuoteProvider();
+        _commandDispatcher = commandDispatcher;
+        _queryDispatcher = queryDispatcher;
 
         _mcpServerState.PropertyChanged += McpServerStateOnPropertyChanged;
         
@@ -228,6 +265,7 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         {
             UpdatePepeFromLiveRate();
             IsOffline = _liveRateState.IsOffline;
+            ScheduleAlertRefresh();
         });
 
         WeakReferenceMessenger.Default.Register<SettingsChangedMessage>(this, (recipient, message) =>
@@ -236,12 +274,22 @@ public partial class MainViewModel : ValtViewModel, IDisposable
             {
                 UpdatePepeFromLiveRate();
             }
+            ScheduleAlertRefresh();
         });
 
         WeakReferenceMessenger.Default.Register<McpDataChangedNotification>(this, (recipient, message) =>
         {
             _tabRefreshState.SetAllNeedRefresh();
+            ScheduleAlertRefresh();
         });
+
+        WeakReferenceMessenger.Default.Register<RatesUpdated>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<LoanStateUpdatedMessage>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<AssetSummaryUpdatedMessage>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<SecureModeChanged>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<TransactionListChanged>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<GoalListChanged>(this, (_, _) => ScheduleAlertRefresh());
+        WeakReferenceMessenger.Default.Register<GoalProgressUpdated>(this, (_, _) => ScheduleAlertRefresh());
 
         WeakReferenceMessenger.Default.Register<McpFeatureEnabledChanged>(this, async (recipient, message) =>
         {
@@ -360,6 +408,38 @@ public partial class MainViewModel : ValtViewModel, IDisposable
     private async Task ManageSettings()
     {
         await _modalLauncher.ShowAsync(ApplicationModalNames.Settings, Window!);
+        await RefreshActiveAlertsAsync();
+    }
+
+    [RelayCommand]
+    private async Task OpenAlerts()
+    {
+        var result = await _modalLauncher.ShowAsync<AlertsViewModel, AlertsViewModel.Response?>(
+            ApplicationModalNames.Alerts,
+            Window!);
+        await RefreshActiveAlertsAsync();
+
+        if (result?.SelectedAlert is { } selectedAlert)
+        {
+            await NavigateToAlertTargetAsync(selectedAlert);
+        }
+    }
+
+    public async Task NavigateToAlertTargetAsync(AlertDTO alert)
+    {
+        MainViewTabNames? targetTab = alert.TargetTab switch
+        {
+            "Assets" => MainViewTabNames.AssetsPageContent,
+            "Transactions" => MainViewTabNames.TransactionsPageContent,
+            _ => null
+        };
+
+        if (targetTab is null)
+            return;
+
+        await SetTab(targetTab.Value);
+        WeakReferenceMessenger.Default.Send(
+            new NavigateToAlertTargetMessage(alert.Category, alert.TargetEntityId));
     }
 
     [RelayCommand]
@@ -414,7 +494,17 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         _secureModeState.Reset();
         _tabRefreshState.ClearAll();
 
-        // 6. Update UI
+        // 6. Cancel in-flight alert refresh and update UI
+        lock (_alertRefreshLock)
+        {
+            _alertRefreshCts?.Cancel();
+            _alertRefreshCts?.Dispose();
+            _alertRefreshCts = null;
+        }
+
+        HasDatabaseOpen = false;
+        ActiveAlertCount = 0;
+        HighestAlertSeverity = null;
         OnPropertyChanged(nameof(SecureModeIcon));
 
         // 7. Navigate back to initial selection modal
@@ -550,7 +640,16 @@ public partial class MainViewModel : ValtViewModel, IDisposable
             }
 
             await _dbLifecycle.MigrateAsync();
-            
+
+            if (_commandDispatcher is not null)
+            {
+                var materializeResult = await _commandDispatcher.DispatchAsync(new MaterializeRecurringGoalsCommand());
+                if (materializeResult.IsFailure)
+                {
+                    _logger.LogWarning("Failed to materialize recurring goals: {Error}", materializeResult.Error?.Message);
+                }
+            }
+
             LoadingMessage = language.Loading_PriceDatabase;
             IsLoading = true;
 
@@ -575,6 +674,8 @@ public partial class MainViewModel : ValtViewModel, IDisposable
             }
 
             openedFile = true;
+            HasDatabaseOpen = true;
+            await RefreshActiveAlertsAsync();
 
             // Initialize filter state with current date for the new database
             _filterState.MainDate = DateTime.Now;
@@ -759,11 +860,88 @@ public partial class MainViewModel : ValtViewModel, IDisposable
         oldImage?.Dispose();
     }
 
+    public void ScheduleAlertRefresh()
+    {
+        if (_disposed || !HasDatabaseOpen || _queryDispatcher is null)
+            return;
+
+        CancellationToken ct;
+        lock (_alertRefreshLock)
+        {
+            if (_disposed)
+                return;
+
+            _alertRefreshCts?.Cancel();
+            _alertRefreshCts?.Dispose();
+            _alertRefreshCts = new CancellationTokenSource();
+            ct = _alertRefreshCts.Token;
+        }
+
+        _ = DebouncedRefreshAlertsAsync(ct);
+    }
+
+    private async Task DebouncedRefreshAlertsAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(300, ct);
+            if (!ct.IsCancellationRequested && !_disposed && HasDatabaseOpen)
+            {
+                await RefreshActiveAlertsAsync(ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Debounced
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Failed to refresh active alerts");
+        }
+    }
+
+    public async Task RefreshActiveAlertsAsync(CancellationToken ct = default)
+    {
+        if (_disposed || !HasDatabaseOpen || _queryDispatcher is null)
+            return;
+
+        var alerts = await _queryDispatcher.DispatchAsync(
+            new GetActiveAlertsQuery(IncludeSnoozed: false, IncludeDismissed: false), ct);
+
+        var count = alerts.Count;
+        AlertSeverity? highest = count > 0 ? alerts.Max(a => a.Severity) : null;
+
+        void Apply()
+        {
+            if (_disposed || !HasDatabaseOpen)
+                return;
+
+            ActiveAlertCount = count;
+            HighestAlertSeverity = highest;
+        }
+
+        if (Application.Current is null || Dispatcher.UIThread.CheckAccess())
+        {
+            Apply();
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(Apply);
+        }
+    }
+
     public void Dispose()
     {
         _disposed = true;
         _quoteRotationTimer?.Dispose();
         _quoteRotationTimer = null;
+
+        lock (_alertRefreshLock)
+        {
+            _alertRefreshCts?.Cancel();
+            _alertRefreshCts?.Dispose();
+            _alertRefreshCts = null;
+        }
 
         // Unregister from WeakReferenceMessenger
         WeakReferenceMessenger.Default.UnregisterAll(this);

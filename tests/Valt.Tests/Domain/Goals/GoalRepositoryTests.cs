@@ -1,3 +1,4 @@
+using LiteDB;
 using NSubstitute;
 using Valt.Core.Common;
 using Valt.Core.Kernel.Abstractions.EventSystem;
@@ -284,6 +285,109 @@ public class GoalRepositoryTests
         // Assert
         Assert.That(goals.Any(g => g.Id == goal1.Id), Is.True);
         Assert.That(goals.Any(g => g.Id == goal2.Id), Is.True);
+    }
+
+    #endregion
+
+    #region Recurrence Persistence & Legacy Null-Safe Tests
+
+    [Test]
+    public async Task SaveAsync_Should_Persist_IsRecurring_And_RecurrenceSeriesId()
+    {
+        // Arrange
+        var goal = Goal.New(
+            new DateOnly(2025, 3, 1),
+            GoalPeriods.Monthly,
+            new StackBitcoinGoalType(BtcValue.ParseSats(2_000_000)),
+            isRecurring: true);
+
+        // Act
+        await _repository.SaveAsync(goal);
+
+        // Assert
+        var retrieved = await _repository.GetByIdAsync(goal.Id);
+        Assert.That(retrieved, Is.Not.Null);
+        Assert.That(retrieved!.IsRecurring, Is.True);
+        Assert.That(retrieved.RecurrenceSeriesId, Is.EqualTo(goal.Id));
+    }
+
+    [Test]
+    public async Task GetAllAsync_Should_Deserialize_Legacy_Goal_Without_Recurrence_Fields()
+    {
+        // Arrange
+        var legacyId = ObjectId.NewObjectId();
+        var typeJson = GoalTypeSerializer.Serialize(new StackBitcoinGoalType(BtcValue.ParseSats(500_000)));
+        var legacyDoc = new BsonDocument
+        {
+            ["_id"] = legacyId,
+            ["refDate"] = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ["period"] = (int)GoalPeriods.Monthly,
+            ["startDate"] = BsonValue.Null,
+            ["typeName"] = (int)GoalTypeNames.StackBitcoin,
+            ["typeJson"] = typeJson,
+            ["progress"] = 0m,
+            ["upToDate"] = false,
+            ["lastUpdated"] = DateTime.MinValue,
+            ["state"] = (int)GoalStates.Open,
+            ["v"] = 1
+        };
+
+        await _localDatabase.ExecuteWithLockAsync(db =>
+        {
+            db.GetCollection("goals").Insert(legacyDoc);
+        });
+
+        // Act
+        var goals = (await _repository.GetAllAsync()).ToList();
+        var legacyGoal = goals.SingleOrDefault(g => g.Id == new GoalId(legacyId.ToString()));
+
+        // Assert
+        Assert.That(legacyGoal, Is.Not.Null);
+        Assert.That(legacyGoal!.IsRecurring, Is.False);
+        Assert.That(legacyGoal.RecurrenceSeriesId, Is.Null);
+    }
+
+    [Test]
+    public async Task NonRecurring_Query_Should_Include_Legacy_Documents_Without_Recurring_Field()
+    {
+        // Arrange
+        var legacyId = ObjectId.NewObjectId();
+        var typeJson = GoalTypeSerializer.Serialize(new StackBitcoinGoalType(BtcValue.ParseSats(250_000)));
+        var legacyDoc = new BsonDocument
+        {
+            ["_id"] = legacyId,
+            ["refDate"] = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Utc),
+            ["period"] = (int)GoalPeriods.Monthly,
+            ["startDate"] = BsonValue.Null,
+            ["typeName"] = (int)GoalTypeNames.StackBitcoin,
+            ["typeJson"] = typeJson,
+            ["progress"] = 0m,
+            ["upToDate"] = false,
+            ["lastUpdated"] = DateTime.MinValue,
+            ["state"] = (int)GoalStates.Open,
+            ["v"] = 1
+        };
+
+        var recurringGoal = Goal.New(
+            new DateOnly(2024, 2, 1),
+            GoalPeriods.Monthly,
+            new StackBitcoinGoalType(BtcValue.ParseSats(300_000)),
+            isRecurring: true);
+
+        await _localDatabase.ExecuteWithLockAsync(db =>
+        {
+            db.GetCollection("goals").Insert(legacyDoc);
+        });
+        await _repository.SaveAsync(recurringGoal);
+
+        // Act
+        var nonRecurring = _localDatabase.GetGoals()
+            .Find(x => x.IsRecurring != true)
+            .ToList();
+
+        // Assert
+        Assert.That(nonRecurring.Any(x => x.Id == legacyId), Is.True);
+        Assert.That(nonRecurring.Any(x => x.Id == new ObjectId(recurringGoal.Id.ToString())), Is.False);
     }
 
     #endregion

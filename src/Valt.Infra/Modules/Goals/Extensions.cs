@@ -20,7 +20,9 @@ internal static class Extensions
             IsUpToDate = goal.IsUpToDate,
             LastUpdatedAt = goal.LastUpdatedAt,
             StateId = (int)goal.State,
-            Version = goal.Version
+            Version = goal.Version,
+            IsRecurring = goal.IsRecurring,
+            RecurrenceSeriesId = goal.RecurrenceSeriesId?.ToString()
         };
     }
 
@@ -38,6 +40,8 @@ internal static class Extensions
             entity.IsUpToDate,
             entity.LastUpdatedAt,
             (GoalStates)entity.StateId,
-            entity.Version);
+            entity.Version,
+            entity.IsRecurring,
+            string.IsNullOrEmpty(entity.RecurrenceSeriesId) ? null : new GoalId(entity.RecurrenceSeriesId));
     }
 }

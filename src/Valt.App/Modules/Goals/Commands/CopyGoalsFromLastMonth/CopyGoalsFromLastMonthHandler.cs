@@ -32,6 +32,7 @@ internal sealed class CopyGoalsFromLastMonthHandler : ICommandHandler<CopyGoalsF
 
         var previousMonthGoals = allGoals
             .Where(g => g.Period == GoalPeriods.Monthly &&
+                       !g.IsRecurring &&
                        g.RefDate.Year == previousMonthStart.Year &&
                        g.RefDate.Month == previousMonthStart.Month)
             .ToList();

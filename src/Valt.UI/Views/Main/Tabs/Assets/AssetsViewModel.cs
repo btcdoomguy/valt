@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,6 +12,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Alerts.DTOs;
 using Valt.App.Modules.Assets.Commands.DeleteAsset;
 using Valt.App.Modules.Assets.Commands.DeleteAssetGroup;
 using Valt.App.Modules.Assets.Commands.EditAssetGroup;
@@ -64,6 +66,9 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
     private readonly IFireAndForgetTaskRunner _runner = null!;
     private JobInfo? _assetPriceUpdaterJobInfo;
     private bool _isManualRefreshInProgress;
+    private string? _pendingTargetAssetId;
+
+    public event EventHandler<string>? ScrollToAssetRequested;
 
     [ObservableProperty] private AvaloniaList<AssetViewModel> _assets = new();
     [ObservableProperty] private AvaloniaList<AssetGroupContainerViewModel> _assetGroups = new();
@@ -297,6 +302,36 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         {
             LoadAssetsAsync(showLoadingIndicator: false).FireAndForgetSafeAsync(_runner, _logger);
         });
+
+        WeakReferenceMessenger.Default.Register<NavigateToAlertTargetMessage>(this, OnNavigateToAlertTarget);
+    }
+
+    private void OnNavigateToAlertTarget(object recipient, NavigateToAlertTargetMessage message)
+    {
+        if (message.Category is not (AlertCategory.BtcLoan or AlertCategory.LeveragedPosition or AlertCategory.LiquidityPool))
+            return;
+
+        if (!TrySelectAssetById(message.TargetEntityId) && (Assets.Count == 0 || IsLoading))
+        {
+            _pendingTargetAssetId = message.TargetEntityId;
+        }
+    }
+
+    private bool TrySelectAssetById(string assetId)
+    {
+        var target = Assets.FirstOrDefault(a => a.Id == assetId);
+        if (target is null)
+            return false;
+
+        if (SelectedAsset is not null && SelectedAsset != target)
+        {
+            SelectedAsset.IsSelected = false;
+        }
+
+        target.IsSelected = true;
+        SelectedAsset = target;
+        ScrollToAssetRequested?.Invoke(this, target.Id);
+        return true;
     }
 
     private void OnAddAssetRequested(object recipient, AddAssetRequested message)
@@ -379,7 +414,7 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
             // Save current selection before updating
             var currentSelectedAssetId = SelectedAsset?.Id;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            void ApplyLoadedAssets()
             {
                 Assets.Clear();
                 Assets.AddRange(viewModels);
@@ -390,13 +425,31 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
                 AvailableGroups.Clear();
                 AvailableGroups.AddRange(availableGroups);
 
-                if (!string.IsNullOrEmpty(currentSelectedAssetId))
+                if (!string.IsNullOrEmpty(_pendingTargetAssetId))
                 {
-                    SelectedAsset = Assets.FirstOrDefault(a => a.Id == currentSelectedAssetId);
+                    var pendingId = _pendingTargetAssetId;
+                    _pendingTargetAssetId = null;
+                    TrySelectAssetById(pendingId);
+                }
+                else if (!string.IsNullOrEmpty(currentSelectedAssetId))
+                {
+                    if (!TrySelectAssetById(currentSelectedAssetId))
+                    {
+                        SelectedAsset = null;
+                    }
                 }
 
                 Summary = summary;
-            });
+            }
+
+            if (Application.Current is null || Dispatcher.UIThread.CheckAccess())
+            {
+                ApplyLoadedAssets();
+            }
+            else
+            {
+                await Dispatcher.UIThread.InvokeAsync(ApplyLoadedAssets);
+            }
         }
         catch (Exception ex)
         {
@@ -977,5 +1030,6 @@ public partial class AssetsViewModel : ValtTabViewModel, IDisposable
         WeakReferenceMessenger.Default.Unregister<SettingsChangedMessage>(this);
         WeakReferenceMessenger.Default.Unregister<AddAssetRequested>(this);
         WeakReferenceMessenger.Default.Unregister<LoanStateUpdatedMessage>(this);
+        WeakReferenceMessenger.Default.Unregister<NavigateToAlertTargetMessage>(this);
     }
 }

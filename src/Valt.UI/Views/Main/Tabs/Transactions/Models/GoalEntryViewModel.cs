@@ -57,6 +57,12 @@ public partial class GoalEntryViewModel : ObservableObject, IDisposable
 
     public bool IsYearly => _goal.Period == (int)GoalPeriods.Yearly;
 
+    public bool IsRecurring => _goal.IsRecurring;
+
+    public string ToggleAutoRepeatHeader => IsRecurring
+        ? language.Goals_DisableAutoRepeat
+        : language.Goals_EnableAutoRepeat;
+
     public decimal Progress => _goal.Progress;
 
     /// <summary>
@@ -228,6 +234,8 @@ public partial class GoalEntryViewModel : ObservableObject, IDisposable
 
         // Notify that derived properties may have changed
         OnPropertyChanged(nameof(FriendlyName));
+        OnPropertyChanged(nameof(IsRecurring));
+        OnPropertyChanged(nameof(ToggleAutoRepeatHeader));
         OnPropertyChanged(nameof(Description));
         OnPropertyChanged(nameof(TargetDisplay));
         OnPropertyChanged(nameof(State));

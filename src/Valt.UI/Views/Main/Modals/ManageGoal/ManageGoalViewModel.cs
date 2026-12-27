@@ -56,6 +56,9 @@ public partial class ManageGoalViewModel : ValtModalValidatorViewModel
     [ObservableProperty]
     private bool _isEditMode;
 
+    [ObservableProperty]
+    private bool _isRecurring;
+
     public bool ShowMonthSelector => SelectedPeriod == GoalPeriods.Monthly.ToString();
 
     public bool ShowStartDateSelector => SelectedPeriod == GoalPeriods.Yearly.ToString();
@@ -179,6 +182,7 @@ public partial class ManageGoalViewModel : ValtModalValidatorViewModel
             SelectedMonth = goal.RefDate.Month.ToString();
             SelectedStartDate = goal.StartDate.HasValue ? goal.StartDate.Value.ToDateTime(TimeOnly.MinValue) : new DateTime(goal.RefDate.Year, 1, 1);
             SelectedGoalType = ((GoalTypeNames)goal.GoalType.TypeId).ToString();
+            IsRecurring = goal.IsRecurring;
 
             CurrentGoalTypeEditor?.LoadFromDTO(goal.GoalType);
         }
@@ -206,7 +210,8 @@ public partial class ManageGoalViewModel : ValtModalValidatorViewModel
                     RefDate = refDate,
                     Period = (int)period,
                     StartDate = startDate,
-                    GoalType = goalTypeDto
+                    GoalType = goalTypeDto,
+                    IsRecurring = IsRecurring
                 });
 
                 if (result.IsSuccess)
@@ -226,7 +231,8 @@ public partial class ManageGoalViewModel : ValtModalValidatorViewModel
                     RefDate = refDate,
                     Period = (int)period,
                     StartDate = startDate,
-                    GoalType = goalTypeDto
+                    GoalType = goalTypeDto,
+                    IsRecurring = IsRecurring
                 });
 
                 if (result.IsSuccess)

@@ -1,8 +1,11 @@
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Valt.UI.Base;
 using Valt.UI.Views.Main.Tabs.Assets.Models;
 
@@ -10,6 +13,8 @@ namespace Valt.UI.Views.Main.Tabs.Assets;
 
 public partial class AssetsView : ValtBaseUserControl
 {
+    private AssetsViewModel? _subscribedViewModel;
+
     public AssetsView()
     {
         InitializeComponent();
@@ -23,7 +28,19 @@ public partial class AssetsView : ValtBaseUserControl
 
         if (DataContext is AssetsViewModel vm)
         {
+            if (_subscribedViewModel != vm)
+            {
+                if (_subscribedViewModel is not null)
+                    _subscribedViewModel.ScrollToAssetRequested -= OnScrollToAssetRequested;
+                _subscribedViewModel = vm;
+                _subscribedViewModel.ScrollToAssetRequested += OnScrollToAssetRequested;
+            }
             vm.Initialize();
+
+            if (vm.SelectedAsset is not null)
+            {
+                OnScrollToAssetRequested(vm, vm.SelectedAsset.Id);
+            }
         }
     }
 
@@ -31,7 +48,25 @@ public partial class AssetsView : ValtBaseUserControl
     {
         base.OnUnloaded(e);
 
+        if (_subscribedViewModel is not null)
+        {
+            _subscribedViewModel.ScrollToAssetRequested -= OnScrollToAssetRequested;
+            _subscribedViewModel = null;
+        }
+
         AssetsItemsControl.RemoveHandler(KeyDownEvent, AssetsItemsControl_KeyDownHandler);
+    }
+
+    private void OnScrollToAssetRequested(object? sender, string assetId)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            var card = AssetsItemsControl
+                .GetVisualDescendants()
+                .OfType<Border>()
+                .FirstOrDefault(b => b.DataContext is AssetViewModel a && a.Id == assetId);
+            card?.BringIntoView();
+        });
     }
 
     private void AssetsItemsControl_KeyDownHandler(object? sender, KeyEventArgs e)

@@ -186,7 +186,7 @@ public partial class TransactionsViewModel : ValtTabViewModel, IDisposable
 
     private void SecureModeStateOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        Dispatcher.UIThread.Post(() =>
+        void ApplySecureMode()
         {
             OnPropertyChanged(nameof(DisplayWealthInSats));
             OnPropertyChanged(nameof(DisplayWealthInFiat));
@@ -200,15 +200,24 @@ public partial class TransactionsViewModel : ValtTabViewModel, IDisposable
                 account.SecureModeEnabled = _secureModeState.IsEnabled;
             }
 
-            // Update accounts in the flat list
+            // Update accounts and group headers in the flat list
             foreach (var item in AccountListItems)
             {
                 if (item is AccountViewModel account)
                 {
                     account.SecureModeEnabled = _secureModeState.IsEnabled;
                 }
+                else if (item is AccountGroupHeaderViewModel groupHeader)
+                {
+                    groupHeader.SecureModeEnabled = _secureModeState.IsEnabled;
+                }
             }
-        });
+        }
+
+        if (Avalonia.Application.Current is null || Dispatcher.UIThread.CheckAccess())
+            ApplySecureMode();
+        else
+            Dispatcher.UIThread.Post(ApplySecureMode);
     }
 
     public string DisplayWealthInSats => _secureModeState.IsEnabled ? "---" : CurrencyDisplay.FormatSatsAsBitcoin(_animatedWealthInSats);

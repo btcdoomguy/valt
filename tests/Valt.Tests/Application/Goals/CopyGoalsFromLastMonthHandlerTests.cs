@@ -170,4 +170,37 @@ public class CopyGoalsFromLastMonthHandlerTests : DatabaseTest
         await _notificationPublisher.DidNotReceive()
             .PublishAsync(Arg.Any<GoalProgressUpdateRequested>());
     }
+
+    [Test]
+    public async Task HandleAsync_ExcludesRecurringGoals()
+    {
+        var recurringGoal = GoalBuilder.AStackBitcoinGoal(1_000_000)
+            .WithRefDate(new DateOnly(2024, 1, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .WithIsRecurring(true)
+            .Build();
+        var nonRecurringGoal = GoalBuilder.ASpendingLimitGoal(500m)
+            .WithRefDate(new DateOnly(2024, 1, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .WithIsRecurring(false)
+            .Build();
+        await _goalRepository.SaveAsync(recurringGoal);
+        await _goalRepository.SaveAsync(nonRecurringGoal);
+
+        var command = new CopyGoalsFromLastMonthCommand
+        {
+            CurrentDate = new DateOnly(2024, 2, 10)
+        };
+
+        var result = await _handler.HandleAsync(command);
+
+        Assert.That(result.IsSuccess, Is.True);
+        Assert.That(result.Value!.CopiedCount, Is.EqualTo(1));
+
+        var allGoals = await _goalRepository.GetAllAsync();
+        var februaryGoals = allGoals.Where(g => g.RefDate.Year == 2024 && g.RefDate.Month == 2).ToList();
+
+        Assert.That(februaryGoals, Has.Count.EqualTo(1));
+        Assert.That(februaryGoals[0].GoalType, Is.InstanceOf<SpendingLimitGoalType>());
+    }
 }

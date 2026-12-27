@@ -389,4 +389,112 @@ public class GoalTests
     }
 
     #endregion
+
+    #region Recurrence Tests
+
+    [Test]
+    public void Should_Set_IsRecurring_And_RecurrenceSeriesId_When_Created_As_Recurring()
+    {
+        // Arrange
+        var refDate = new DateOnly(2024, 1, 1);
+        var goalType = new StackBitcoinGoalType(BtcValue.ParseSats(1_000_000));
+
+        // Act
+        var goal = Goal.New(refDate, GoalPeriods.Monthly, goalType, isRecurring: true);
+
+        // Assert
+        Assert.That(goal.IsRecurring, Is.True);
+        Assert.That(goal.RecurrenceSeriesId, Is.EqualTo(goal.Id));
+    }
+
+    [Test]
+    public void Should_Set_Recurring_Assign_SeriesId_And_Emit_Event_When_Toggled()
+    {
+        // Arrange
+        var goal = GoalBuilder.AGoal().Build();
+        var eventsBefore = goal.Events.Count;
+
+        // Act
+        goal.SetRecurring(true);
+
+        // Assert
+        Assert.That(goal.IsRecurring, Is.True);
+        Assert.That(goal.RecurrenceSeriesId, Is.EqualTo(goal.Id));
+        Assert.That(goal.Events.Count, Is.EqualTo(eventsBefore + 1));
+
+        // Act again with same value (no-op)
+        goal.SetRecurring(true);
+
+        // Assert
+        Assert.That(goal.Events.Count, Is.EqualTo(eventsBefore + 1));
+    }
+
+    [Test]
+    public void Should_Clone_Goal_For_Next_Period_With_Reset_Progress_And_Same_SeriesId()
+    {
+        // Arrange
+        var seriesId = new GoalId();
+        var sourceType = new StackBitcoinGoalType(1_000_000L, 750_000L);
+        var source = GoalBuilder.AGoal()
+            .WithRefDate(new DateOnly(2024, 1, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .WithGoalType(sourceType)
+            .WithProgress(75m)
+            .WithIsUpToDate(true)
+            .WithState(GoalStates.Completed)
+            .WithIsRecurring(true)
+            .WithRecurrenceSeriesId(seriesId)
+            .Build();
+
+        var nextRefDate = new DateOnly(2024, 2, 1);
+
+        // Act
+        var cloned = source.CloneForPeriod(nextRefDate);
+
+        // Assert
+        Assert.That(cloned.Id, Is.Not.EqualTo(source.Id));
+        Assert.That(cloned.RefDate, Is.EqualTo(nextRefDate));
+        Assert.That(cloned.Period, Is.EqualTo(GoalPeriods.Monthly));
+        Assert.That(cloned.State, Is.EqualTo(GoalStates.Open));
+        Assert.That(cloned.Progress, Is.EqualTo(0m));
+        Assert.That(cloned.IsUpToDate, Is.False);
+        Assert.That(((StackBitcoinGoalType)cloned.GoalType).CalculatedSats, Is.EqualTo(0L));
+        Assert.That(((StackBitcoinGoalType)cloned.GoalType).TargetSats, Is.EqualTo(1_000_000L));
+        Assert.That(cloned.IsRecurring, Is.True);
+        Assert.That(cloned.RecurrenceSeriesId, Is.EqualTo(seriesId));
+    }
+
+    [Test]
+    public void Should_Clamp_Feb29_StartDate_To_Feb28_When_Cloning_Yearly_Goal_To_NonLeap_Year()
+    {
+        // Arrange
+        var source = GoalBuilder.AYearlyGoal()
+            .WithRefDate(new DateOnly(2024, 1, 1))
+            .WithStartDate(new DateOnly(2024, 2, 29))
+            .WithIsRecurring(true)
+            .Build();
+
+        // Act
+        var cloned = source.CloneForPeriod(new DateOnly(2025, 1, 1));
+
+        // Assert
+        Assert.That(cloned.StartDate, Is.EqualTo(new DateOnly(2025, 2, 28)));
+        Assert.That(cloned.RecurrenceSeriesId, Is.EqualTo(source.Id));
+    }
+
+    [Test]
+    public void Should_Reset_Calculated_Via_IGoalType_ResetCalculated()
+    {
+        // Arrange
+        IGoalType goalType = new StackBitcoinGoalType(1_000_000L, 500_000L);
+
+        // Act
+        var reset = goalType.ResetCalculated();
+
+        // Assert
+        Assert.That(((StackBitcoinGoalType)reset).CalculatedSats, Is.EqualTo(0L));
+        Assert.That(((StackBitcoinGoalType)reset).TargetSats, Is.EqualTo(1_000_000L));
+    }
+
+    #endregion
 }

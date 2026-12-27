@@ -1474,7 +1474,7 @@
         <value>Exportar a CSV</value>
     </data>
     <data name="AvgPrice.AddOperation" xml:space="preserve">
-        <value>+ Agregar operación</value>
+        <value>Agregar operación</value>
     </data>
     <data name="AvgPrice.Menu.Edit" xml:space="preserve">
         <value>Editar</value>
@@ -2059,6 +2059,18 @@
     </data>
     <data name="Goals_YearlyIndicator" xml:space="preserve">
         <value>(anual)</value>
+    </data>
+    <data name="ManageGoal_AutoRepeat" xml:space="preserve">
+        <value>Repetir automáticamente en el próximo período</value>
+    </data>
+    <data name="Goals_RecurringTooltip" xml:space="preserve">
+        <value>Se repite automáticamente cada período</value>
+    </data>
+    <data name="Goals_EnableAutoRepeat" xml:space="preserve">
+        <value>Activar repetición automática</value>
+    </data>
+    <data name="Goals_DisableAutoRepeat" xml:space="preserve">
+        <value>Desactivar repetición automática</value>
     </data>
     <!-- Goal Summary Modal -->
     <data name="Goals_ViewSummary" xml:space="preserve">
@@ -3460,5 +3472,212 @@
     </data>
     <data name="Assets_Updating" xml:space="preserve">
         <value>Actualizando...</value>
+    </data>
+    <data name="Main_Alerts_Tooltip_Empty" xml:space="preserve">
+        <value>Alertas — Sin alertas activos</value>
+    </data>
+    <data name="Main_Alerts_Tooltip_Count" xml:space="preserve">
+        <value>Alertas ({0} activos)</value>
+    </data>
+    <data name="Alerts_Title" xml:space="preserve">
+        <value>Centro de Alertas</value>
+    </data>
+    <data name="Alerts_ShowSnoozedDismissed" xml:space="preserve">
+        <value>Mostrar pospuestos y descartados</value>
+    </data>
+    <data name="Alerts_ResetDismissed" xml:space="preserve">
+        <value>Restablecer alertas descartados</value>
+    </data>
+    <data name="Alerts_GoToItem" xml:space="preserve">
+        <value>Ir al elemento</value>
+    </data>
+    <data name="Alerts_Snooze24h" xml:space="preserve">
+        <value>Posponer 24h</value>
+    </data>
+    <data name="Alerts_Snooze7d" xml:space="preserve">
+        <value>Posponer 7d</value>
+    </data>
+    <data name="Alerts_Dismiss" xml:space="preserve">
+        <value>Descartar alerta</value>
+    </data>
+    <data name="Alerts_SnoozedUntil" xml:space="preserve">
+        <value>Pospuesto hasta {0}</value>
+    </data>
+    <data name="Alerts_DismissedBadge" xml:space="preserve">
+        <value>Descartado</value>
+    </data>
+    <data name="Alerts_Severity_Critical" xml:space="preserve">
+        <value>CRÍTICO</value>
+    </data>
+    <data name="Alerts_Severity_Warning" xml:space="preserve">
+        <value>ADVERTENCIA</value>
+    </data>
+    <data name="Alerts_Severity_Info" xml:space="preserve">
+        <value>INFO</value>
+    </data>
+    <data name="Alerts_Category_BtcLoan" xml:space="preserve">
+        <value>Préstamo BTC</value>
+    </data>
+    <data name="Alerts_Category_LeveragedPosition" xml:space="preserve">
+        <value>Apalancamiento</value>
+    </data>
+    <data name="Alerts_Category_LiquidityPool" xml:space="preserve">
+        <value>Pool de Liquidez</value>
+    </data>
+    <data name="Alerts_Category_FixedExpense" xml:space="preserve">
+        <value>Gasto Fijo</value>
+    </data>
+    <data name="Alerts_Category_DecreasingGoal" xml:space="preserve">
+        <value>Meta</value>
+    </data>
+    <data name="Alerts_Empty_Title" xml:space="preserve">
+        <value>Todo despejado</value>
+    </data>
+    <data name="Alerts_Empty_Message" xml:space="preserve">
+        <value>Todo despejado — sin alertas activos.</value>
+    </data>
+    <data name="Alerts_Close" xml:space="preserve">
+        <value>Cerrar</value>
+    </data>
+    <data name="Settings_Tab_Alerts" xml:space="preserve">
+        <value>Alertas</value>
+    </data>
+    <data name="Settings_Alerts_EnableLoans" xml:space="preserve">
+        <value>Alertas de préstamos respaldados en BTC</value>
+    </data>
+    <data name="Settings_Alerts_EnableLeverage" xml:space="preserve">
+        <value>Alertas de posiciones apalancadas</value>
+    </data>
+    <data name="Settings_Alerts_EnableLiquidityPools" xml:space="preserve">
+        <value>Alertas de rango en pools de liquidez</value>
+    </data>
+    <data name="Settings_Alerts_EnableFixedExpenses" xml:space="preserve">
+        <value>Alertas de gastos fijos vencidos y por vencer</value>
+    </data>
+    <data name="Settings_Alerts_EnableGoals" xml:space="preserve">
+        <value>Alertas de metas de reducción</value>
+    </data>
+    <data name="Settings_Alerts_LoanRepaymentLeadDays" xml:space="preserve">
+        <value>Días de anticipación para vencimiento de préstamo</value>
+    </data>
+    <data name="Settings_Alerts_DecreasingGoalWarningPercent" xml:space="preserve">
+        <value>Umbral de aviso para meta de reducción (%)</value>
+    </data>
+    <data name="Alerts_GoalName_SpendingLimit" xml:space="preserve">
+        <value>Límite de Gastos</value>
+    </data>
+    <data name="Alerts_GoalName_ReduceCategory" xml:space="preserve">
+        <value>Reducir {0}</value>
+    </data>
+    <data name="Alerts_GoalName_BitcoinHodl" xml:space="preserve">
+        <value>Bitcoin HODL</value>
+    </data>
+    <data name="Alerts_GoalName_Default" xml:space="preserve">
+        <value>Meta de Reducción</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvDanger_Title" xml:space="preserve">
+        <value>{0} LTV en Peligro</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvDanger_MsgWithLtv" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en {1:F1}% (Peligro)</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvDanger_MsgNoLtv" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en zona de Peligro</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvDanger_Safe" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en zona de Peligro</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvWarning_Title" xml:space="preserve">
+        <value>{0} LTV en Alerta</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvWarning_MsgWithLtv" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en {1:F1}% (Alerta)</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvWarning_MsgNoLtv" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en zona de Alerta</value>
+    </data>
+    <data name="Alerts_Kind_LoanLtvWarning_Safe" xml:space="preserve">
+        <value>El LTV del préstamo BTC '{0}' está en zona de Alerta</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentOverdue_Title" xml:space="preserve">
+        <value>{0} Pago Vencido</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentOverdue_Msg" xml:space="preserve">
+        <value>El pago del préstamo BTC '{0}' venció el {1}</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentOverdue_Safe" xml:space="preserve">
+        <value>El pago del préstamo BTC '{0}' está vencido</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentDueSoon_Title" xml:space="preserve">
+        <value>{0} Pago Próximo</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentDueSoon_Msg" xml:space="preserve">
+        <value>El pago del préstamo BTC '{0}' vence en {1} día(s)</value>
+    </data>
+    <data name="Alerts_Kind_LoanRepaymentDueSoon_Safe" xml:space="preserve">
+        <value>El pago del préstamo BTC '{0}' vence pronto</value>
+    </data>
+    <data name="Alerts_Kind_LeverageAtRisk_Title" xml:space="preserve">
+        <value>{0} Riesgo de Liquidación</value>
+    </data>
+    <data name="Alerts_Kind_LeverageAtRisk_MsgWithDist" xml:space="preserve">
+        <value>La posición apalancada '{0}' está en riesgo ({1:F1}% para liquidación)</value>
+    </data>
+    <data name="Alerts_Kind_LeverageAtRisk_MsgNoDist" xml:space="preserve">
+        <value>La posición apalancada '{0}' está en riesgo de liquidación</value>
+    </data>
+    <data name="Alerts_Kind_LeverageAtRisk_Safe" xml:space="preserve">
+        <value>La posición apalancada '{0}' está en riesgo de liquidación</value>
+    </data>
+    <data name="Alerts_Kind_LpBelowRange_Title" xml:space="preserve">
+        <value>{0} Por Debajo del Rango</value>
+    </data>
+    <data name="Alerts_Kind_LpBelowRange_Msg" xml:space="preserve">
+        <value>El pool de liquidez '{0}' está por debajo del rango</value>
+    </data>
+    <data name="Alerts_Kind_LpAboveRange_Title" xml:space="preserve">
+        <value>{0} Por Encima del Rango</value>
+    </data>
+    <data name="Alerts_Kind_LpAboveRange_Msg" xml:space="preserve">
+        <value>El pool de liquidez '{0}' está por encima del rango</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseOverdue_Title" xml:space="preserve">
+        <value>{0} Vencido</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseOverdue_Msg" xml:space="preserve">
+        <value>El gasto fijo '{0}' venció el {1}</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseOverdue_Safe" xml:space="preserve">
+        <value>El gasto fijo '{0}' está vencido</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseDueToday_Title" xml:space="preserve">
+        <value>{0} Vence Hoy</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseDueToday_MsgWithAmount" xml:space="preserve">
+        <value>El gasto fijo '{0}' vence hoy ({1} {2:N2})</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseDueToday_MsgNoAmount" xml:space="preserve">
+        <value>El gasto fijo '{0}' vence hoy</value>
+    </data>
+    <data name="Alerts_Kind_FixedExpenseDueToday_Safe" xml:space="preserve">
+        <value>El gasto fijo '{0}' vence hoy</value>
+    </data>
+    <data name="Alerts_Kind_GoalFailed_Title" xml:space="preserve">
+        <value>{0} Fallida</value>
+    </data>
+    <data name="Alerts_Kind_GoalFailed_Msg" xml:space="preserve">
+        <value>La meta '{0}' ha superado su límite ({1:F0}%)</value>
+    </data>
+    <data name="Alerts_Kind_GoalFailed_Safe" xml:space="preserve">
+        <value>La meta '{0}' ha fallado</value>
+    </data>
+    <data name="Alerts_Kind_GoalApproaching_Title" xml:space="preserve">
+        <value>{0} Cerca del Límite</value>
+    </data>
+    <data name="Alerts_Kind_GoalApproaching_Msg" xml:space="preserve">
+        <value>La meta '{0}' está al {1:F0}% de su límite</value>
+    </data>
+    <data name="Alerts_Kind_GoalApproaching_Safe" xml:space="preserve">
+        <value>La meta '{0}' se acerca a su límite</value>
     </data>
 </root>
