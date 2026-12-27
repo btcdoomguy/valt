@@ -114,7 +114,10 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                         : $"BTC Loan '{asset.Name}' LTV is in Danger zone",
                     SafeModeMessage = $"BTC Loan '{asset.Name}' LTV is in Danger zone",
                     TargetTab = "Assets",
-                    TargetEntityId = asset.Id
+                    TargetEntityId = asset.Id,
+                    Kind = AlertKind.LoanLtvDanger,
+                    SubjectName = asset.Name,
+                    MetricValue = asset.CurrentLtv
                 });
             }
             else if (asset.LoanHealthStatusId == (int)LoanHealthStatus.Warning)
@@ -131,7 +134,10 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                         : $"BTC Loan '{asset.Name}' LTV is in Warning zone",
                     SafeModeMessage = $"BTC Loan '{asset.Name}' LTV is in Warning zone",
                     TargetTab = "Assets",
-                    TargetEntityId = asset.Id
+                    TargetEntityId = asset.Id,
+                    Kind = AlertKind.LoanLtvWarning,
+                    SubjectName = asset.Name,
+                    MetricValue = asset.CurrentLtv
                 });
             }
 
@@ -156,7 +162,11 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                             ? $"BTC Loan '{asset.Name}' repayment is overdue"
                             : $"BTC Loan '{asset.Name}' repayment is due soon",
                         TargetTab = "Assets",
-                        TargetEntityId = asset.Id
+                        TargetEntityId = asset.Id,
+                        Kind = isOverdue ? AlertKind.LoanRepaymentOverdue : AlertKind.LoanRepaymentDueSoon,
+                        SubjectName = asset.Name,
+                        ReferenceDate = asset.RepaymentDate,
+                        DaysCount = clampedDays
                     });
                 }
             }
@@ -184,7 +194,10 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     : $"Leveraged position '{asset.Name}' is at risk of liquidation",
                 SafeModeMessage = $"Leveraged position '{asset.Name}' is at risk of liquidation",
                 TargetTab = "Assets",
-                TargetEntityId = asset.Id
+                TargetEntityId = asset.Id,
+                Kind = AlertKind.LeveragedPositionAtRisk,
+                SubjectName = asset.Name,
+                MetricValue = asset.DistanceToLiquidation
             });
         }
     }
@@ -210,7 +223,9 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     Message = $"Liquidity pool '{asset.Name}' is below range",
                     SafeModeMessage = $"Liquidity pool '{asset.Name}' is below range",
                     TargetTab = "Assets",
-                    TargetEntityId = asset.Id
+                    TargetEntityId = asset.Id,
+                    Kind = AlertKind.LiquidityPoolBelowRange,
+                    SubjectName = asset.Name
                 });
             }
             else if (asset.RangeStatusId == (int)LiquidityPoolRangeStatus.AboveRange)
@@ -225,7 +240,9 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     Message = $"Liquidity pool '{asset.Name}' is above range",
                     SafeModeMessage = $"Liquidity pool '{asset.Name}' is above range",
                     TargetTab = "Assets",
-                    TargetEntityId = asset.Id
+                    TargetEntityId = asset.Id,
+                    Kind = AlertKind.LiquidityPoolAboveRange,
+                    SubjectName = asset.Name
                 });
             }
         }
@@ -256,7 +273,10 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     Message = $"Fixed expense '{entry.Name}' was due on {entry.ReferenceDate:yyyy-MM-dd}",
                     SafeModeMessage = $"Fixed expense '{entry.Name}' is overdue",
                     TargetTab = "Transactions",
-                    TargetEntityId = entry.Id
+                    TargetEntityId = entry.Id,
+                    Kind = AlertKind.FixedExpenseOverdue,
+                    SubjectName = entry.Name,
+                    ReferenceDate = entry.ReferenceDate
                 });
             }
             else if (entry.ReferenceDate == today)
@@ -273,7 +293,12 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                         : $"Fixed expense '{entry.Name}' is due today",
                     SafeModeMessage = $"Fixed expense '{entry.Name}' is due today",
                     TargetTab = "Transactions",
-                    TargetEntityId = entry.Id
+                    TargetEntityId = entry.Id,
+                    Kind = AlertKind.FixedExpenseDueToday,
+                    SubjectName = entry.Name,
+                    ReferenceDate = entry.ReferenceDate,
+                    MetricValue = entry.MinimumAmount,
+                    CurrencyCode = entry.Currency
                 });
             }
         }
@@ -288,12 +313,12 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
             if (goal.GoalType.ProgressionMode != (int)ProgressionMode.DecreasingSuccess)
                 continue;
 
-            var goalName = goal.GoalType switch
+            var (goalName, goalKind, categoryName) = goal.GoalType switch
             {
-                SpendingLimitGoalTypeOutputDTO => "Spending Limit",
-                ReduceExpenseCategoryGoalTypeOutputDTO r => $"Reduce {r.CategoryName}",
-                BitcoinHodlGoalTypeOutputDTO => "Bitcoin HODL",
-                _ => "Decreasing Goal"
+                SpendingLimitGoalTypeOutputDTO => ("Spending Limit", AlertGoalKind.SpendingLimit, (string?)null),
+                ReduceExpenseCategoryGoalTypeOutputDTO r => ($"Reduce {r.CategoryName}", AlertGoalKind.ReduceExpenseCategory, r.CategoryName),
+                BitcoinHodlGoalTypeOutputDTO => ("Bitcoin HODL", AlertGoalKind.BitcoinHodl, (string?)null),
+                _ => ("Decreasing Goal", AlertGoalKind.Other, (string?)null)
             };
 
             if (goal.State == (int)GoalStates.Failed)
@@ -308,7 +333,11 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     Message = $"Goal '{goalName}' has exceeded its limit ({goal.Progress:F0}%)",
                     SafeModeMessage = $"Goal '{goalName}' has failed",
                     TargetTab = "Transactions",
-                    TargetEntityId = goal.Id
+                    TargetEntityId = goal.Id,
+                    Kind = AlertKind.DecreasingGoalFailed,
+                    GoalKind = goalKind,
+                    SubjectName = categoryName,
+                    MetricValue = goal.Progress
                 });
             }
             else if (goal.State == (int)GoalStates.Open && goal.Progress >= _settings.DecreasingGoalWarningPercent)
@@ -323,7 +352,11 @@ internal sealed class GetActiveAlertsHandler : IQueryHandler<GetActiveAlertsQuer
                     Message = $"Goal '{goalName}' is at {goal.Progress:F0}% of its limit",
                     SafeModeMessage = $"Goal '{goalName}' is approaching its limit",
                     TargetTab = "Transactions",
-                    TargetEntityId = goal.Id
+                    TargetEntityId = goal.Id,
+                    Kind = AlertKind.DecreasingGoalApproachingLimit,
+                    GoalKind = goalKind,
+                    SubjectName = categoryName,
+                    MetricValue = goal.Progress
                 });
             }
         }

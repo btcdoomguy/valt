@@ -6740,256 +6740,586 @@ namespace Valt.UI.Lang {
                 return ResourceManager.GetString("BitcoinQuote_19", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Liquidity Pool.
-        /// </summary>
+        
         public static string Assets_Type_LiquidityPool {
             get {
                 return ResourceManager.GetString("Assets_Type_LiquidityPool", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to In Range.
-        /// </summary>
+        
         public static string Assets_LP_InRange {
             get {
                 return ResourceManager.GetString("Assets_LP_InRange", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Below Range.
-        /// </summary>
+        
         public static string Assets_LP_BelowRange {
             get {
                 return ResourceManager.GetString("Assets_LP_BelowRange", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Above Range.
-        /// </summary>
+        
         public static string Assets_LP_AboveRange {
             get {
                 return ResourceManager.GetString("Assets_LP_AboveRange", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Closed.
-        /// </summary>
+        
         public static string Assets_LP_Closed {
             get {
                 return ResourceManager.GetString("Assets_LP_Closed", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Protocol.
-        /// </summary>
+        
         public static string Assets_LP_Protocol {
             get {
                 return ResourceManager.GetString("Assets_LP_Protocol", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Network.
-        /// </summary>
+        
         public static string Assets_LP_Network {
             get {
                 return ResourceManager.GetString("Assets_LP_Network", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Position NFT ID.
-        /// </summary>
+        
         public static string Assets_LP_PositionId {
             get {
                 return ResourceManager.GetString("Assets_LP_PositionId", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Fetch Position.
-        /// </summary>
+        
         public static string Assets_LP_FetchPosition {
             get {
                 return ResourceManager.GetString("Assets_LP_FetchPosition", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Fetching....
-        /// </summary>
+        
         public static string Assets_LP_Fetching {
             get {
                 return ResourceManager.GetString("Assets_LP_Fetching", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Range.
-        /// </summary>
+        
         public static string Assets_LP_Range {
             get {
                 return ResourceManager.GetString("Assets_LP_Range", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Pool Price.
-        /// </summary>
+        
         public static string Assets_LP_CurrentPrice {
             get {
                 return ResourceManager.GetString("Assets_LP_CurrentPrice", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Position Value.
-        /// </summary>
+        
         public static string Assets_LP_PositionValue {
             get {
                 return ResourceManager.GetString("Assets_LP_PositionValue", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Uncollected Fees.
-        /// </summary>
+        
         public static string Assets_LP_UncollectedFees {
             get {
                 return ResourceManager.GetString("Assets_LP_UncollectedFees", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Include uncollected fees in Net Worth.
-        /// </summary>
+        
         public static string Assets_LP_IncludeFeesInNetWorth {
             get {
                 return ResourceManager.GetString("Assets_LP_IncludeFeesInNetWorth", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Optional Analytics & RPC.
-        /// </summary>
+        
         public static string Assets_LP_OptionalAnalytics {
             get {
                 return ResourceManager.GetString("Assets_LP_OptionalAnalytics", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Initial Deposit (USD).
-        /// </summary>
+        
         public static string Assets_LP_InitialDeposit {
             get {
                 return ResourceManager.GetString("Assets_LP_InitialDeposit", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Initial Token 0 Amount.
-        /// </summary>
+        
         public static string Assets_LP_InitialToken0 {
             get {
                 return ResourceManager.GetString("Assets_LP_InitialToken0", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Initial Token 1 Amount.
-        /// </summary>
+        
         public static string Assets_LP_InitialToken1 {
             get {
                 return ResourceManager.GetString("Assets_LP_InitialToken1", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Opened Date.
-        /// </summary>
+        
         public static string Assets_LP_OpenedDate {
             get {
                 return ResourceManager.GetString("Assets_LP_OpenedDate", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Realized / Claimed Fees (USD).
-        /// </summary>
+        
         public static string Assets_LP_RealizedFees {
             get {
                 return ResourceManager.GetString("Assets_LP_RealizedFees", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Custom RPC URL (optional).
-        /// </summary>
+        
         public static string Assets_LP_CustomRpcUrl {
             get {
                 return ResourceManager.GetString("Assets_LP_CustomRpcUrl", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to HODL Value.
-        /// </summary>
+        
         public static string Assets_LP_HodlValue {
             get {
                 return ResourceManager.GetString("Assets_LP_HodlValue", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Impermanent Loss.
-        /// </summary>
+        
         public static string Assets_LP_ImpermanentLoss {
             get {
                 return ResourceManager.GetString("Assets_LP_ImpermanentLoss", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Est. Fee APR.
-        /// </summary>
+        
         public static string Assets_LP_EstimatedApr {
             get {
                 return ResourceManager.GetString("Assets_LP_EstimatedApr", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Refresh Pool Data.
-        /// </summary>
+        
         public static string Assets_LP_RefreshPoolData {
             get {
                 return ResourceManager.GetString("Assets_LP_RefreshPoolData", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Could not fetch pool position. Verify network, protocol, and NFT ID..
-        /// </summary>
+        
         public static string Assets_LP_FetchError {
             get {
                 return ResourceManager.GetString("Assets_LP_FetchError", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Updating....
-        /// </summary>
+        
         public static string Assets_Updating {
             get {
                 return ResourceManager.GetString("Assets_Updating", resourceCulture);
+            }
+        }
+        
+        public static string Main_Alerts_Tooltip_Empty {
+            get {
+                return ResourceManager.GetString("Main_Alerts_Tooltip_Empty", resourceCulture);
+            }
+        }
+        
+        public static string Main_Alerts_Tooltip_Count {
+            get {
+                return ResourceManager.GetString("Main_Alerts_Tooltip_Count", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_ShowSnoozedDismissed {
+            get {
+                return ResourceManager.GetString("Alerts_ShowSnoozedDismissed", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_ResetDismissed {
+            get {
+                return ResourceManager.GetString("Alerts_ResetDismissed", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_GoToItem {
+            get {
+                return ResourceManager.GetString("Alerts_GoToItem", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Snooze24h {
+            get {
+                return ResourceManager.GetString("Alerts_Snooze24h", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Snooze7d {
+            get {
+                return ResourceManager.GetString("Alerts_Snooze7d", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Dismiss {
+            get {
+                return ResourceManager.GetString("Alerts_Dismiss", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_SnoozedUntil {
+            get {
+                return ResourceManager.GetString("Alerts_SnoozedUntil", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_DismissedBadge {
+            get {
+                return ResourceManager.GetString("Alerts_DismissedBadge", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Severity_Critical {
+            get {
+                return ResourceManager.GetString("Alerts_Severity_Critical", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Severity_Warning {
+            get {
+                return ResourceManager.GetString("Alerts_Severity_Warning", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Severity_Info {
+            get {
+                return ResourceManager.GetString("Alerts_Severity_Info", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Category_BtcLoan {
+            get {
+                return ResourceManager.GetString("Alerts_Category_BtcLoan", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Category_LeveragedPosition {
+            get {
+                return ResourceManager.GetString("Alerts_Category_LeveragedPosition", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Category_LiquidityPool {
+            get {
+                return ResourceManager.GetString("Alerts_Category_LiquidityPool", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Category_FixedExpense {
+            get {
+                return ResourceManager.GetString("Alerts_Category_FixedExpense", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Category_DecreasingGoal {
+            get {
+                return ResourceManager.GetString("Alerts_Category_DecreasingGoal", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Empty_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Empty_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Empty_Message {
+            get {
+                return ResourceManager.GetString("Alerts_Empty_Message", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Close {
+            get {
+                return ResourceManager.GetString("Alerts_Close", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Tab_Alerts {
+            get {
+                return ResourceManager.GetString("Settings_Tab_Alerts", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_EnableLoans {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_EnableLoans", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_EnableLeverage {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_EnableLeverage", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_EnableLiquidityPools {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_EnableLiquidityPools", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_EnableFixedExpenses {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_EnableFixedExpenses", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_EnableGoals {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_EnableGoals", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_LoanRepaymentLeadDays {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_LoanRepaymentLeadDays", resourceCulture);
+            }
+        }
+        
+        public static string Settings_Alerts_DecreasingGoalWarningPercent {
+            get {
+                return ResourceManager.GetString("Settings_Alerts_DecreasingGoalWarningPercent", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_GoalName_SpendingLimit {
+            get {
+                return ResourceManager.GetString("Alerts_GoalName_SpendingLimit", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_GoalName_ReduceCategory {
+            get {
+                return ResourceManager.GetString("Alerts_GoalName_ReduceCategory", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_GoalName_BitcoinHodl {
+            get {
+                return ResourceManager.GetString("Alerts_GoalName_BitcoinHodl", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_GoalName_Default {
+            get {
+                return ResourceManager.GetString("Alerts_GoalName_Default", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvDanger_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvDanger_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvDanger_MsgWithLtv {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvDanger_MsgWithLtv", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvDanger_MsgNoLtv {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvDanger_MsgNoLtv", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvDanger_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvDanger_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvWarning_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvWarning_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvWarning_MsgWithLtv {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvWarning_MsgWithLtv", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvWarning_MsgNoLtv {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvWarning_MsgNoLtv", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanLtvWarning_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanLtvWarning_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentOverdue_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentOverdue_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentOverdue_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentOverdue_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentOverdue_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentOverdue_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentDueSoon_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentDueSoon_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentDueSoon_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentDueSoon_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LoanRepaymentDueSoon_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LoanRepaymentDueSoon_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LeverageAtRisk_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LeverageAtRisk_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LeverageAtRisk_MsgWithDist {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LeverageAtRisk_MsgWithDist", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LeverageAtRisk_MsgNoDist {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LeverageAtRisk_MsgNoDist", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LeverageAtRisk_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LeverageAtRisk_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LpBelowRange_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LpBelowRange_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LpBelowRange_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LpBelowRange_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LpAboveRange_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LpAboveRange_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_LpAboveRange_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_LpAboveRange_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseOverdue_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseOverdue_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseOverdue_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseOverdue_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseOverdue_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseOverdue_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseDueToday_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseDueToday_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseDueToday_MsgWithAmount {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseDueToday_MsgWithAmount", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseDueToday_MsgNoAmount {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseDueToday_MsgNoAmount", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_FixedExpenseDueToday_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_FixedExpenseDueToday_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalFailed_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalFailed_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalFailed_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalFailed_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalFailed_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalFailed_Safe", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalApproaching_Title {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalApproaching_Title", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalApproaching_Msg {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalApproaching_Msg", resourceCulture);
+            }
+        }
+        
+        public static string Alerts_Kind_GoalApproaching_Safe {
+            get {
+                return ResourceManager.GetString("Alerts_Kind_GoalApproaching_Safe", resourceCulture);
             }
         }
     }

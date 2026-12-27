@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Alerts.DTOs;
 using Valt.App.Modules.Goals.Commands.CopyGoalsFromLastMonth;
 using Valt.App.Modules.Goals.Commands.DeleteGoal;
 using Valt.App.Modules.Goals.Commands.RecalculateGoal;
@@ -26,6 +27,7 @@ using Valt.UI.Lang;
 using Valt.UI.Services;
 using Valt.UI.Services.MessageBoxes;
 using Valt.UI.State;
+using Valt.UI.UserControls;
 using Valt.UI.Views.Main.Modals.GoalSummary;
 using Valt.UI.Views.Main.Modals.ManageGoal;
 using Valt.UI.Views.Main.Tabs.Transactions.Models;
@@ -42,6 +44,7 @@ public partial class GoalsPanelViewModel : ValtViewModel, IDisposable
     private readonly FilterState _filterState = null!;
     private readonly ILogger<GoalsPanelViewModel> _logger = null!;
     private readonly SecureModeState _secureModeState = null!;
+    private string? _pendingTargetGoalId;
 
     [ObservableProperty] private AvaloniaList<GoalEntryViewModel> _goalEntries = new();
 
@@ -72,8 +75,31 @@ public partial class GoalsPanelViewModel : ValtViewModel, IDisposable
         WeakReferenceMessenger.Default.Register<FilterDateRangeChanged>(this, OnFilterDateRangeChangedReceive);
         WeakReferenceMessenger.Default.Register<GoalListChanged>(this, OnGoalListChangedReceive);
         WeakReferenceMessenger.Default.Register<GoalProgressUpdated>(this, OnGoalProgressUpdatedReceive);
+        WeakReferenceMessenger.Default.Register<NavigateToAlertTargetMessage>(this, OnNavigateToAlertTarget);
 
         _ = FetchGoals();
+    }
+
+    private void OnNavigateToAlertTarget(object recipient, NavigateToAlertTargetMessage message)
+    {
+        if (message.Category != AlertCategory.DecreasingGoal)
+            return;
+
+        var target = GoalEntries.FirstOrDefault(g => g.Id == message.TargetEntityId);
+        if (target is not null)
+        {
+            SelectedGoal = target;
+            return;
+        }
+
+        _pendingTargetGoalId = message.TargetEntityId;
+        var today = DateTime.Today;
+        if (_filterState.MainDate.Year != today.Year || _filterState.MainDate.Month != today.Month)
+        {
+            var targetMonth = new DateTime(today.Year, today.Month, 1);
+            _filterState.MainDate = targetMonth;
+            _filterState.Range = new DateRange(targetMonth, targetMonth.AddMonths(1).AddDays(-1));
+        }
     }
 
     private void FilterStateOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -126,6 +152,16 @@ public partial class GoalsPanelViewModel : ValtViewModel, IDisposable
                 entry.Dispose();
             GoalEntries.Clear();
             GoalEntries.AddRange(sortedGoals.Select(goal => new GoalEntryViewModel(goal, _currencySettings.MainFiatCurrency)));
+
+            if (!string.IsNullOrEmpty(_pendingTargetGoalId))
+            {
+                var pendingTarget = GoalEntries.FirstOrDefault(g => g.Id == _pendingTargetGoalId);
+                _pendingTargetGoalId = null;
+                if (pendingTarget is not null)
+                {
+                    SelectedGoal = pendingTarget;
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -371,5 +407,6 @@ public partial class GoalsPanelViewModel : ValtViewModel, IDisposable
         WeakReferenceMessenger.Default.Unregister<FilterDateRangeChanged>(this);
         WeakReferenceMessenger.Default.Unregister<GoalListChanged>(this);
         WeakReferenceMessenger.Default.Unregister<GoalProgressUpdated>(this);
+        WeakReferenceMessenger.Default.Unregister<NavigateToAlertTargetMessage>(this);
     }
 }

@@ -40,5 +40,6 @@ public enum ApplicationModalNames
     DateSoldPrompt = 40,
     ReportsCategoryFilterConfig = 41,
     BtcLoanSimulator = 42,
-    GoalSummary = 43
+    GoalSummary = 43,
+    Alerts = 44
 }

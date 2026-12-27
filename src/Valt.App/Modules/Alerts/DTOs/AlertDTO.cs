@@ -14,4 +14,11 @@ public sealed record AlertDTO
     public bool IsSnoozed { get; init; }
     public DateTime? SnoozedUntil { get; init; }
     public bool IsDismissed { get; init; }
+    public AlertKind Kind { get; init; }
+    public string? SubjectName { get; init; }
+    public decimal? MetricValue { get; init; }
+    public DateOnly? ReferenceDate { get; init; }
+    public int? DaysCount { get; init; }
+    public string? CurrencyCode { get; init; }
+    public AlertGoalKind GoalKind { get; init; }
 }

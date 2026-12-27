@@ -633,9 +633,9 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
 
 ### 📋 v0.19 Recurring Goals & Alerts Center (Phases 65–67)
 
-- [ ] **Phase 65: Recurring Goals (End-to-End)** — `Goal.IsRecurring` / `CloneForPeriod`, LiteDB persistence, startup/rollover materialization, UI badge & context menu, `GoalTools` MCP, tri-locale strings, and tests
-- [ ] **Phase 66: Alerts Engine, Persistence & MCP** — Derived-state alerts evaluator for Loans, Leverage, LPs, Fixed Expenses & Goals, `AlertAcknowledgementEntity` snooze/dismiss with fingerprint resurfacing, `AlertSettings`, `AlertTools` MCP, and tests
-- [ ] **Phase 67: Alerts Center UI, Deep-Linking & Settings** — `MainView` header bell & severity badge, `AlertsView` with Safe Mode & deep-linking, `SettingsView` toggles & thresholds, tri-locale strings, and UI/VM tests
+- [x] **Phase 65: Recurring Goals (End-to-End)** — `Goal.IsRecurring` / `CloneForPeriod`, LiteDB persistence, startup/rollover materialization, UI badge & context menu, `GoalTools` MCP, tri-locale strings, and tests *(completed 2026-12-26)*
+- [x] **Phase 66: Alerts Engine, Persistence & MCP** — Derived-state alerts evaluator for Loans, Leverage, LPs, Fixed Expenses & Goals, `AlertAcknowledgementEntity` snooze/dismiss with fingerprint resurfacing, `AlertSettings`, `AlertTools` MCP, and tests *(completed 2026-12-26)*
+- [x] **Phase 67: Alerts Center UI, Deep-Linking & Settings** — `MainView` header bell & severity badge, `AlertsView` with Safe Mode & deep-linking, `SettingsView` toggles & thresholds, tri-locale strings, and UI/VM tests *(completed 2026-12-27)*
 
 ### Phase 65: Recurring Goals (End-to-End)
 
@@ -649,15 +649,15 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
   3. `ManageGoalView` exposes an "Auto-repeat for next period" checkbox and `GoalsPanelView` shows a repeat badge and "Enable/Disable auto-repeat" context menu toggle.
   4. `GoalTools` MCP supports `isRecurring` in `CreateGoal`/`EditGoal` and returns `IsRecurring` in `GetGoals`/`GetGoal`; all new strings are localized in `en-US`, `pt-BR`, and `es`, and `dotnet test` passes.
 
-**Plans**: 3 plans
+**Plans**: 3/3 plans executed
 **Wave 1**
 - [x] 65-01-PLAN.md — Domain (`Goal.IsRecurring`, `RecurrenceSeriesId`, `SetRecurring`, `CloneForPeriod`, `Feb 29` → `Feb 28` clamping), LiteDB persistence (`recurring`/`recSeriesId`, indexes, null-safe legacy deserialization), and `GoalTests`/`GoalRepositoryTests` (RECG-01, RECG-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 65-02-PLAN.md — `GoalDTO`, `CreateGoal`/`EditGoal`, `SetGoalRecurrenceCommand`, `DeleteGoalHandler` predecessor-stop (D-02), `CopyGoalsFromLastMonth` exclusion (D-06), `MaterializeRecurringGoalsCommand` (D-01, D-03), and startup/rollover lifecycle wiring (RECG-02, RECG-03)
+- [x] 65-02-PLAN.md — `GoalDTO`, `CreateGoal`/`EditGoal`, `SetGoalRecurrenceCommand`, `DeleteGoalHandler` predecessor-stop (D-02), `CopyGoalsFromLastMonth` exclusion (D-06), `MaterializeRecurringGoalsCommand` (D-01, D-03), and startup/rollover lifecycle wiring (RECG-02, RECG-03)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 65-03-PLAN.md — Tri-locale localization, `ManageGoalView` checkbox + height bump, `GoalsPanelView` repeat badge (D-04) & Safe-Mode context menu (D-05), `GoalTools` MCP parity, and full `dotnet test` verification (RECG-05, RECG-06)
+- [x] 65-03-PLAN.md — Tri-locale localization, `ManageGoalView` checkbox + height bump, `GoalsPanelView` repeat badge (D-04) & Safe-Mode context menu (D-05), `GoalTools` MCP parity, and full `dotnet test` verification (RECG-05, RECG-06)
 
 **UI hint**: yes
 
@@ -673,6 +673,16 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
   3. `AlertSettings` persists per-category enable/disable toggles and configurable thresholds (`LoanRepaymentLeadDays`, `DecreasingGoalWarningPercent`).
   4. `AlertTools` MCP exposes `GetAlerts`, `SnoozeAlert`, and `DismissAlert` with services forwarded in `McpServerService`, and unit/integration tests (`DatabaseTest` / `FakeClock`) pass.
 
+**Plans**: 3/3 plans executed
+**Wave 1**
+- [x] 66-01-PLAN.md — Tracer: `Valt.App/Modules/Alerts` contracts, DTOs, `GetActiveAlertsQuery`/`Handler` (all 5 categories, `SafeModeMessage`, fingerprint resurfacing) & unit tests (`ALRT-01`, `ALRT-02`, `ALRT-04`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 66-02-PLAN.md — `SnoozeAlert`/`DismissAlert`/`ResetDismissedAlerts` commands, LiteDB `AlertAcknowledgementEntity` (`alert_acknowledgements`), `AlertSettings`, DI wiring & `DatabaseTest` suites (`ALRT-03`, `ALRT-04`)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 66-03-PLAN.md — `AlertTools` MCP (`GetAlerts`, `SnoozeAlert`, `DismissAlert`), `McpServerService` DI forwarding, `AlertToolsTests` & full `dotnet test` gate (`ALRT-05`)
+
 ### Phase 67: Alerts Center UI, Deep-Linking & Settings
 
 **Goal**: Users see active alerts at a glance from a severity-colored bell badge in the main header, can inspect/snooze/dismiss/deep-link to items in the Alerts Center, and can configure alert categories and thresholds in Settings.
@@ -684,6 +694,15 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
   2. `AlertsView` displays alerts sorted by severity descending then category, redacts monetary values when `SecureModeState` is enabled, supports **Go to item** tab/entity deep-linking, **Snooze (24h / 7d)**, **Dismiss**, empty state, and viewing/restoring snoozed/dismissed alerts.
   3. `SettingsView` includes an Alerts section with per-category toggles and threshold inputs (`LoanRepaymentLeadDays`, `DecreasingGoalWarningPercent`).
   4. All new UI strings are localized in `language.resx`, `language.pt-BR.resx`, and `language.es.resx` with Designer parity, and UI/ViewModel tests + `dotnet test` pass.
+
+**Plans**: 4/4 plans executed (including 2 gap-closure plans)
+**Wave 1**
+- [x] 67-01-PLAN.md — Tracer: tri-locale strings, `AlertsView`/`AlertsViewModel`, `MainView` Bell button & severity badge, debounced refresh & `HasDatabaseOpen` lifecycle fix, and `AlertsViewModelTests` (`ALUI-01`, `ALUI-02`, `ALUI-04`)
+- [x] 67-03-PLAN.md — Gap closure (G-67-7): `AlertKind` structured localization metadata on `AlertDTO` & `GetActiveAlertsHandler`, tri-locale alert content strings, and localized `AlertItemViewModel` (`ALUI-02`, `ALUI-04`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 67-02-PLAN.md — `NavigateToAlertTargetMessage` deep-linking (`AssetsViewModel`, `FixedExpensesPanelViewModel`, `GoalsPanelViewModel`), `SettingsView` Alerts tab, `MainViewModelAlertsTests`/`AlertDeepLinkTests`/`SettingsViewModelAlertsTests`/`AlertsLocalizationTests`, and full `dotnet test` gate (`ALUI-01`..`ALUI-04`)
+- [x] 67-04-PLAN.md — Gap closure (G-67-2): `AlertsView.axaml` layout polish (Material Design icon-driven buttons, card typography/color hierarchy, remove redundant footer Close button) & verification (`ALUI-02`)
 
 **UI hint**: yes
 

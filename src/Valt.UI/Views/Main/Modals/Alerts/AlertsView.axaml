@@ -1,0 +1,268 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:userControls="clr-namespace:Valt.UI.UserControls"
+        xmlns:lang="clr-namespace:Valt.UI.Lang"
+        xmlns:alerts="clr-namespace:Valt.UI.Views.Main.Modals.Alerts"
+        mc:Ignorable="d"
+        x:Class="Valt.UI.Views.Main.Modals.Alerts.AlertsView"
+        Title="{x:Static lang:language.Alerts_Title}"
+        x:DataType="alerts:AlertsViewModel"
+        d:DesignWidth="720"
+        d:DesignHeight="560"
+        Width="720"
+        Height="560"
+        MinWidth="680"
+        MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="None"
+        ExtendClientAreaTitleBarHeightHint="0">
+    <Design.DataContext>
+        <alerts:AlertsViewModel />
+    </Design.DataContext>
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
+    </Window.KeyBindings>
+    <Window.Styles>
+        <Style Selector="Border.severity-accent.critical">
+            <Setter Property="Background" Value="{DynamicResource SemanticNegative500Brush}" />
+        </Style>
+        <Style Selector="Border.severity-accent.warning">
+            <Setter Property="Background" Value="{DynamicResource SemanticWarning500Brush}" />
+        </Style>
+        <Style Selector="Border.severity-accent.info">
+            <Setter Property="Background" Value="{DynamicResource SemanticInfo500Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.critical">
+            <Setter Property="Background" Value="{DynamicResource SemanticNegative800Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.critical TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SemanticNegative200Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.warning">
+            <Setter Property="Background" Value="{DynamicResource SemanticWarning800Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.warning TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SemanticWarning200Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.info">
+            <Setter Property="Background" Value="{DynamicResource SemanticInfo800Brush}" />
+        </Style>
+        <Style Selector="Border.severity-pill.info TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SemanticInfo200Brush}" />
+        </Style>
+    </Window.Styles>
+    <Border Classes="modal-container">
+        <Grid RowDefinitions="Auto, Auto, *">
+            <userControls:CustomTitleBar Grid.Row="0"
+                                         Title="{x:Static lang:language.Alerts_Title}"
+                                         TitleBarPressed="CustomTitleBarButtonPressed"
+                                         CloseClick="CustomTitleBarCloseClicked" />
+
+            <!-- Filter / Action Bar -->
+            <Border Grid.Row="1"
+                    Padding="16, 8"
+                    BorderBrush="{DynamicResource Divider500Brush}"
+                    BorderThickness="0, 0, 0, 1">
+                <Grid ColumnDefinitions="*, Auto">
+                    <CheckBox Grid.Column="0"
+                              Content="{x:Static lang:language.Alerts_ShowSnoozedDismissed}"
+                              IsChecked="{Binding ShowSnoozedAndDismissed}"
+                              VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Classes="secondary"
+                            Command="{Binding ResetDismissedAlertsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                       Text="&#xE5D5;"
+                                       FontSize="{DynamicResource FontSizeNormal}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static lang:language.Alerts_ResetDismissed}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Alert List + Empty State -->
+            <Grid Grid.Row="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Padding="16, 12"
+                              IsVisible="{Binding !IsEmpty}">
+                    <ItemsControl ItemsSource="{Binding Alerts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="alerts:AlertItemViewModel">
+                                <Border Background="{DynamicResource Background800Brush}"
+                                        BorderBrush="{DynamicResource Background600Brush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="16, 14"
+                                        Margin="0, 0, 0, 10"
+                                        Opacity="{Binding CardOpacity}">
+                                    <Grid ColumnDefinitions="Auto, *">
+                                        <Border Grid.Column="0"
+                                                Classes="severity-accent"
+                                                Classes.critical="{Binding IsCritical}"
+                                                Classes.warning="{Binding IsWarning}"
+                                                Classes.info="{Binding IsInfo}"
+                                                Width="3"
+                                                CornerRadius="2"
+                                                Margin="0, 0, 12, 0" />
+
+                                        <Grid Grid.Column="1" RowDefinitions="Auto, Auto, Auto">
+                                            <!-- Header Row -->
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto, Auto, *, Auto">
+                                                <Border Grid.Column="0"
+                                                        Classes="severity-pill"
+                                                        Classes.critical="{Binding IsCritical}"
+                                                        Classes.warning="{Binding IsWarning}"
+                                                        Classes.info="{Binding IsInfo}"
+                                                        CornerRadius="4"
+                                                        Padding="8, 4"
+                                                        Margin="0, 0, 8, 0"
+                                                        VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                                                   Text="{Binding SeverityIconGlyph}"
+                                                                   FontSize="{DynamicResource FontSizeSmall}"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding SeverityLabel}"
+                                                                   FontSize="{DynamicResource FontSizeXSmall}"
+                                                                   FontWeight="SemiBold"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Grid.Column="1"
+                                                        Background="{DynamicResource Background900Brush}"
+                                                        CornerRadius="4"
+                                                        Padding="6, 2"
+                                                        Margin="0, 0, 8, 0"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding CategoryLabel}"
+                                                               FontSize="{DynamicResource FontSizeXSmall}"
+                                                               Foreground="{DynamicResource Text400Brush}"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding Title}"
+                                                           FontSize="{DynamicResource FontSizeMedium}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Text100Brush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="3"
+                                                           IsVisible="{Binding HasStatusChip}"
+                                                           Text="{Binding StatusChipText}"
+                                                           FontSize="{DynamicResource FontSizeXSmall}"
+                                                           Foreground="{DynamicResource Text400Brush}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="8, 0, 0, 0" />
+                                            </Grid>
+
+                                            <!-- Body Row -->
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding DisplayMessage}"
+                                                       FontSize="{DynamicResource FontSizeNormal}"
+                                                       Foreground="{DynamicResource Text300Brush}"
+                                                       LineHeight="20"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0, 8, 0, 12" />
+
+                                            <!-- Action Row -->
+                                            <StackPanel Grid.Row="2"
+                                                        Orientation="Horizontal"
+                                                        Spacing="6"
+                                                        HorizontalAlignment="Right">
+                                                <Button Padding="12, 6"
+                                                        Command="{Binding $parent[Window].((alerts:AlertsViewModel)DataContext).GoToItemCommand}"
+                                                        CommandParameter="{Binding .}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                                                   Text="&#xE5C8;"
+                                                                   FontSize="{DynamicResource FontSizeMedium}"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Text="{x:Static lang:language.Alerts_GoToItem}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="secondary"
+                                                        Padding="8, 6"
+                                                        IsVisible="{Binding CanAcknowledge}"
+                                                        ToolTip.Tip="{x:Static lang:language.Alerts_Snooze24h}"
+                                                        Command="{Binding $parent[Window].((alerts:AlertsViewModel)DataContext).Snooze24hCommand}"
+                                                        CommandParameter="{Binding .}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                                                   Text="&#xE850;"
+                                                                   FontSize="{DynamicResource FontSizeNormal}"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Text="24h"
+                                                                   FontSize="{DynamicResource FontSizeSmall}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="secondary"
+                                                        Padding="8, 6"
+                                                        IsVisible="{Binding CanAcknowledge}"
+                                                        ToolTip.Tip="{x:Static lang:language.Alerts_Snooze7d}"
+                                                        Command="{Binding $parent[Window].((alerts:AlertsViewModel)DataContext).Snooze7dCommand}"
+                                                        CommandParameter="{Binding .}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                                                   Text="&#xE850;"
+                                                                   FontSize="{DynamicResource FontSizeNormal}"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Text="7d"
+                                                                   FontSize="{DynamicResource FontSizeSmall}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="secondary"
+                                                        Padding="8, 6"
+                                                        IsVisible="{Binding CanAcknowledge}"
+                                                        ToolTip.Tip="{x:Static lang:language.Alerts_Dismiss}"
+                                                        Command="{Binding $parent[Window].((alerts:AlertsViewModel)DataContext).DismissCommand}"
+                                                        CommandParameter="{Binding .}">
+                                                    <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                                                               Text="&#xE5CD;"
+                                                               FontSize="{DynamicResource FontSizeNormal}"
+                                                               VerticalAlignment="Center" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Empty State -->
+                <StackPanel IsVisible="{Binding IsEmpty}"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="8"
+                            Margin="24">
+                    <TextBlock FontFamily="{DynamicResource MaterialDesign}"
+                               Text="&#xE86C;"
+                               FontSize="48"
+                               Foreground="{DynamicResource SemanticPositive400Brush}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Static lang:language.Alerts_Empty_Title}"
+                               FontSize="{DynamicResource FontSizeLarge}"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{x:Static lang:language.Alerts_Empty_Message}"
+                               FontSize="{DynamicResource FontSizeNormal}"
+                               Foreground="{DynamicResource Text400Brush}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -109,6 +109,11 @@ public class GetActiveAlertsHandlerTests
             Assert.That(ltvAlert.Fingerprint, Is.EqualTo("LoanLtv:Danger"));
             Assert.That(ltvAlert.TargetTab, Is.EqualTo("Assets"));
             Assert.That(ltvAlert.TargetEntityId, Is.EqualTo("loan-1"));
+            Assert.That(ltvAlert.Kind, Is.EqualTo(AlertKind.LoanLtvDanger));
+            Assert.That(ltvAlert.SubjectName, Is.EqualTo("Ledn"));
+            Assert.That(ltvAlert.MetricValue, Is.EqualTo(82.5m));
+            Assert.That(ltvAlert.Title, Does.Contain("Ledn"));
+            Assert.That(ltvAlert.Message, Does.Contain("82.5"));
             Assert.That(ltvAlert.SafeModeMessage, Does.Contain("Ledn"));
             Assert.That(ltvAlert.SafeModeMessage, Does.Not.Match(@"\d"));
         });
@@ -118,6 +123,10 @@ public class GetActiveAlertsHandlerTests
         {
             Assert.That(repaymentAlert.Severity, Is.EqualTo(AlertSeverity.Warning));
             Assert.That(repaymentAlert.Fingerprint, Is.EqualTo("LoanRepayment:DueSoon"));
+            Assert.That(repaymentAlert.Kind, Is.EqualTo(AlertKind.LoanRepaymentDueSoon));
+            Assert.That(repaymentAlert.SubjectName, Is.EqualTo("Ledn"));
+            Assert.That(repaymentAlert.ReferenceDate, Is.EqualTo(today.AddDays(5)));
+            Assert.That(repaymentAlert.DaysCount, Is.EqualTo(5));
             Assert.That(repaymentAlert.SafeModeMessage, Does.Contain("Ledn"));
             Assert.That(repaymentAlert.SafeModeMessage, Does.Not.Match(@"\d"));
         });
@@ -132,8 +141,35 @@ public class GetActiveAlertsHandlerTests
         var result = await CreateHandler().HandleAsync(new GetActiveAlertsQuery());
 
         Assert.That(result, Has.Count.EqualTo(1));
-        Assert.That(result[0].Severity, Is.EqualTo(AlertSeverity.Warning));
-        Assert.That(result[0].Fingerprint, Is.EqualTo("LoanLtv:Warning"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result[0].Severity, Is.EqualTo(AlertSeverity.Warning));
+            Assert.That(result[0].Fingerprint, Is.EqualTo("LoanLtv:Warning"));
+            Assert.That(result[0].Kind, Is.EqualTo(AlertKind.LoanLtvWarning));
+            Assert.That(result[0].SubjectName, Is.EqualTo("Unchained"));
+            Assert.That(result[0].MetricValue, Is.EqualTo(68m));
+        });
+    }
+
+    [Test]
+    public async Task BtcLoan_RepaymentOverdue_SetsOverdueKindAndMetadata()
+    {
+        var today = _clock.GetCurrentLocalDate();
+        var repaymentDate = today.AddDays(-3);
+        var loan = CreateBtcLoanAsset("loan-3", "Strike", LoanStatus.Active, LoanHealthStatus.Healthy, 40m, repaymentDate);
+        _assetQueries.GetAllAsync().Returns(new[] { loan });
+
+        var result = await CreateHandler().HandleAsync(new GetActiveAlertsQuery());
+
+        Assert.That(result, Has.Count.EqualTo(1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(result[0].Kind, Is.EqualTo(AlertKind.LoanRepaymentOverdue));
+            Assert.That(result[0].SubjectName, Is.EqualTo("Strike"));
+            Assert.That(result[0].ReferenceDate, Is.EqualTo(repaymentDate));
+            Assert.That(result[0].DaysCount, Is.EqualTo(0));
+            Assert.That(result[0].Title, Is.EqualTo("Strike Repayment Overdue"));
+        });
     }
 
     [Test]
@@ -270,6 +306,9 @@ public class GetActiveAlertsHandlerTests
             Assert.That(result[0].Severity, Is.EqualTo(AlertSeverity.Critical));
             Assert.That(result[0].TargetTab, Is.EqualTo("Assets"));
             Assert.That(result[0].TargetEntityId, Is.EqualTo("lev-1"));
+            Assert.That(result[0].Kind, Is.EqualTo(AlertKind.LeveragedPositionAtRisk));
+            Assert.That(result[0].SubjectName, Is.EqualTo("BTC 5x Long"));
+            Assert.That(result[0].MetricValue, Is.EqualTo(4.2m));
             Assert.That(result[0].SafeModeMessage, Does.Contain("BTC 5x Long"));
             Assert.That(result[0].SafeModeMessage, Does.Not.Contain("4.2"));
         });
@@ -312,11 +351,15 @@ public class GetActiveAlertsHandlerTests
             var below = result.Single(a => a.AlertKey == "LiquidityPoolRange:lp-1");
             Assert.That(below.Severity, Is.EqualTo(AlertSeverity.Warning));
             Assert.That(below.Fingerprint, Is.EqualTo("LiquidityPool:BelowRange"));
+            Assert.That(below.Kind, Is.EqualTo(AlertKind.LiquidityPoolBelowRange));
+            Assert.That(below.SubjectName, Is.EqualTo("WBTC/USDC"));
             Assert.That(below.SafeModeMessage, Does.Contain("WBTC/USDC"));
 
             var above = result.Single(a => a.AlertKey == "LiquidityPoolRange:lp-2");
             Assert.That(above.Severity, Is.EqualTo(AlertSeverity.Warning));
             Assert.That(above.Fingerprint, Is.EqualTo("LiquidityPool:AboveRange"));
+            Assert.That(above.Kind, Is.EqualTo(AlertKind.LiquidityPoolAboveRange));
+            Assert.That(above.SubjectName, Is.EqualTo("ETH/USDC"));
             Assert.That(above.SafeModeMessage, Does.Contain("ETH/USDC"));
         });
     }
@@ -343,11 +386,19 @@ public class GetActiveAlertsHandlerTests
             Assert.That(overdue.Severity, Is.EqualTo(AlertSeverity.Warning));
             Assert.That(overdue.Fingerprint, Is.EqualTo("Expense:Overdue"));
             Assert.That(overdue.TargetTab, Is.EqualTo("Transactions"));
+            Assert.That(overdue.Kind, Is.EqualTo(AlertKind.FixedExpenseOverdue));
+            Assert.That(overdue.SubjectName, Is.EqualTo("Rent"));
+            Assert.That(overdue.ReferenceDate, Is.EqualTo(today.AddDays(-2)));
             Assert.That(overdue.SafeModeMessage, Does.Contain("Rent"));
             Assert.That(overdue.SafeModeMessage, Does.Not.Match(@"\d"));
 
             Assert.That(dueToday.Severity, Is.EqualTo(AlertSeverity.Info));
             Assert.That(dueToday.Fingerprint, Is.EqualTo("Expense:DueToday"));
+            Assert.That(dueToday.Kind, Is.EqualTo(AlertKind.FixedExpenseDueToday));
+            Assert.That(dueToday.SubjectName, Is.EqualTo("Internet"));
+            Assert.That(dueToday.ReferenceDate, Is.EqualTo(today));
+            Assert.That(dueToday.MetricValue, Is.EqualTo(80m));
+            Assert.That(dueToday.CurrencyCode, Is.EqualTo("USD"));
             Assert.That(dueToday.SafeModeMessage, Does.Contain("Internet"));
             Assert.That(dueToday.SafeModeMessage, Does.Not.Match(@"\d"));
         });
@@ -388,10 +439,18 @@ public class GetActiveAlertsHandlerTests
             Assert.That(failed.Severity, Is.EqualTo(AlertSeverity.Warning));
             Assert.That(failed.Fingerprint, Is.EqualTo("Goal:Failed"));
             Assert.That(failed.TargetTab, Is.EqualTo("Transactions"));
+            Assert.That(failed.Kind, Is.EqualTo(AlertKind.DecreasingGoalFailed));
+            Assert.That(failed.GoalKind, Is.EqualTo(AlertGoalKind.SpendingLimit));
+            Assert.That(failed.SubjectName, Is.Null);
+            Assert.That(failed.MetricValue, Is.EqualTo(110m));
             Assert.That(failed.SafeModeMessage, Does.Not.Match(@"\d"));
 
             Assert.That(threshold.Severity, Is.EqualTo(AlertSeverity.Info));
             Assert.That(threshold.Fingerprint, Is.EqualTo("Goal:OpenThreshold"));
+            Assert.That(threshold.Kind, Is.EqualTo(AlertKind.DecreasingGoalApproachingLimit));
+            Assert.That(threshold.GoalKind, Is.EqualTo(AlertGoalKind.ReduceExpenseCategory));
+            Assert.That(threshold.SubjectName, Is.EqualTo("Dining"));
+            Assert.That(threshold.MetricValue, Is.EqualTo(80m));
             Assert.That(threshold.SafeModeMessage, Does.Contain("Dining"));
             Assert.That(threshold.SafeModeMessage, Does.Not.Match(@"\d"));
         });
