@@ -2,14 +2,18 @@ using System.ComponentModel;
 using ModelContextProtocol.Server;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Goals.Commands.CopyGoalsFromLastMonth;
 using Valt.App.Modules.Goals.Commands.CreateGoal;
 using Valt.App.Modules.Goals.Commands.DeleteGoal;
 using Valt.App.Modules.Goals.Commands.EditGoal;
+using Valt.App.Modules.Goals.Commands.MaterializeRecurringGoals;
+using Valt.App.Modules.Goals.Commands.RecalculateGoal;
 using Valt.App.Modules.Goals.Commands.SetGoalRecurrence;
 using Valt.App.Modules.Goals.DTOs;
 using Valt.App.Modules.Goals.Queries.GetGoal;
 using Valt.App.Modules.Goals.Queries.GetGoalContributingTransactions;
 using Valt.App.Modules.Goals.Queries.GetGoals;
+using Valt.App.Modules.Goals.Queries.GetStaleGoals;
 using Valt.Core.Modules.Goals;
 using Valt.App.Kernel.Notifications;
 using Valt.Infra.Mcp.Notifications;
@@ -553,6 +557,101 @@ public class GoalTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Goal {goalId} auto-repeat {(isRecurring ? "enabled" : "disabled")}";
+    }
+
+    /// <summary>
+    /// Forces recalculation of a goal's progress.
+    /// </summary>
+    [McpServerTool, Description("Force recalculation of a financial goal's progress")]
+    public static async Task<string> RecalculateGoal(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The goal ID to recalculate")] string goalId)
+    {
+        if (string.IsNullOrWhiteSpace(goalId))
+            return "Error: Goal ID is required";
+
+        var result = await dispatcher.DispatchAsync(new RecalculateGoalCommand
+        {
+            GoalId = goalId
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Goal {goalId} queued for recalculation";
+    }
+
+    /// <summary>
+    /// Gets all goals whose progress is stale and needs recalculation.
+    /// </summary>
+    [McpServerTool, Description("Get all financial goals whose progress is stale and needs recalculation")]
+    public static async Task<IReadOnlyList<StaleGoalDTO>> GetStaleGoals(
+        IQueryDispatcher dispatcher)
+    {
+        return await dispatcher.DispatchAsync(new GetStaleGoalsQuery());
+    }
+
+    /// <summary>
+    /// Copies non-recurring monthly goals from the previous month to the target month.
+    /// </summary>
+    [McpServerTool, Description("Copy monthly goals from the previous month to the current or specified month")]
+    public static async Task<string> CopyGoalsFromLastMonth(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("Optional reference date in yyyy-MM-dd format (defaults to today)")] string? currentDate = null)
+    {
+        DateOnly targetDate;
+        if (!string.IsNullOrWhiteSpace(currentDate))
+        {
+            if (!DateOnly.TryParse(currentDate, out targetDate))
+                return "Error: Invalid currentDate format (expected yyyy-MM-dd)";
+        }
+        else
+        {
+            targetDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        var result = await dispatcher.DispatchAsync(new CopyGoalsFromLastMonthCommand
+        {
+            CurrentDate = targetDate
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Copied {result.Value!.CopiedCount} goal(s) from last month";
+    }
+
+    /// <summary>
+    /// Materializes due recurring goals for the current or specified date.
+    /// </summary>
+    [McpServerTool, Description("Materialize due recurring financial goals for today or a specified date")]
+    public static async Task<string> MaterializeRecurringGoals(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("Optional reference date in yyyy-MM-dd format (defaults to today)")] string? today = null)
+    {
+        DateOnly? parsedToday = null;
+        if (!string.IsNullOrWhiteSpace(today))
+        {
+            if (!DateOnly.TryParse(today, out var parsed))
+                return "Error: Invalid today format (expected yyyy-MM-dd)";
+            parsedToday = parsed;
+        }
+
+        var result = await dispatcher.DispatchAsync(new MaterializeRecurringGoalsCommand
+        {
+            Today = parsedToday
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Materialized {result.Value!.MaterializedCount} recurring goal(s)";
     }
 
     private static GoalTypeInputDTO MapToInputDto(GoalTypeOutputDTO output) => output switch

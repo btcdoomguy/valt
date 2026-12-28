@@ -4,6 +4,7 @@ using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Notifications;
 using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Alerts.Commands.DismissAlert;
+using Valt.App.Modules.Alerts.Commands.ResetDismissedAlerts;
 using Valt.App.Modules.Alerts.Commands.SnoozeAlert;
 using Valt.App.Modules.Alerts.DTOs;
 using Valt.App.Modules.Alerts.Queries.GetActiveAlerts;
@@ -85,5 +86,22 @@ public class AlertTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Alert '{alertKey}' dismissed";
+    }
+
+    /// <summary>
+    /// Clears all dismissed alert acknowledgements so previously dismissed alerts can resurface.
+    /// </summary>
+    [McpServerTool, Description("Clear all dismissed alert acknowledgements so previously dismissed alerts can resurface")]
+    public static async Task<string> ResetDismissedAlerts(
+        ICommandDispatcher commandDispatcher,
+        INotificationPublisher publisher)
+    {
+        var result = await commandDispatcher.DispatchAsync(new ResetDismissedAlertsCommand());
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return "All dismissed alerts reset";
     }
 }

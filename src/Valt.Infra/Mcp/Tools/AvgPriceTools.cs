@@ -8,12 +8,16 @@ using Valt.App.Modules.AvgPrice.Commands.DeleteLine;
 using Valt.App.Modules.AvgPrice.Commands.DeleteProfile;
 using Valt.App.Modules.AvgPrice.Commands.EditLine;
 using Valt.App.Modules.AvgPrice.Commands.EditProfile;
+using Valt.App.Modules.AvgPrice.Commands.MoveLine;
 using Valt.App.Modules.AvgPrice.DTOs;
+using Valt.App.Modules.AvgPrice.Queries.GetAvgPriceTotals;
 using Valt.App.Modules.AvgPrice.Queries.GetLinesOfProfile;
 using Valt.App.Modules.AvgPrice.Queries.GetProfile;
 using Valt.App.Modules.AvgPrice.Queries.GetProfiles;
 using Valt.App.Kernel.Notifications;
+using Valt.Core.Modules.AvgPrice;
 using Valt.Infra.Mcp.Notifications;
+using static Valt.Core.Modules.AvgPrice.Calculations.IAvgPriceTotalizer;
 
 namespace Valt.Infra.Mcp.Tools;
 
@@ -350,5 +354,49 @@ public class AvgPriceTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Line {lineId} deleted successfully";
+    }
+
+    /// <summary>
+    /// Gets calculated totals for an average price profile in a given year.
+    /// </summary>
+    [McpServerTool, Description("Get calculated totals for an average price profile in a given year")]
+    public static async Task<TotalsDTO> GetAvgPriceTotals(
+        IQueryDispatcher dispatcher,
+        [Description("The profile ID")] string profileId,
+        [Description("The year to calculate totals for")] int year)
+    {
+        return await dispatcher.DispatchAsync(new GetAvgPriceTotalsQuery(new AvgPriceProfileId(profileId), year));
+    }
+
+    /// <summary>
+    /// Moves a line up or down within an average price profile.
+    /// </summary>
+    [McpServerTool, Description("Move a line up or down within an average price profile")]
+    public static async Task<string> MoveLine(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The profile ID")] string profileId,
+        [Description("The line ID to move")] string lineId,
+        [Description("Direction: 0=Up, 1=Down")] int direction)
+    {
+        if (direction is not (0 or 1))
+        {
+            return "Error: Direction must be 0 (Up) or 1 (Down)";
+        }
+
+        var result = await dispatcher.DispatchAsync(new MoveLineCommand
+        {
+            ProfileId = profileId,
+            LineId = lineId,
+            Direction = direction
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Line {lineId} moved {(direction == 0 ? "up" : "down")} successfully";
     }
 }

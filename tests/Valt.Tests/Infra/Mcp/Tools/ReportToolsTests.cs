@@ -66,6 +66,7 @@ public class ReportToolsTests : IntegrationTest
     public void TearDown()
     {
         _localDatabase.GetAccounts().DeleteAll();
+        _localDatabase.GetCategories().DeleteAll();
         _localDatabase.GetTransactions().DeleteAll();
         _localDatabase.GetFixedExpenses().DeleteAll();
         _localDatabase.GetFixedExpenseRecords().DeleteAll();
@@ -339,6 +340,144 @@ public class ReportToolsTests : IntegrationTest
         // field, registered via services.AddSingleton(_localDatabase)) and IMonthlyTotalsReport,
         // so a wiring failure must surface at startup resolution, not mid-request.
         Assert.DoesNotThrow(() => _serviceProvider.GetRequiredService<IMonthlyTotalsReport>());
+    }
+
+    [Test]
+    public async Task GetSpendingEvolution_WithMultiMonthExpenses_ReturnsMonthlyRowsFormattedAsYyyyMmDd()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var currentMonth = new DateOnly(today.Year, today.Month, 1);
+        var previousMonth = currentMonth.AddMonths(-1);
+
+        var account = new FiatAccountBuilder()
+        {
+            Name = "Checking",
+            FiatCurrency = FiatCurrency.Usd,
+            Value = FiatValue.New(10000m)
+        }.Build();
+        _localDatabase.GetAccounts().Insert(account);
+
+        var categoryId = IdGenerator.Generate();
+
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = categoryId,
+            Date = previousMonth.AddDays(5),
+            Name = "Previous month expense",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new FiatDetails(account.Id.ToString(), 250m, false)
+        }.Build());
+
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = categoryId,
+            Date = currentMonth.AddDays(2),
+            Name = "Current month expense",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new FiatDetails(account.Id.ToString(), 400m, false)
+        }.Build());
+
+        SeedPriceData(previousMonth.AddDays(5));
+        SeedPriceData(currentMonth.AddDays(2));
+
+        var result = await ReportTools.GetSpendingEvolution(
+            _queryDispatcher,
+            previousMonth.ToString("yyyy-MM-dd"),
+            today.ToString("yyyy-MM-dd"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.PrimaryCurrency, Is.EqualTo(FiatCurrency.Usd.Code));
+            Assert.That(result.Months, Has.Count.EqualTo(2));
+            Assert.That(result.Months[0].Month, Is.EqualTo(previousMonth.ToString("yyyy-MM-dd")));
+            Assert.That(result.Months[0].FiatTotal, Is.EqualTo(250m));
+            Assert.That(result.Months[0].TransactionCount, Is.EqualTo(1));
+            Assert.That(result.Months[1].Month, Is.EqualTo(currentMonth.ToString("yyyy-MM-dd")));
+            Assert.That(result.Months[1].FiatTotal, Is.EqualTo(400m));
+            Assert.That(result.Months[1].TransactionCount, Is.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task GetSpendingEvolution_WithAccountIdsAndCategoryIdsFilter_FiltersMatchingTransactionsOnly()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var currentMonth = new DateOnly(today.Year, today.Month, 1);
+
+        var account1 = new FiatAccountBuilder()
+        {
+            Name = "Checking 1",
+            FiatCurrency = FiatCurrency.Usd,
+            Value = FiatValue.New(5000m)
+        }.Build();
+        var account2 = new FiatAccountBuilder()
+        {
+            Name = "Checking 2",
+            FiatCurrency = FiatCurrency.Usd,
+            Value = FiatValue.New(5000m)
+        }.Build();
+        _localDatabase.GetAccounts().Insert(account1);
+        _localDatabase.GetAccounts().Insert(account2);
+
+        var category1 = IdGenerator.Generate();
+        var category2 = IdGenerator.Generate();
+
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = category1,
+            Date = currentMonth,
+            Name = "Matching",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new FiatDetails(account1.Id.ToString(), 120m, false)
+        }.Build());
+
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = category2,
+            Date = currentMonth,
+            Name = "Wrong category",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new FiatDetails(account1.Id.ToString(), 300m, false)
+        }.Build());
+
+        _localDatabase.GetTransactions().Insert(new TransactionBuilder()
+        {
+            Id = IdGenerator.Generate(),
+            CategoryId = category1,
+            Date = currentMonth,
+            Name = "Wrong account",
+            AutoSatAmountDetails = AutoSatAmountDetails.Pending,
+            TransactionDetails = new FiatDetails(account2.Id.ToString(), 500m, false)
+        }.Build());
+
+        SeedPriceData(currentMonth);
+
+        var result = await ReportTools.GetSpendingEvolution(
+            _queryDispatcher,
+            currentMonth.ToString("yyyy-MM-dd"),
+            today.ToString("yyyy-MM-dd"),
+            accountIds: account1.Id.ToString(),
+            categoryIds: category1.ToString());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Months, Has.Count.EqualTo(1));
+            Assert.That(result.Months[0].FiatTotal, Is.EqualTo(120m));
+            Assert.That(result.Months[0].TransactionCount, Is.EqualTo(1));
+        }
+    }
+
+    [TestCase("not-a-date", "2026-06-30")]
+    [TestCase("2026-06-01", "invalid-end")]
+    public void GetSpendingEvolution_InvalidDate_ThrowsFormatException(string startDate, string endDate)
+    {
+        Assert.ThrowsAsync<FormatException>(async () =>
+            await ReportTools.GetSpendingEvolution(_queryDispatcher, startDate, endDate));
     }
 
     private void SeedPriceData(DateOnly date)
