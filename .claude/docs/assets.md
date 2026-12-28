@@ -638,6 +638,9 @@ Valt supports concentrated liquidity pool NFT positions (`LiquidityPoolDetails`)
 | `MarkAssetAsSold` | Mark an asset as sold with an optional `yyyy-MM-dd` sale date |
 | `UndoAssetSale` | Revert a sale and restore the asset to the active list |
 | `ListSoldAssets` | List all assets that have been marked as sold |
+| `EditAsset` | Edit an existing asset (supports all 6 polymorphic asset types with partial-update semantics) |
+| `GetBtcLoansDashboard` | Get BTC-collateralized loans dashboard with aggregate LTV, collateral ratio, and health metrics |
+| `PreviewLiquidityPool` | Preview a concentrated liquidity pool position on-chain before creating an asset |
 
 ## Key Patterns
 

@@ -471,3 +471,32 @@ src/Valt.UI/Views/Main/
     └── GoalSummary/
         └── GoalSummaryViewModel.cs, GoalSummaryView.axaml
 ```
+
+## MCP Server Integration
+
+**File:** `src/Valt.Infra/Mcp/Tools/GoalTools.cs`
+
+### Available Tools
+
+| Tool | Description |
+|------|-------------|
+| `GetGoals` | List all financial goals (with optional period/status/year/month filters) |
+| `GetGoal` | Get a single goal by ID |
+| `GetGoalContributingTransactions` | Get contributing transactions and running total breakdown for a goal |
+| `CreateStackBitcoinGoal` | Create a Bitcoin stacking goal |
+| `CreateSpendingLimitGoal` | Create a spending limit goal |
+| `CreateDcaGoal` | Create a DCA purchase count goal |
+| `CreateIncomeFiatGoal` | Create a fiat income goal |
+| `CreateIncomeBtcGoal` | Create a BTC income goal |
+| `CreateReduceExpenseCategoryGoal` | Create a category expense reduction goal |
+| `CreateBitcoinHodlGoal` | Create a BTC hodl floor goal |
+| `CreateSaveFiatGoal` | Create a fiat savings goal |
+| `CreateSavingsRateGoal` | Create a savings rate percentage goal |
+| `CreateNetWorthBtcGoal` | Create a BTC-denominated net worth goal |
+| `EditGoal` | Edit an existing goal |
+| `DeleteGoal` | Delete a goal |
+| `SetGoalRecurrence` | Enable or disable auto-repeat for a financial goal |
+| `RecalculateGoal` | Recalculate a goal's progress and reset Completed/Failed status |
+| `GetStaleGoals` | List goals marked as stale that need recalculation |
+| `CopyGoalsFromLastMonth` | Copy eligible monthly goals from the previous month into the current month |
+| `MaterializeRecurringGoals` | Materialize recurring goals for the current period |

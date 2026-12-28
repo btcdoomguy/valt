@@ -244,3 +244,26 @@ src/Valt.UI/Views/Main/
     ├── AvgPriceLineEditor/
     └── ManageAvgPriceProfiles/
 ```
+
+## MCP Server Integration
+
+**File:** `src/Valt.Infra/Mcp/Tools/AvgPriceTools.cs`
+
+### Available Tools
+
+| Tool | Description |
+|------|-------------|
+| `GetProfiles` | List all average price profiles |
+| `GetProfile` | Get a single average price profile by ID |
+| `GetProfileLines` | Get all buy/sell/setup lines for an average price profile |
+| `CreateBrazilianRuleProfile` | Create a profile using the Brazilian weighted-average cost rule |
+| `CreateFifoProfile` | Create a profile using FIFO cost-basis accounting |
+| `EditProfile` | Edit an existing average price profile |
+| `DeleteProfile` | Delete an average price profile |
+| `AddBuyLine` | Add a buy operation line to a profile |
+| `AddSellLine` | Add a sell operation line to a profile |
+| `AddSetupLine` | Add an initial setup position line to a profile |
+| `EditLine` | Edit an existing operation line in a profile |
+| `DeleteLine` | Delete an operation line from a profile |
+| `GetAvgPriceTotals` | Get monthly and yearly profit/loss totals for a profile and year |
+| `MoveLine` | Move an operation line up (`0`) or down (`1`) within a profile |

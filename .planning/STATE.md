@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.19
-milestone_name: Recurring Goals & Alerts Center (Phases 65–67)
-current_phase: 67
-current_phase_name: Alerts Center UI, Deep-Linking & Settings
+milestone: v0.20
+milestone_name: Complete MCP Server Coverage (Phases 68–69)
+current_phase: 69
+current_phase_name: Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity
 status: complete
-stopped_at: Phase 67 gap-closure complete
-last_updated: "2026-12-27T12:28:30.000Z"
-last_activity: 2026-12-27
-last_activity_desc: Completed Phase 67 gap closure (67-03 & 67-04)
+stopped_at: Phase 69 complete (Milestone v0.20 ready for audit/completion)
+last_updated: "2026-12-28T11:34:00.000Z"
+last_activity: 2026-12-28
+last_activity_desc: Completed Phase 69 (11 MCP tools + integration tests + .claude/docs/ updates)
 state_head: a08b7be250fc66eb4279f5716fae1f44cfac75e8
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 4
+  completed_plans: 4
   percent: 100
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-26)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Milestone v0.19 — Recurring Goals & Alerts Center (Phases 65–67)
+**Current focus:** Milestone v0.20 — Complete MCP Server Coverage (Phases 68–69)
 
 ## Current Position
 
-Phase: 67 (Alerts Center UI, Deep-Linking & Settings) — COMPLETE
+Phase: 69 (Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity) — COMPLETE
 Plan: 4/4
-Status: Phase 67 verified (17/17 must-haves, gap-closure 67-03 & 67-04 complete, 96/96 Alerts & Architecture tests passing) — Milestone v0.19 ready for audit/completion
-Last activity: 2026-12-27 — Completed Phase 67 gap closure (67-03 & 67-04)
+Status: Phase 69 verified (107/107 MCP & Architecture tests passing) — Milestone v0.20 complete
+Last activity: 2026-12-28 — Completed Phase 69 (4 plans across 3 waves)
 
 ## Performance Metrics
 
