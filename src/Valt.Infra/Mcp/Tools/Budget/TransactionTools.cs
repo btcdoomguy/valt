@@ -1,13 +1,21 @@
 using System.ComponentModel;
+using System.Globalization;
 using ModelContextProtocol.Server;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Budget.Transactions.Commands.AddTransaction;
+using Valt.App.Modules.Budget.Transactions.Commands.BindTransactionToFixedExpense;
 using Valt.App.Modules.Budget.Transactions.Commands.BulkEditTransactions;
 using Valt.App.Modules.Budget.Transactions.Commands.DeleteTransaction;
+using Valt.App.Modules.Budget.Transactions.Commands.DeleteTransactionGroup;
+using Valt.App.Modules.Budget.Transactions.Commands.EditTransaction;
 using Valt.App.Modules.Budget.Transactions.Commands.SetTransactionExclusion;
+using Valt.App.Modules.Budget.Transactions.Commands.UnbindTransactionFromFixedExpense;
 using Valt.App.Modules.Budget.Transactions.DTOs;
+using Valt.App.Modules.Budget.Transactions.Queries.GetTransactionById;
+using Valt.App.Modules.Budget.Transactions.Queries.GetTransactionNames;
 using Valt.App.Modules.Budget.Transactions.Queries.GetTransactions;
+using Valt.App.Modules.Budget.Transactions.Queries.HasTransactionsForAccount;
 using Valt.App.Kernel.Notifications;
 using Valt.Infra.Mcp.Notifications;
 
@@ -352,6 +360,277 @@ public class TransactionTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Updated {result.Value.UpdatedCount} transaction(s).";
+    }
+
+    /// <summary>
+    /// Gets a single transaction by its ID for editing.
+    /// </summary>
+    [McpServerTool, Description("Get a single transaction by its ID")]
+    public static async Task<TransactionForEditDTO?> GetTransactionById(
+        IQueryDispatcher dispatcher,
+        [Description("The transaction ID")] string transactionId)
+    {
+        if (!IsValidObjectId(transactionId))
+        {
+            return null;
+        }
+
+        return await dispatcher.DispatchAsync(new GetTransactionByIdQuery
+        {
+            TransactionId = transactionId
+        });
+    }
+
+    /// <summary>
+    /// Searches transaction names for autocomplete suggestions.
+    /// </summary>
+    [McpServerTool, Description("Search transaction names for autocomplete suggestions")]
+    public static async Task<IReadOnlyList<TransactionNameSearchDTO>> GetTransactionNames(
+        IQueryDispatcher dispatcher,
+        [Description("Search term to match transaction names")] string searchTerm)
+    {
+        return await dispatcher.DispatchAsync(new GetTransactionNamesQuery
+        {
+            SearchTerm = searchTerm
+        });
+    }
+
+    /// <summary>
+    /// Checks whether an account has any associated transactions.
+    /// </summary>
+    [McpServerTool, Description("Check if an account has any transactions")]
+    public static async Task<bool> HasTransactionsForAccount(
+        IQueryDispatcher dispatcher,
+        [Description("The account ID")] string accountId)
+    {
+        if (!IsValidObjectId(accountId))
+        {
+            return false;
+        }
+
+        return await dispatcher.DispatchAsync(new HasTransactionsForAccountQuery
+        {
+            AccountId = accountId
+        });
+    }
+
+    /// <summary>
+    /// Edits an existing transaction.
+    /// </summary>
+    [McpServerTool, Description("Edit an existing transaction")]
+    public static async Task<string> EditTransaction(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The transaction ID to edit")] string transactionId,
+        [Description("Transaction date (format: yyyy-MM-dd)")] string date,
+        [Description("Transaction name/description")] string name,
+        [Description("Category ID")] string categoryId,
+        [Description("Discriminator: FiatExpense, FiatIncome, BitcoinExpense, BitcoinIncome, FiatToFiatTransfer, BitcoinToBitcoinTransfer, FiatToBitcoinTransfer, or BitcoinToFiatTransfer")] string transactionType,
+        [Description("Source account ID")] string fromAccountId,
+        [Description("Fiat amount (for FiatExpense / FiatIncome)")] decimal? amount = null,
+        [Description("Satoshis amount (for BitcoinExpense / BitcoinIncome / BitcoinToBitcoinTransfer)")] long? amountSats = null,
+        [Description("Destination account ID (for transfers)")] string? toAccountId = null,
+        [Description("Source fiat amount (for FiatToFiatTransfer)")] decimal? fromAmount = null,
+        [Description("Destination fiat amount (for FiatToFiatTransfer)")] decimal? toAmount = null,
+        [Description("Source fiat amount (for FiatToBitcoinTransfer)")] decimal? fromFiatAmount = null,
+        [Description("Destination satoshis (for FiatToBitcoinTransfer)")] long? toSatsAmount = null,
+        [Description("Source satoshis (for BitcoinToFiatTransfer)")] long? fromSatsAmount = null,
+        [Description("Destination fiat amount (for BitcoinToFiatTransfer)")] decimal? toFiatAmount = null,
+        [Description("Optional notes")] string? notes = null,
+        [Description("Optional fixed expense ID to bind")] string? fixedExpenseId = null,
+        [Description("Optional fixed expense reference date (format: yyyy-MM-dd)")] string? fixedExpenseReferenceDate = null,
+        [Description("Exclude from reports and goals")] bool excluded = false)
+    {
+        if (!TryParseDate(date, out var parsedDate))
+        {
+            return "Error: Invalid date format (expected yyyy-MM-dd).";
+        }
+
+        DateOnly? parsedFixedExpenseRefDate = null;
+        if (!string.IsNullOrWhiteSpace(fixedExpenseReferenceDate))
+        {
+            if (!TryParseDate(fixedExpenseReferenceDate, out var parsedRefDate))
+            {
+                return "Error: Invalid fixedExpenseReferenceDate format (expected yyyy-MM-dd).";
+            }
+
+            parsedFixedExpenseRefDate = parsedRefDate;
+        }
+
+        var (details, detailsError) = BuildTransactionDetails(
+            transactionType,
+            fromAccountId,
+            amount,
+            amountSats,
+            toAccountId,
+            fromAmount,
+            toAmount,
+            fromFiatAmount,
+            toSatsAmount,
+            fromSatsAmount,
+            toFiatAmount);
+
+        if (details is null)
+        {
+            return detailsError ?? "Error: Invalid transaction details.";
+        }
+
+        var result = await dispatcher.DispatchAsync(new EditTransactionCommand
+        {
+            TransactionId = transactionId,
+            Date = parsedDate,
+            Name = name,
+            CategoryId = categoryId,
+            Details = details,
+            Notes = notes,
+            FixedExpenseId = string.IsNullOrWhiteSpace(fixedExpenseId) ? null : fixedExpenseId,
+            FixedExpenseReferenceDate = parsedFixedExpenseRefDate,
+            IsExcluded = excluded
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Transaction {transactionId} updated successfully.";
+    }
+
+    /// <summary>
+    /// Deletes all transactions belonging to a transaction group.
+    /// </summary>
+    [McpServerTool, Description("Delete all transactions in a transaction group")]
+    public static async Task<string> DeleteTransactionGroup(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The transaction group ID to delete")] string groupId)
+    {
+        var result = await dispatcher.DispatchAsync(new DeleteTransactionGroupCommand
+        {
+            GroupId = groupId
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Deleted {result.Value.DeletedCount} transaction(s) in group {groupId}.";
+    }
+
+    /// <summary>
+    /// Binds a transaction to a fixed expense for a specific reference date.
+    /// </summary>
+    [McpServerTool, Description("Bind a transaction to a fixed expense")]
+    public static async Task<string> BindTransactionToFixedExpense(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The transaction ID")] string transactionId,
+        [Description("The fixed expense ID")] string fixedExpenseId,
+        [Description("Fixed expense reference date (format: yyyy-MM-dd)")] string referenceDate)
+    {
+        if (!TryParseDate(referenceDate, out var parsedRefDate))
+        {
+            return "Error: Invalid referenceDate format (expected yyyy-MM-dd).";
+        }
+
+        var result = await dispatcher.DispatchAsync(new BindTransactionToFixedExpenseCommand
+        {
+            TransactionId = transactionId,
+            FixedExpenseId = fixedExpenseId,
+            ReferenceDate = parsedRefDate
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Transaction {transactionId} bound to fixed expense {fixedExpenseId}.";
+    }
+
+    /// <summary>
+    /// Unbinds a transaction from its fixed expense.
+    /// </summary>
+    [McpServerTool, Description("Unbind a transaction from its fixed expense")]
+    public static async Task<string> UnbindTransactionFromFixedExpense(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The transaction ID")] string transactionId)
+    {
+        var result = await dispatcher.DispatchAsync(new UnbindTransactionFromFixedExpenseCommand
+        {
+            TransactionId = transactionId
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Transaction {transactionId} unbound from fixed expense.";
+    }
+
+    private static bool IsValidObjectId(string? id)
+    {
+        return !string.IsNullOrEmpty(id) && id.Length == 24 && id.All(Uri.IsHexDigit);
+    }
+
+    private static bool TryParseDate(string? dateString, out DateOnly parsedDate)
+    {
+        if (DateOnly.TryParseExact(dateString, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate))
+        {
+            return true;
+        }
+
+        return DateOnly.TryParse(dateString, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
+    }
+
+    private static (TransactionDetailsDto? Details, string? Error) BuildTransactionDetails(
+        string transactionType,
+        string fromAccountId,
+        decimal? amount,
+        long? amountSats,
+        string? toAccountId,
+        decimal? fromAmount,
+        decimal? toAmount,
+        decimal? fromFiatAmount,
+        long? toSatsAmount,
+        long? fromSatsAmount,
+        decimal? toFiatAmount)
+    {
+        return transactionType.Trim().ToUpperInvariant() switch
+        {
+            "FIATEXPENSE" => amount.HasValue
+                ? (new FiatTransactionDto { FromAccountId = fromAccountId, Amount = amount.Value, IsCredit = false }, null)
+                : (null, "Error: 'amount' is required for FiatExpense."),
+            "FIATINCOME" => amount.HasValue
+                ? (new FiatTransactionDto { FromAccountId = fromAccountId, Amount = amount.Value, IsCredit = true }, null)
+                : (null, "Error: 'amount' is required for FiatIncome."),
+            "BITCOINEXPENSE" => amountSats.HasValue
+                ? (new BitcoinTransactionDto { FromAccountId = fromAccountId, AmountSats = amountSats.Value, IsCredit = false }, null)
+                : (null, "Error: 'amountSats' is required for BitcoinExpense."),
+            "BITCOININCOME" => amountSats.HasValue
+                ? (new BitcoinTransactionDto { FromAccountId = fromAccountId, AmountSats = amountSats.Value, IsCredit = true }, null)
+                : (null, "Error: 'amountSats' is required for BitcoinIncome."),
+            "FIATTOFIATTRANSFER" => !string.IsNullOrWhiteSpace(toAccountId) && fromAmount.HasValue && toAmount.HasValue
+                ? (new FiatToFiatTransferDto { FromAccountId = fromAccountId, ToAccountId = toAccountId, FromAmount = fromAmount.Value, ToAmount = toAmount.Value }, null)
+                : (null, "Error: 'toAccountId', 'fromAmount', and 'toAmount' are required for FiatToFiatTransfer."),
+            "BITCOINTOBITCOINTRANSFER" => !string.IsNullOrWhiteSpace(toAccountId) && amountSats.HasValue
+                ? (new BitcoinToBitcoinTransferDto { FromAccountId = fromAccountId, ToAccountId = toAccountId, AmountSats = amountSats.Value }, null)
+                : (null, "Error: 'toAccountId' and 'amountSats' are required for BitcoinToBitcoinTransfer."),
+            "FIATTOBITCOINTRANSFER" => !string.IsNullOrWhiteSpace(toAccountId) && fromFiatAmount.HasValue && toSatsAmount.HasValue
+                ? (new FiatToBitcoinTransferDto { FromAccountId = fromAccountId, ToAccountId = toAccountId, FromFiatAmount = fromFiatAmount.Value, ToSatsAmount = toSatsAmount.Value }, null)
+                : (null, "Error: 'toAccountId', 'fromFiatAmount', and 'toSatsAmount' are required for FiatToBitcoinTransfer."),
+            "BITCOINTOFIATTRANSFER" => !string.IsNullOrWhiteSpace(toAccountId) && fromSatsAmount.HasValue && toFiatAmount.HasValue
+                ? (new BitcoinToFiatTransferDto { FromAccountId = fromAccountId, ToAccountId = toAccountId, FromSatsAmount = fromSatsAmount.Value, ToFiatAmount = toFiatAmount.Value }, null)
+                : (null, "Error: 'toAccountId', 'fromSatsAmount', and 'toFiatAmount' are required for BitcoinToFiatTransfer."),
+            _ => (null, $"Error: Unknown transactionType '{transactionType}'.")
+        };
     }
 
     private static DateOnly? ParseDate(string? dateString)

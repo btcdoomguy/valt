@@ -2,11 +2,13 @@ using System.ComponentModel;
 using ModelContextProtocol.Server;
 using Valt.App.Kernel.Commands;
 using Valt.App.Kernel.Queries;
+using Valt.App.Modules.Budget.Categories.Commands.ChangeCategoryParent;
 using Valt.App.Modules.Budget.Categories.Commands.CreateCategory;
 using Valt.App.Modules.Budget.Categories.Commands.DeleteCategory;
 using Valt.App.Modules.Budget.Categories.Commands.EditCategory;
 using Valt.App.Modules.Budget.Categories.DTOs;
 using Valt.App.Modules.Budget.Categories.Queries.GetCategories;
+using Valt.App.Modules.Budget.Categories.Queries.GetCategory;
 using Valt.App.Kernel.Notifications;
 using Valt.Infra.Mcp.Notifications;
 
@@ -27,6 +29,17 @@ public class CategoryTools
     {
         var result = await dispatcher.DispatchAsync(new GetCategoriesQuery());
         return result.Items;
+    }
+
+    /// <summary>
+    /// Gets a single category by ID.
+    /// </summary>
+    [McpServerTool, Description("Get a single category by its ID")]
+    public static async Task<CategoryDTO?> GetCategory(
+        IQueryDispatcher dispatcher,
+        [Description("The category ID")] string categoryId)
+    {
+        return await dispatcher.DispatchAsync(new GetCategoryQuery { CategoryId = categoryId });
     }
 
     /// <summary>
@@ -104,5 +117,30 @@ public class CategoryTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Category {categoryId} deleted successfully";
+    }
+
+    /// <summary>
+    /// Changes the parent of an existing category (or promotes it to root).
+    /// </summary>
+    [McpServerTool, Description("Change a category's parent (omit or pass empty newParentId to promote to root)")]
+    public static async Task<string> ChangeCategoryParent(
+        ICommandDispatcher dispatcher,
+        INotificationPublisher publisher,
+        [Description("The category ID to reparent")] string categoryId,
+        [Description("Optional new parent category ID (null or empty to promote to root)")] string? newParentId = null)
+    {
+        var result = await dispatcher.DispatchAsync(new ChangeCategoryParentCommand
+        {
+            CategoryId = categoryId,
+            NewParentId = string.IsNullOrWhiteSpace(newParentId) ? null : newParentId
+        });
+
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Category {categoryId} parent updated successfully";
     }
 }
