@@ -6,10 +6,10 @@ current_phase: 69
 current_phase_name: Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity
 status: complete
 stopped_at: Phase 69 complete (Milestone v0.20 ready for audit/completion)
-last_updated: "2026-12-28T11:34:00.000Z"
+last_updated: "2026-12-29T22:58:27.180Z"
 last_activity: 2026-12-28
 last_activity_desc: Completed Phase 69 (11 MCP tools + integration tests + .claude/docs/ updates)
-state_head: a08b7be250fc66eb4279f5716fae1f44cfac75e8
+state_head: 56cdf12d65f499136d5817a252e18ebe339289b1
 progress:
   total_phases: 2
   completed_phases: 2
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-26)
 Phase: 69 (Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity) — COMPLETE
 Plan: 4/4
 Status: Phase 69 verified (107/107 MCP & Architecture tests passing) — Milestone v0.20 complete
-Last activity: 2026-12-28 — Completed Phase 69 (4 plans across 3 waves)
+Last activity: 2026-12-29 - Completed quick task 261229-rkd: update the nuget for skiasharpsview.avalonia to use the 2.2.0 and adjust what is needed
 
 ## Performance Metrics
 
@@ -383,6 +383,7 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261223-rfh | Show spinning icon and Updating... caption while Assets Refresh button is disabled | 2026-12-23 | d5748a5 | [261223-rfh-assets-refresh-button-progress](./quick/261223-rfh-assets-refresh-button-progress/) |
 | 261223-l9v | Recalculate BTC leveraged positions in AssetQueries and WealthPanelViewModel when Price Simulator is active | 2026-12-23 | 1bf8383 | [261223-l9v-price-simulator-btc-leverage-wealth-assets](./quick/261223-l9v-price-simulator-btc-leverage-wealth-assets/) |
 | 261227-safemode-account-groups | Fix Account Group panel showing totals when Safe Mode is active (F-04) | 2026-12-27 | TBD | [261227-safemode-account-groups](./quick/261227-safemode-account-groups/) |
+| 261229-rkd | update the nuget for skiasharpsview.avalonia to use the 2.2.0 and adjust what is needed | 2026-12-29 | 56cdf12 | [261229-rkd-update-the-nuget-for-skiasharpsview-aval](./quick/261229-rkd-update-the-nuget-for-skiasharpsview-aval/) |
 
 ## Deferred Items
 
