@@ -7,6 +7,8 @@ using Valt.App.Modules.LoanReports.DTOs;
 using Valt.App.Modules.LoanReports.Queries;
 using Valt.App.Modules.SpendingAnalytics.DTOs;
 using Valt.App.Modules.SpendingAnalytics.Queries;
+using Valt.App.Modules.SpendingEvolution.DTOs;
+using Valt.App.Modules.SpendingEvolution.Queries;
 using Valt.Core.Common;
 using Valt.Core.Modules.Budget.Accounts;
 using Valt.Core.Modules.Budget.Categories;
@@ -495,6 +497,42 @@ public class ReportTools
         };
     }
 
+    /// <summary>
+    /// Gets monthly spending evolution in fiat and sats over a date range.
+    /// </summary>
+    [McpServerTool, Description("Get monthly spending evolution (income, expenses, net savings) in fiat and sats over a date range")]
+    public static async Task<SpendingEvolutionResultDto> GetSpendingEvolution(
+        IQueryDispatcher dispatcher,
+        [Description("Start date of the range (format: yyyy-MM-dd)")] string startDate,
+        [Description("End date of the range (format: yyyy-MM-dd)")] string endDate,
+        [Description("Optional filter by account IDs (comma-separated)")] string? accountIds = null,
+        [Description("Optional filter by category IDs (comma-separated)")] string? categoryIds = null)
+    {
+        var from = DateOnly.Parse(startDate);
+        var to = DateOnly.Parse(endDate);
+
+        var data = await dispatcher.DispatchAsync(new GetSpendingEvolutionQuery
+        {
+            From = from,
+            To = to,
+            AccountIds = ParseOptionalIds(accountIds),
+            CategoryIds = ParseOptionalIds(categoryIds)
+        });
+
+        return new SpendingEvolutionResultDto
+        {
+            PrimaryCurrency = data.PrimaryCurrency,
+            HasMissingPriceInSats = data.HasMissingPriceInSats,
+            Months = data.Months.Select(m => new SpendingEvolutionMonthResultDto
+            {
+                Month = m.Month.ToString("yyyy-MM-dd"),
+                FiatTotal = m.FiatTotal,
+                SatsTotal = m.SatsTotal,
+                TransactionCount = m.TransactionCount
+            }).ToList()
+        };
+    }
+
     #region DTOs
 
 public class SpendingAnalyticsResultDto
@@ -708,6 +746,21 @@ public class WealthOverviewItemResultDto
     public required decimal FiatTotal { get; init; }
     public required decimal BtcTotal { get; init; }
     public required decimal AssetsTotalFiat { get; init; }
+}
+
+public class SpendingEvolutionResultDto
+{
+    public required string PrimaryCurrency { get; init; }
+    public required bool HasMissingPriceInSats { get; init; }
+    public required IReadOnlyList<SpendingEvolutionMonthResultDto> Months { get; init; }
+}
+
+public class SpendingEvolutionMonthResultDto
+{
+    public required string Month { get; init; }
+    public required decimal FiatTotal { get; init; }
+    public required long SatsTotal { get; init; }
+    public required int TransactionCount { get; init; }
 }
 
 #endregion

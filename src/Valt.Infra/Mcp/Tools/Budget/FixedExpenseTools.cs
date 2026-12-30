@@ -1,14 +1,23 @@
 using System.ComponentModel;
+using System.Globalization;
 using ModelContextProtocol.Server;
+using Valt.App.Kernel;
 using Valt.App.Kernel.Commands;
+using Valt.App.Kernel.Notifications;
 using Valt.App.Kernel.Queries;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.CreateFixedExpense;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.DeleteFixedExpense;
 using Valt.App.Modules.Budget.FixedExpenses.Commands.EditFixedExpense;
+using Valt.App.Modules.Budget.FixedExpenses.Commands.IgnoreFixedExpense;
+using Valt.App.Modules.Budget.FixedExpenses.Commands.MarkFixedExpenseAsPaid;
+using Valt.App.Modules.Budget.FixedExpenses.Commands.UndoIgnoreFixedExpense;
+using Valt.App.Modules.Budget.FixedExpenses.Commands.UnmarkFixedExpenseAsPaid;
 using Valt.App.Modules.Budget.FixedExpenses.DTOs;
 using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpense;
+using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpenseHistory;
+using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpenseNames;
 using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpenses;
-using Valt.App.Kernel.Notifications;
+using Valt.App.Modules.Budget.FixedExpenses.Queries.GetFixedExpensesOfMonth;
 using Valt.Infra.Mcp.Notifications;
 
 namespace Valt.Infra.Mcp.Tools.Budget;
@@ -181,4 +190,187 @@ public class FixedExpenseTools
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Fixed expense {fixedExpenseId} deleted successfully";
     }
+
+    /// <summary>
+    /// Gets fixed expense occurrences for a specific month.
+    /// </summary>
+    [McpServerTool, Description("Get all fixed expense occurrences and payment states for a target month")]
+    public static async Task<IReadOnlyList<FixedExpenseEntryDTO>> GetFixedExpensesOfMonth(
+        IQueryDispatcher dispatcher,
+        [Description("Target month (format: yyyy-MM or yyyy-MM-dd)")] string monthYear)
+    {
+        if (!TryParseMonthDate(monthYear, out var parsedMonth))
+        {
+            return [];
+        }
+
+        return await dispatcher.DispatchAsync(new GetFixedExpensesOfMonthQuery(parsedMonth));
+    }
+
+    /// <summary>
+    /// Gets the transaction and price history of a fixed expense.
+    /// </summary>
+    [McpServerTool, Description("Get transaction and price history for a fixed expense")]
+    public static async Task<FixedExpenseHistoryDTO?> GetFixedExpenseHistory(
+        IQueryDispatcher dispatcher,
+        [Description("The fixed expense ID")] string fixedExpenseId)
+    {
+        if (!IsValidObjectId(fixedExpenseId))
+        {
+            return null;
+        }
+
+        return await dispatcher.DispatchAsync(new GetFixedExpenseHistoryQuery { FixedExpenseId = fixedExpenseId });
+    }
+
+    /// <summary>
+    /// Gets fixed expense names for autocomplete/selection.
+    /// </summary>
+    [McpServerTool, Description("Get enabled fixed expense names (optionally including a specific disabled fixed expense ID)")]
+    public static async Task<FixedExpenseNamesDTO> GetFixedExpenseNames(
+        IQueryDispatcher dispatcher,
+        [Description("Optional current fixed expense ID to include even if disabled")] string? currentFixedExpenseId = null)
+    {
+        var validId = !string.IsNullOrWhiteSpace(currentFixedExpenseId) && IsValidObjectId(currentFixedExpenseId)
+            ? currentFixedExpenseId
+            : null;
+
+        return await dispatcher.DispatchAsync(new GetFixedExpenseNamesQuery { CurrentFixedExpenseId = validId });
+    }
+
+    /// <summary>
+    /// Marks a fixed expense occurrence as manually paid.
+    /// </summary>
+    [McpServerTool, Description("Mark a fixed expense occurrence as manually paid for a reference date")]
+    public static Task<string> MarkFixedExpenseAsPaid(
+        ICommandDispatcher dispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The fixed expense ID")] string fixedExpenseId,
+        [Description("Reference date of the occurrence (format: yyyy-MM-dd)")] string referenceDate)
+        => ExecuteFixedExpenseStateCommandAsync(
+            dispatcher,
+            queryDispatcher,
+            publisher,
+            fixedExpenseId,
+            referenceDate,
+            date => new MarkFixedExpenseAsPaidCommand(fixedExpenseId, date),
+            "marked as paid");
+
+    /// <summary>
+    /// Unmarks a fixed expense occurrence that was marked as manually paid.
+    /// </summary>
+    [McpServerTool, Description("Unmark a manually paid fixed expense occurrence for a reference date")]
+    public static Task<string> UnmarkFixedExpenseAsPaid(
+        ICommandDispatcher dispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The fixed expense ID")] string fixedExpenseId,
+        [Description("Reference date of the occurrence (format: yyyy-MM-dd)")] string referenceDate)
+        => ExecuteFixedExpenseStateCommandAsync(
+            dispatcher,
+            queryDispatcher,
+            publisher,
+            fixedExpenseId,
+            referenceDate,
+            date => new UnmarkFixedExpenseAsPaidCommand(fixedExpenseId, date),
+            "unmarked as paid");
+
+    /// <summary>
+    /// Ignores a fixed expense occurrence for a reference date.
+    /// </summary>
+    [McpServerTool, Description("Ignore a fixed expense occurrence for a reference date")]
+    public static Task<string> IgnoreFixedExpense(
+        ICommandDispatcher dispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The fixed expense ID")] string fixedExpenseId,
+        [Description("Reference date of the occurrence (format: yyyy-MM-dd)")] string referenceDate)
+        => ExecuteFixedExpenseStateCommandAsync(
+            dispatcher,
+            queryDispatcher,
+            publisher,
+            fixedExpenseId,
+            referenceDate,
+            date => new IgnoreFixedExpenseCommand(fixedExpenseId, date),
+            "ignored");
+
+    /// <summary>
+    /// Undoes ignoring a fixed expense occurrence for a reference date.
+    /// </summary>
+    [McpServerTool, Description("Undo ignoring a fixed expense occurrence for a reference date")]
+    public static Task<string> UndoIgnoreFixedExpense(
+        ICommandDispatcher dispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The fixed expense ID")] string fixedExpenseId,
+        [Description("Reference date of the occurrence (format: yyyy-MM-dd)")] string referenceDate)
+        => ExecuteFixedExpenseStateCommandAsync(
+            dispatcher,
+            queryDispatcher,
+            publisher,
+            fixedExpenseId,
+            referenceDate,
+            date => new UndoIgnoreFixedExpenseCommand(fixedExpenseId, date),
+            "un-ignored");
+
+    private static async Task<string> ExecuteFixedExpenseStateCommandAsync(
+        ICommandDispatcher dispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        string fixedExpenseId,
+        string referenceDate,
+        Func<DateOnly, ICommand<Unit>> commandFactory,
+        string successVerb)
+    {
+        if (!DateOnly.TryParseExact(referenceDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate)
+            && !DateOnly.TryParse(referenceDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate))
+        {
+            return "Error: Invalid referenceDate format (expected yyyy-MM-dd).";
+        }
+
+        if (string.IsNullOrWhiteSpace(fixedExpenseId) || !IsValidObjectId(fixedExpenseId))
+        {
+            return $"Error: Fixed expense '{fixedExpenseId}' not found.";
+        }
+
+        var existing = await queryDispatcher.DispatchAsync(new GetFixedExpenseQuery { FixedExpenseId = fixedExpenseId });
+        if (existing is null)
+        {
+            return $"Error: Fixed expense '{fixedExpenseId}' not found.";
+        }
+
+        var result = await dispatcher.DispatchAsync(commandFactory(parsedDate));
+        if (result.IsFailure)
+        {
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+        }
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Fixed expense '{fixedExpenseId}' {successVerb} for {parsedDate:yyyy-MM-dd}";
+    }
+
+    private static bool TryParseMonthDate(string? input, out DateOnly result)
+    {
+        result = default;
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return false;
+        }
+
+        if (DateOnly.TryParseExact(input, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out result))
+        {
+            return true;
+        }
+
+        if (DateOnly.TryParseExact(input, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out result))
+        {
+            return true;
+        }
+
+        return DateOnly.TryParse(input, CultureInfo.InvariantCulture, DateTimeStyles.None, out result);
+    }
+
+    private static bool IsValidObjectId(string? id)
+        => !string.IsNullOrEmpty(id) && id.Length == 24 && id.All(Uri.IsHexDigit);
 }

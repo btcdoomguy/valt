@@ -194,6 +194,32 @@ SpendingAnalyticsResultDto
 
 > Note: Savings rate is not exposed by this MCP tool because the shipped v0.7 codebase does not include a dedicated savings-rate query or UI panel.
 
+### `ReportTools.GetSpendingEvolution`
+
+**`ReportTools.GetSpendingEvolution`** (`src/Valt.Infra/Mcp/Tools/ReportTools.cs`)
+
+Returns monthly spending evolution in fiat and sats over a date range (`GetSpendingEvolutionQuery`).
+
+Parameters:
+
+- `startDate` / `endDate` (`string`, `yyyy-MM-dd`) — date range.
+- `accountIds` / `categoryIds` (`string?`, comma-separated) — optional filters.
+
+Result structure:
+
+```csharp
+SpendingEvolutionResultDto
+  PrimaryCurrency: string
+  HasMissingPriceInSats: bool
+  Months: SpendingEvolutionMonthResultDto[]
+    Month: string (yyyy-MM-dd)
+    FiatTotal: decimal
+    SatsTotal: long
+    TransactionCount: int
+```
+
+> Note: Alert dismissal reset is exposed on `AlertTools.ResetDismissedAlerts` (`src/Valt.Infra/Mcp/Tools/AlertTools.cs`).
+
 ## BTC-Denominated Metrics
 
 v0.7 adds a BTC-denominated view of income and spending so users can see how many sats they earned, spent, and stacked each month.

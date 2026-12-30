@@ -106,7 +106,16 @@ None — all milestones through v0.11 shipped. The next milestone will be scoped
 - **Phase 56 complete** (2026-11-24) — Bitcoin 4-Year Cycle Spiral Chart in Price History: added `BitcoinCycleSpiralCalculator` (1,461-day polar angle mapping from `2009-01-01`, 10-decade $\log_{10}$ radial scaling from `$0.001` to `$1M`, halving milestone detection, and nearest-point hit-testing), `BitcoinCycleSpiralChartControl` custom Avalonia `Control` (concentric log10 price rings, 8 radial spokes, cardinal year labels, $+90^\circ$ rotated price labels, Bitcoin-orange spiral trajectory, halving markers, legend, and clamped hover tooltip), `PriceHistoryViewModel`/`PriceHistoryView.axaml` segmented mode toggle (`Line Chart (5Y)` vs `4-Year Cycle Spiral`), trilingual localization (`en-US`, `pt-BR`, `es`), and 10 NUnit unit tests. 1/1 plans, 1958 tests green.
 - **Phase 57 complete** (2026-11-30) — UI Look & Feel Overhaul (v0.14): added 1px `Background400Brush` outer window/modal border framing (`Border.modal-container`) and upgraded `CustomTitleBar` to 34px with a 1px bottom divider and semantic hover buttons; established `Border.card`, `Button.secondary`, `Geist`/`GeistMono` control and `DataGrid` typography, and bordered pill `DateCalendarSelector`; added Material Design icons to `MainView` menus, tab action buttons (`TransactionListView`, `ReportsView`, `AvgPriceView`, `AssetsView`), and dialog action buttons across `ValtMessageBox` and all 36 modal windows; modernized the Transactions tab 3-column layout (`280px` / `*` / `340px`, elevated Total Wealth card, unified Accounts header bar, 2-row `AccountItemControl`, 56px center toolbar, 44px Month/Year right pill); and upgraded Reports tab data presentation (340px `DashboardDataUserControl` KPI cards, integrated simulation/Category Filter bar, `Border.card` chart containers, and `GeistMono` right-aligned `MonthlyTotalsGrid`). 4/4 plans, 1972 tests green.
 
-## Current Milestone: v0.19 Recurring Goals & Alerts Center
+## Current Milestone: v0.20 Complete MCP Server Coverage
+
+**Goal:** Expose all remaining unexposed `Valt.App` Commands and Queries through the embedded MCP server (`src/Valt.Infra/Mcp/Tools/`), bringing MCP coverage to full parity with the Application layer.
+
+**Target features:**
+- Budget MCP parity (`TransactionTools`, `FixedExpenseTools`, `AccountTools`, `CategoryTools`) — 24 new tools covering all unexposed Budget commands and queries
+- Portfolio, Goals, AvgPrice, Alerts & Reports MCP parity (`AssetTools`, `GoalTools`, `AvgPriceTools`, `AlertTools`, `ReportTools`) — 11 new tools covering all remaining unexposed App commands and queries
+- `McpDataChangedNotification` publishing on all new mutations, integration tests, and `.claude/docs/` updates
+
+## Previous Milestone: v0.19 Recurring Goals & Alerts Center (Complete)
 
 **Goal:** Eliminate manual recreation of monthly/yearly goals with auto-repeat, and surface portfolio risks, due obligations, and goal warnings in a unified, localized Alerts Center.
 
@@ -196,4 +205,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-26 after Milestone v0.19 initialized*
+*Last updated: 2026-12-28 after Milestone v0.20 initialized*

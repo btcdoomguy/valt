@@ -314,4 +314,144 @@ public class GoalToolsTests : IntegrationTest
 
         await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
     }
+
+    [Test]
+    public async Task RecalculateGoal_ValidGoal_MarksStaleAndPublishesNotification()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+        var goal = GoalBuilder.AStackBitcoinGoal(500_000)
+            .WithRefDate(new DateOnly(2025, 5, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .Build();
+        await _goalRepository.SaveAsync(goal);
+
+        // Act
+        var result = await GoalTools.RecalculateGoal(_commandDispatcher, publisher, goal.Id.Value);
+        var staleGoals = await GoalTools.GetStaleGoals(_queryDispatcher);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Does.Not.StartWith("Error:"));
+            Assert.That(result, Does.Contain(goal.Id.Value));
+            Assert.That(staleGoals.Any(g => g.Id == goal.Id.Value), Is.True);
+        });
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task RecalculateGoal_EmptyOrUnknownId_ReturnsErrorWithoutPublishing()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+
+        // Act
+        var emptyResult = await GoalTools.RecalculateGoal(_commandDispatcher, publisher, "   ");
+        var unknownResult = await GoalTools.RecalculateGoal(_commandDispatcher, publisher, "000000000000000000000000");
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(emptyResult, Is.EqualTo("Error: Goal ID is required"));
+            Assert.That(unknownResult, Does.StartWith("Error:"));
+        });
+        await publisher.DidNotReceive().PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task GetStaleGoals_ReturnsStaleGoals_WithoutPublishingNotification()
+    {
+        // Arrange
+        var staleGoal = GoalBuilder.AStackBitcoinGoal(100_000)
+            .WithRefDate(new DateOnly(2025, 5, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .Build();
+        staleGoal.MarkAsStale();
+        await _goalRepository.SaveAsync(staleGoal);
+
+        // Act
+        var staleGoals = await GoalTools.GetStaleGoals(_queryDispatcher);
+
+        // Assert
+        Assert.That(staleGoals.Any(g => g.Id == staleGoal.Id.Value), Is.True);
+    }
+
+    [Test]
+    public async Task CopyGoalsFromLastMonth_ValidDate_CopiesPriorMonthGoalsAndPublishesNotification()
+    {
+        // Arrange: non-recurring monthly goal in May 2025
+        var publisher = Substitute.For<INotificationPublisher>();
+        var mayGoal = GoalBuilder.ASpendingLimitGoal(2_000m)
+            .WithRefDate(new DateOnly(2025, 5, 1))
+            .WithPeriod(GoalPeriods.Monthly)
+            .Build();
+        await _goalRepository.SaveAsync(mayGoal);
+
+        // Act: copy into June 2025
+        var result = await GoalTools.CopyGoalsFromLastMonth(_commandDispatcher, publisher, "2025-06-15");
+        var juneGoals = await GoalTools.GetGoals(_queryDispatcher, "2025-06-15");
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Is.EqualTo("Copied 1 goal(s) from last month"));
+            Assert.That(juneGoals, Has.Count.EqualTo(1));
+        });
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task CopyGoalsFromLastMonth_InvalidDate_ReturnsErrorWithoutPublishing()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+
+        // Act
+        var result = await GoalTools.CopyGoalsFromLastMonth(_commandDispatcher, publisher, "not-a-date");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("Error: Invalid currentDate format (expected yyyy-MM-dd)"));
+        await publisher.DidNotReceive().PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task MaterializeRecurringGoals_ValidDate_MaterializesAndPublishesNotification()
+    {
+        // Arrange: recurring monthly goal in May 2025
+        var publisher = Substitute.For<INotificationPublisher>();
+        await GoalTools.CreateStackBitcoinGoal(
+            _commandDispatcher,
+            Substitute.For<INotificationPublisher>(),
+            refDate: "2025-05-01",
+            period: (int)GoalPeriods.Monthly,
+            targetSats: 150_000,
+            isRecurring: true);
+
+        // Act: materialize as of June 15, 2025
+        var result = await GoalTools.MaterializeRecurringGoals(_commandDispatcher, publisher, "2025-06-15");
+        var juneGoals = await GoalTools.GetGoals(_queryDispatcher, "2025-06-15");
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Is.EqualTo("Materialized 1 recurring goal(s)"));
+            Assert.That(juneGoals, Has.Count.EqualTo(1));
+        });
+        await publisher.Received(1).PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
+
+    [Test]
+    public async Task MaterializeRecurringGoals_InvalidDate_ReturnsErrorWithoutPublishing()
+    {
+        // Arrange
+        var publisher = Substitute.For<INotificationPublisher>();
+
+        // Act
+        var result = await GoalTools.MaterializeRecurringGoals(_commandDispatcher, publisher, "invalid-date");
+
+        // Assert
+        Assert.That(result, Is.EqualTo("Error: Invalid today format (expected yyyy-MM-dd)"));
+        await publisher.DidNotReceive().PublishAsync(Arg.Any<McpDataChangedNotification>());
+    }
 }

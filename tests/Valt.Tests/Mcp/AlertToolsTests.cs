@@ -201,4 +201,46 @@ public class AlertToolsTests : IntegrationTest
         await _mockPublisher.DidNotReceive().PublishAsync(
             Arg.Any<McpDataChangedNotification>());
     }
+
+    [Test]
+    public async Task ResetDismissedAlerts_ResurfacesDismissedAlert_AndPublishesNotification()
+    {
+        var alertKey = SeedDueTodayFixedExpense();
+
+        var dismissResponse = await AlertTools.DismissAlert(
+            _commandDispatcher,
+            _queryDispatcher,
+            _mockPublisher,
+            alertKey);
+        Assert.That(dismissResponse, Does.Not.StartWith("Error:"));
+
+        var suppressedAlerts = await AlertTools.GetAlerts(_queryDispatcher);
+        Assert.That(suppressedAlerts, Is.Empty);
+
+        _mockPublisher.ClearReceivedCalls();
+
+        var resetResponse = await AlertTools.ResetDismissedAlerts(_commandDispatcher, _mockPublisher);
+
+        Assert.That(resetResponse, Does.Not.StartWith("Error:"));
+        await _mockPublisher.Received(1).PublishAsync(
+            Arg.Any<McpDataChangedNotification>());
+
+        var resurfacedAlerts = await AlertTools.GetAlerts(_queryDispatcher);
+        Assert.That(resurfacedAlerts, Has.Count.EqualTo(1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(resurfacedAlerts[0].AlertKey, Is.EqualTo(alertKey));
+            Assert.That(resurfacedAlerts[0].IsDismissed, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ResetDismissedAlerts_WhenNoDismissedAlertsExist_Succeeds_AndPublishesNotification()
+    {
+        var response = await AlertTools.ResetDismissedAlerts(_commandDispatcher, _mockPublisher);
+
+        Assert.That(response, Does.Not.StartWith("Error:"));
+        await _mockPublisher.Received(1).PublishAsync(
+            Arg.Any<McpDataChangedNotification>());
+    }
 }

@@ -14,6 +14,7 @@ using Valt.App.Modules.Assets.Commands.CreateAssetGroup;
 using Valt.App.Modules.Assets.Commands.DeleteAsset;
 using Valt.App.Modules.Assets.Commands.DeleteAssetGroup;
 using Valt.App.Modules.Assets.Commands.DeleteLoanStateUpdate;
+using Valt.App.Modules.Assets.Commands.EditAsset;
 using Valt.App.Modules.Assets.Commands.EditAssetGroup;
 using Valt.App.Modules.Assets.Commands.MarkAssetAsSold;
 using Valt.App.Modules.Assets.Commands.MoveAssetToGroup;
@@ -29,12 +30,19 @@ using Valt.App.Modules.Assets.Queries.GetAsset;
 using Valt.App.Modules.Assets.Queries.GetAssetGroups;
 using Valt.App.Modules.Assets.Queries.GetAssets;
 using Valt.App.Modules.Assets.Queries.GetAssetSummary;
+using Valt.App.Modules.Assets.Queries.GetBtcLoansDashboard;
 using Valt.App.Modules.Assets.Queries.GetLatestLoanState;
 using Valt.App.Modules.Assets.Queries.GetLoanStateTimeline;
 using Valt.App.Modules.Assets.Queries.GetSoldAssets;
 using Valt.App.Modules.Assets.Queries.GetVisibleAssets;
+using Valt.App.Modules.Assets.Queries.PreviewLiquidityPool;
+using Valt.App.Modules.Budget.Accounts.Queries.GetAccountSummaries;
+using Valt.Core.Common;
 using Valt.Core.Modules.Assets;
 using Valt.App.Kernel.Notifications;
+using Valt.Infra.Crawlers.HistoricPriceCrawlers;
+using Valt.Infra.Crawlers.LivePriceCrawlers.Bitcoin.Providers;
+using Valt.Infra.Crawlers.LivePriceCrawlers.Fiat.Providers;
 using Valt.Infra.Mcp.Notifications;
 using Valt.Infra.Modules.Assets.PriceProviders;
 using Valt.Infra.Settings;
@@ -869,5 +877,421 @@ public class AssetTools
 
         await publisher.PublishAsync(new McpDataChangedNotification());
         return $"Liquidity pool asset {assetId} refreshed successfully.";
+    }
+
+    /// <summary>
+    /// Edits an existing asset with partial-update semantics across all asset types.
+    /// </summary>
+    [McpServerTool, Description("Edit an existing asset. Only provided parameters are updated; omitted parameters keep their current values.")]
+    public static async Task<string> EditAsset(
+        ICommandDispatcher commandDispatcher,
+        IQueryDispatcher queryDispatcher,
+        INotificationPublisher publisher,
+        [Description("The asset ID to edit")] string assetId,
+        [Description("Optional new asset name")] string? name = null,
+        [Description("Optional currency code (e.g., USD, BRL)")] string? currencyCode = null,
+        [Description("Optional icon identifier")] string? icon = null,
+        [Description("Optional include in net worth flag")] bool? includeInNetWorth = null,
+        [Description("Optional visibility flag")] bool? visible = null,
+        [Description("Basic asset: quantity held")] decimal? quantity = null,
+        [Description("Basic/Leveraged asset: ticker symbol")] string? symbol = null,
+        [Description("Price source: 0=Manual, 1=YahooFinance (Basic); 0=Manual, 1=YahooFinance, 2=LivePrice (LeveragedPosition)")] int? priceSource = null,
+        [Description("Basic/Leveraged/BtcLoan: current price per unit (or BTC price for BtcLoan)")] decimal? currentPrice = null,
+        [Description("Basic/RealEstate: acquisition date (yyyy-MM-dd)")] string? acquisitionDate = null,
+        [Description("Basic/RealEstate: acquisition price")] decimal? acquisitionPrice = null,
+        [Description("RealEstate: property address")] string? address = null,
+        [Description("RealEstate: current market value")] decimal? currentValue = null,
+        [Description("RealEstate: monthly rental income")] decimal? monthlyRentalIncome = null,
+        [Description("LeveragedPosition: collateral amount")] decimal? collateral = null,
+        [Description("LeveragedPosition: entry price")] decimal? entryPrice = null,
+        [Description("LeveragedPosition: leverage multiplier")] decimal? leverage = null,
+        [Description("LeveragedPosition: liquidation price")] decimal? liquidationPrice = null,
+        [Description("LeveragedPosition: true for long, false for short")] bool? isLong = null,
+        [Description("LeveragedPosition: input mode (0=Collateral, 1=ExactPosition)")] int? inputMode = null,
+        [Description("LeveragedPosition: exact position size")] decimal? positionSize = null,
+        [Description("LeveragedPosition: collateral asset type (0=Fiat, 1=Btc)")] int? collateralAssetType = null,
+        [Description("LeveragedPosition: contract count (for BTC collateral)")] decimal? contractCount = null,
+        [Description("LeveragedPosition: contract size USD (for BTC collateral)")] decimal? contractSizeUsd = null,
+        [Description("BtcLoan: platform name")] string? platformName = null,
+        [Description("BtcLoan: collateral in satoshis")] long? collateralSats = null,
+        [Description("BtcLoan: borrowed fiat amount")] decimal? loanAmount = null,
+        [Description("BtcLoan/BtcLending: annual percentage rate")] decimal? apr = null,
+        [Description("BtcLoan: initial LTV percentage")] decimal? initialLtv = null,
+        [Description("BtcLoan: liquidation LTV percentage")] decimal? liquidationLtv = null,
+        [Description("BtcLoan: margin call LTV percentage")] decimal? marginCallLtv = null,
+        [Description("BtcLoan: fees paid")] decimal? fees = null,
+        [Description("BtcLoan: loan start date (yyyy-MM-dd)")] string? loanStartDate = null,
+        [Description("BtcLoan/BtcLending: repayment date (yyyy-MM-dd)")] string? repaymentDate = null,
+        [Description("BtcLoan/BtcLending: status (0=Active, 1=Repaid)")] int? loanStatus = null,
+        [Description("BtcLoan: fixed total debt")] decimal? fixedTotalDebt = null,
+        [Description("BtcLending: amount lent")] decimal? amountLent = null,
+        [Description("BtcLending: borrower or platform name")] string? borrowerOrPlatformName = null,
+        [Description("BtcLending: lending start date (yyyy-MM-dd)")] string? lendingStartDate = null,
+        [Description("LiquidityPool: protocol (0=UniswapV3..6=HyperSwapV3)")] int? poolProtocol = null,
+        [Description("LiquidityPool: network (0=Base..5=HyperEvm)")] int? poolNetwork = null,
+        [Description("LiquidityPool: position token ID")] string? positionTokenId = null,
+        [Description("LiquidityPool: custom RPC URL")] string? customRpcUrl = null,
+        [Description("LiquidityPool: include uncollected fees in value")] bool? includeUncollectedFeesInValue = null,
+        [Description("LiquidityPool: initial deposit value")] decimal? initialDepositValue = null,
+        [Description("LiquidityPool: initial token 0 amount")] decimal? initialToken0Amount = null,
+        [Description("LiquidityPool: initial token 1 amount")] decimal? initialToken1Amount = null,
+        [Description("LiquidityPool: opened date (yyyy-MM-dd)")] string? openedDate = null,
+        [Description("LiquidityPool: realized fees value")] decimal? realizedFeesValue = null)
+    {
+        var existing = await queryDispatcher.DispatchAsync(new GetAssetQuery { AssetId = assetId });
+        if (existing is null)
+            return $"Error: Asset with ID '{assetId}' not found.";
+
+        if (!TryParseOptionalDate(acquisitionDate, nameof(acquisitionDate), out var parsedAcquisitionDate, out var dateError) ||
+            !TryParseOptionalDate(loanStartDate, nameof(loanStartDate), out var parsedLoanStartDate, out dateError) ||
+            !TryParseOptionalDate(repaymentDate, nameof(repaymentDate), out var parsedRepaymentDate, out dateError) ||
+            !TryParseOptionalDate(lendingStartDate, nameof(lendingStartDate), out var parsedLendingStartDate, out dateError) ||
+            !TryParseOptionalDate(openedDate, nameof(openedDate), out var parsedOpenedDate, out dateError))
+        {
+            return dateError!;
+        }
+
+        var (details, detailsError) = BuildEditAssetDetails(
+            existing,
+            currencyCode,
+            quantity,
+            symbol,
+            priceSource,
+            currentPrice,
+            parsedAcquisitionDate,
+            acquisitionPrice,
+            address,
+            currentValue,
+            monthlyRentalIncome,
+            collateral,
+            entryPrice,
+            leverage,
+            liquidationPrice,
+            isLong,
+            inputMode,
+            positionSize,
+            collateralAssetType,
+            contractCount,
+            contractSizeUsd,
+            platformName,
+            collateralSats,
+            loanAmount,
+            apr,
+            initialLtv,
+            liquidationLtv,
+            marginCallLtv,
+            fees,
+            parsedLoanStartDate,
+            parsedRepaymentDate,
+            loanStatus,
+            fixedTotalDebt,
+            amountLent,
+            borrowerOrPlatformName,
+            parsedLendingStartDate,
+            poolProtocol,
+            poolNetwork,
+            positionTokenId,
+            customRpcUrl,
+            includeUncollectedFeesInValue,
+            initialDepositValue,
+            initialToken0Amount,
+            initialToken1Amount,
+            parsedOpenedDate,
+            realizedFeesValue);
+
+        if (details is null)
+            return detailsError ?? "Error: Invalid asset details.";
+
+        var resolvedName = name ?? existing.Name;
+        var result = await commandDispatcher.DispatchAsync(new EditAssetCommand
+        {
+            AssetId = assetId,
+            Name = resolvedName,
+            Details = details,
+            Icon = icon ?? existing.Icon,
+            IncludeInNetWorth = includeInNetWorth ?? existing.IncludeInNetWorth,
+            Visible = visible ?? existing.Visible
+        });
+
+        if (result.IsFailure)
+            return $"Error: {result.Error?.Message ?? "Unknown error"}";
+
+        await publisher.PublishAsync(new McpDataChangedNotification());
+        return $"Asset '{resolvedName}' ({assetId}) updated successfully.";
+    }
+
+    /// <summary>
+    /// Gets the BTC-backed loans dashboard with total debt, collateralization, LTV health, and stack coverage.
+    /// </summary>
+    [McpServerTool, Description("Get the BTC-backed loans dashboard with total debt, collateralization, LTV health, and stack coverage")]
+    public static async Task<BtcLoansDashboardDTO> GetBtcLoansDashboard(
+        IQueryDispatcher queryDispatcher,
+        CurrencySettings currencySettings,
+        IBitcoinPriceProvider bitcoinPriceProvider,
+        IFiatPriceProviderSelector fiatPriceProviderSelector,
+        ILocalHistoricalPriceProvider historicalPriceProvider,
+        [Description("Optional main fiat currency code override (e.g., 'USD', 'BRL')")] string? currencyCode = null,
+        [Description("Optional custom BTC price in USD for what-if simulation")] decimal? customBtcPriceUsd = null,
+        [Description("Optional BTC stack override in satoshis")] long? totalBtcStackSats = null)
+    {
+        var mainCurrency = string.IsNullOrWhiteSpace(currencyCode)
+            ? currencySettings.MainFiatCurrency
+            : currencyCode.ToUpperInvariant();
+
+        var yesterday = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+
+        decimal? btcPriceUsd = null;
+        try
+        {
+            var btcPrice = await bitcoinPriceProvider.GetAsync();
+            btcPriceUsd = btcPrice.Items.FirstOrDefault(i => i.CurrencyCode == "USD")?.Price;
+        }
+        catch
+        {
+            btcPriceUsd = await historicalPriceProvider.GetUsdBitcoinRateAtAsync(yesterday);
+        }
+
+        IReadOnlyDictionary<string, decimal>? fiatRates;
+        try
+        {
+            var allFiatCurrencies = FiatCurrency.GetAll().ToList();
+            var fiatPrices = await fiatPriceProviderSelector.GetAsync(allFiatCurrencies);
+            fiatRates = fiatPrices.Items.ToDictionary(item => item.Currency.Code, item => item.Price);
+        }
+        catch
+        {
+            var historicalRates = await historicalPriceProvider.GetAllFiatRatesAtAsync(yesterday);
+            fiatRates = historicalRates.ToDictionary(rate => rate.Currency.Code, rate => rate.Rate);
+        }
+
+        var stackSats = totalBtcStackSats
+            ?? (await queryDispatcher.DispatchAsync(new GetAccountSummariesQuery(false)))
+                .Items
+                .Where(x => x.IsBtcAccount)
+                .Sum(x => x.SatsTotal ?? 0L);
+
+        return await queryDispatcher.DispatchAsync(new GetBtcLoansDashboardQuery
+        {
+            MainCurrencyCode = mainCurrency,
+            BtcPriceUsd = btcPriceUsd,
+            CustomBtcPriceUsd = customBtcPriceUsd,
+            FiatRates = fiatRates,
+            TotalBtcStackSats = stackSats
+        });
+    }
+
+    /// <summary>
+    /// Previews an on-chain concentrated liquidity pool position without saving it.
+    /// </summary>
+    [McpServerTool, Description("Preview an on-chain concentrated liquidity pool position without saving it")]
+    public static async Task<LiquidityPoolSnapshotDTO?> PreviewLiquidityPool(
+        IQueryDispatcher queryDispatcher,
+        [Description("Protocol: 0=UniswapV3, 1=UniswapV4, 2=PancakeSwapV3, 3=SushiSwapV3, 4=AerodromeSlipstream, 5=VelodromeSlipstream, 6=HyperSwapV3")] int protocol,
+        [Description("Network: 0=Base, 1=Ethereum, 2=Arbitrum, 3=Polygon, 4=Optimism, 5=HyperEvm")] int network,
+        [Description("On-chain NFT position token ID")] string positionTokenId,
+        [Description("Optional custom RPC URL override")] string? customRpcUrl = null)
+    {
+        var poolProtocol = (LiquidityPoolProtocol)protocol;
+        var poolNetwork = (LiquidityPoolNetwork)network;
+
+        if (!Enum.IsDefined(poolProtocol) || !Enum.IsDefined(poolNetwork))
+            return null;
+
+        return await queryDispatcher.DispatchAsync(new PreviewLiquidityPoolQuery
+        {
+            Protocol = poolProtocol,
+            Network = poolNetwork,
+            PositionTokenId = positionTokenId,
+            CustomRpcUrl = customRpcUrl
+        });
+    }
+
+    private static bool TryParseOptionalDate(
+        string? value,
+        string paramName,
+        out DateOnly? parsed,
+        out string? error)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            parsed = null;
+            error = null;
+            return true;
+        }
+
+        if (DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            parsed = date;
+            error = null;
+            return true;
+        }
+
+        parsed = null;
+        error = $"Error: {paramName} must be in yyyy-MM-dd format.";
+        return false;
+    }
+
+    private static (AssetDetailsInputDTO? Details, string? Error) BuildEditAssetDetails(
+        AssetDTO existing,
+        string? currencyCode,
+        decimal? quantity,
+        string? symbol,
+        int? priceSource,
+        decimal? currentPrice,
+        DateOnly? acquisitionDate,
+        decimal? acquisitionPrice,
+        string? address,
+        decimal? currentValue,
+        decimal? monthlyRentalIncome,
+        decimal? collateral,
+        decimal? entryPrice,
+        decimal? leverage,
+        decimal? liquidationPrice,
+        bool? isLong,
+        int? inputMode,
+        decimal? positionSize,
+        int? collateralAssetType,
+        decimal? contractCount,
+        decimal? contractSizeUsd,
+        string? platformName,
+        long? collateralSats,
+        decimal? loanAmount,
+        decimal? apr,
+        decimal? initialLtv,
+        decimal? liquidationLtv,
+        decimal? marginCallLtv,
+        decimal? fees,
+        DateOnly? loanStartDate,
+        DateOnly? repaymentDate,
+        int? loanStatus,
+        decimal? fixedTotalDebt,
+        decimal? amountLent,
+        string? borrowerOrPlatformName,
+        DateOnly? lendingStartDate,
+        int? poolProtocol,
+        int? poolNetwork,
+        string? positionTokenId,
+        string? customRpcUrl,
+        bool? includeUncollectedFeesInValue,
+        decimal? initialDepositValue,
+        decimal? initialToken0Amount,
+        decimal? initialToken1Amount,
+        DateOnly? openedDate,
+        decimal? realizedFeesValue)
+    {
+        var resolvedCurrency = currencyCode ?? existing.CurrencyCode;
+
+        switch ((AssetTypes)existing.AssetTypeId)
+        {
+            case AssetTypes.Stock:
+            case AssetTypes.Etf:
+            case AssetTypes.Crypto:
+            case AssetTypes.Commodity:
+            case AssetTypes.Custom:
+            {
+                var resolvedPriceSource = priceSource ?? existing.PriceSourceId ?? 0;
+                if (resolvedPriceSource is not (0 or 1))
+                    return (null, "Error: PriceSource for basic assets must be 0 (Manual) or 1 (YahooFinance).");
+
+                return (new BasicAssetDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    AssetType = existing.AssetTypeId,
+                    Quantity = quantity ?? existing.Quantity ?? 0m,
+                    Symbol = symbol ?? existing.Symbol ?? string.Empty,
+                    PriceSource = resolvedPriceSource,
+                    CurrentPrice = currentPrice ?? existing.CurrentPrice,
+                    AcquisitionDate = acquisitionDate ?? existing.AcquisitionDate,
+                    AcquisitionPrice = acquisitionPrice ?? existing.AcquisitionPrice
+                }, null);
+            }
+
+            case AssetTypes.RealEstate:
+                return (new RealEstateAssetDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    Address = address ?? existing.Address,
+                    CurrentValue = currentValue ?? existing.CurrentValue,
+                    MonthlyRentalIncome = monthlyRentalIncome ?? existing.MonthlyRentalIncome,
+                    AcquisitionDate = acquisitionDate ?? existing.AcquisitionDate,
+                    AcquisitionPrice = acquisitionPrice ?? existing.AcquisitionPrice
+                }, null);
+
+            case AssetTypes.LeveragedPosition:
+            {
+                var resolvedPriceSource = priceSource ?? existing.PriceSourceId ?? 0;
+                if (resolvedPriceSource is not (0 or 1 or 2))
+                    return (null, "Error: PriceSource for leveraged positions must be 0 (Manual), 1 (YahooFinance), or 2 (LivePrice).");
+
+                return (new LeveragedPositionDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    Symbol = symbol ?? existing.Symbol ?? string.Empty,
+                    Collateral = collateral ?? existing.Collateral ?? 0m,
+                    EntryPrice = entryPrice ?? existing.EntryPrice ?? 0m,
+                    CurrentPrice = currentPrice ?? existing.CurrentPrice,
+                    Leverage = leverage ?? existing.Leverage ?? 1m,
+                    LiquidationPrice = liquidationPrice ?? existing.LiquidationPrice ?? 0m,
+                    IsLong = isLong ?? existing.IsLong ?? true,
+                    PriceSource = resolvedPriceSource,
+                    InputMode = inputMode ?? existing.InputModeId ?? 0,
+                    PositionSize = positionSize ?? existing.PositionSize,
+                    CollateralAssetType = collateralAssetType ?? existing.CollateralAssetTypeId ?? 0,
+                    ContractCount = contractCount ?? existing.ContractCount ?? 0m,
+                    ContractSizeUsd = contractSizeUsd ?? existing.ContractSizeUsd ?? 0m
+                }, null);
+            }
+
+            case AssetTypes.BtcLoan:
+                return (new BtcLoanDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    PlatformName = platformName ?? existing.PlatformName ?? string.Empty,
+                    CollateralSats = collateralSats ?? existing.CollateralSats ?? 0L,
+                    LoanAmount = loanAmount ?? existing.LoanAmount ?? 0m,
+                    Apr = apr ?? existing.Apr ?? 0m,
+                    InitialLtv = initialLtv ?? existing.InitialLtv ?? 0m,
+                    LiquidationLtv = liquidationLtv ?? existing.LiquidationLtv ?? 0m,
+                    MarginCallLtv = marginCallLtv ?? existing.MarginCallLtv ?? 0m,
+                    Fees = fees ?? existing.Fees ?? 0m,
+                    LoanStartDate = loanStartDate ?? existing.LoanStartDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+                    RepaymentDate = repaymentDate ?? existing.RepaymentDate,
+                    CurrentBtcPrice = currentPrice ?? existing.CurrentPrice,
+                    Status = loanStatus ?? existing.LoanStatusId ?? 0,
+                    FixedTotalDebt = fixedTotalDebt ?? existing.FixedTotalDebt
+                }, null);
+
+            case AssetTypes.BtcLending:
+                return (new BtcLendingDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    AmountLent = amountLent ?? existing.AmountLent ?? 0m,
+                    Apr = apr ?? existing.Apr ?? 0m,
+                    BorrowerOrPlatformName = borrowerOrPlatformName ?? existing.BorrowerOrPlatformName ?? string.Empty,
+                    LendingStartDate = lendingStartDate ?? existing.LendingStartDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+                    ExpectedRepaymentDate = repaymentDate ?? existing.RepaymentDate,
+                    Status = loanStatus ?? existing.LoanStatusId ?? 0
+                }, null);
+
+            case AssetTypes.LiquidityPool:
+                return (new LiquidityPoolDetailsInputDTO
+                {
+                    CurrencyCode = resolvedCurrency,
+                    Protocol = poolProtocol ?? existing.PoolProtocolId ?? 0,
+                    Network = poolNetwork ?? existing.PoolNetworkId ?? 0,
+                    PositionTokenId = positionTokenId ?? existing.PositionTokenId ?? string.Empty,
+                    CustomRpcUrl = customRpcUrl ?? existing.CustomRpcUrl,
+                    IncludeUncollectedFeesInValue = includeUncollectedFeesInValue ?? existing.IncludeUncollectedFeesInValue ?? true,
+                    InitialDepositValue = initialDepositValue ?? existing.InitialDepositValue,
+                    InitialToken0Amount = initialToken0Amount ?? existing.InitialToken0Amount,
+                    InitialToken1Amount = initialToken1Amount ?? existing.InitialToken1Amount,
+                    OpenedDate = openedDate ?? existing.OpenedDate,
+                    RealizedFeesValue = realizedFeesValue ?? existing.RealizedFeesValue ?? 0m,
+                    Snapshot = null
+                }, null);
+
+            default:
+                return (null, $"Error: Unsupported asset type '{existing.AssetTypeId}'.");
+        }
     }
 }

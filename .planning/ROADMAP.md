@@ -16,7 +16,8 @@
 - ✅ **v0.16 Smart Liquidity Pool Assets** — Phase 59 (shipped 2026-12-18)
 - ✅ **v0.17 Multi-DEX Liquidity Pool Support** — Phases 60–61 (shipped 2026-12-22)
 - 🚧 **v0.18 Reports Live-Price & Data Freshness** — Phases 62–63 (in progress)
-- 📋 **v0.19 Recurring Goals & Alerts Center** — Phases 65–67 (planned)
+- ✅ **v0.19 Recurring Goals & Alerts Center** — Phases 65–67 (completed 2026-12-27)
+- ✅ **v0.20 Complete MCP Server Coverage** — Phases 68–69 (completed 2026-12-28)
 
 ## Phases
 
@@ -707,4 +708,54 @@ _Full phase details are archived in `.planning/milestones/v0.17-ROADMAP.md`._
 **UI hint**: yes
 
 ---
-*Last updated: 2026-12-26 — Milestone v0.19 initialized (Phases 65–67)*
+
+### 📋 v0.20 Complete MCP Server Coverage (Phases 68–69)
+
+- [x] **Phase 68: Budget MCP Parity** — Expose all unexposed Budget App commands/queries across `TransactionTools` (7), `FixedExpenseTools` (7), `AccountTools` (8), and `CategoryTools` (2), with `McpDataChangedNotification` and integration tests *(completed 2026-12-28)*
+- [x] **Phase 69: Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity** — Expose all remaining unexposed App commands/queries across `AssetTools` (3), `GoalTools` (4), `AvgPriceTools` (2), `AlertTools` (1), and `ReportTools` (1), with integration tests and `.claude/docs/` updates *(completed 2026-12-28)*
+
+### Phase 68: Budget MCP Parity
+
+**Goal**: All unexposed Budget App-layer commands and queries (Transactions, Fixed Expenses, Accounts & Account Groups, Categories) are exposed via MCP tools with consistent DTOs, `McpDataChangedNotification` publishing, and integration tests.
+**Depends on**: Nothing (first v0.20 phase)
+**Requirements**: MCPB-01, MCPB-02, MCPB-03, MCPB-04, MCPB-05
+**Success Criteria** (what must be TRUE):
+
+  1. `TransactionTools` exposes `EditTransaction`, `GetTransactionById`, `DeleteTransactionGroup`, `BindTransactionToFixedExpense`, `UnbindTransactionFromFixedExpense`, `GetTransactionNames`, and `HasTransactionsForAccount`.
+  2. `FixedExpenseTools` exposes `GetFixedExpensesOfMonth`, `GetFixedExpenseHistory`, `MarkFixedExpenseAsPaid`, `UnmarkFixedExpenseAsPaid`, `IgnoreFixedExpense`, `UndoIgnoreFixedExpense`, and `GetFixedExpenseNames`.
+  3. `AccountTools` exposes `GetAccountSummaries`, `ChangeAccountVisibility`, `CreateAccountGroup`, `EditAccountGroup`, `DeleteAccountGroup`, `MoveAccountToGroup`, `MoveAccount`, and `MoveAccountGroup`; `CategoryTools` exposes `GetCategory` and `ChangeCategoryParent`.
+  4. All new mutation tools publish `McpDataChangedNotification`, integration tests pass, and `dotnet test` is green.
+
+**Plans**: 3/3 plans executed
+**Wave 1**
+- [x] 68-01-PLAN.md — Tracer: `CategoryTools` (2 tools) + `AccountTools` (8 tools) + `CategoryToolsTests` & `AccountToolsTests` (`MCPB-03`, `MCPB-04`, `MCPB-05`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 68-02-PLAN.md — `FixedExpenseTools` (7 tools, existence pre-checks & date/ID guards) + `FixedExpenseToolsTests` (`MCPB-02`, `MCPB-05`)
+- [x] 68-03-PLAN.md — `TransactionTools` (7 tools, polymorphic `EditTransaction` mapping) + `TransactionToolsTests` + full `Valt.Tests.Mcp` & `Valt.Tests.Architecture` verification (`MCPB-01`, `MCPB-05`)
+
+### Phase 69: Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity
+
+**Goal**: All remaining unexposed App-layer commands and queries across Assets, Goals, AvgPrice, Alerts, and Reports are exposed via MCP tools with `McpDataChangedNotification` publishing, integration tests, and `.claude/docs/` updates.
+**Depends on**: Phase 68
+**Requirements**: MCPP-01, MCPP-02, MCPP-03, MCPP-04, MCPP-05
+**Success Criteria** (what must be TRUE):
+
+  1. `AssetTools` exposes `EditAsset`, `GetBtcLoansDashboard`, and `PreviewLiquidityPool`.
+  2. `GoalTools` exposes `RecalculateGoal`, `GetStaleGoals`, `CopyGoalsFromLastMonth`, and `MaterializeRecurringGoals`.
+  3. `AvgPriceTools` exposes `GetAvgPriceTotals` and `MoveLine`; `AlertTools` exposes `ResetDismissedAlerts`; `ReportTools` exposes `GetSpendingEvolution`.
+  4. All new mutation tools publish `McpDataChangedNotification`, integration tests pass, `.claude/docs/` is updated, and `dotnet test` is green.
+
+**Plans**: 4/4 plans executed
+**Wave 1**
+- [x] 69-01-PLAN.md — Tracer: `AlertTools.ResetDismissedAlerts` + `ReportTools.GetSpendingEvolution` + `AlertToolsTests` & `ReportToolsTests` (`MCPP-04`, `MCPP-05`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 69-02-PLAN.md — `AssetTools` (`EditAsset`, `GetBtcLoansDashboard`, `PreviewLiquidityPool`) + `AssetToolsTests` (`MCPP-01`, `MCPP-05`)
+- [x] 69-03-PLAN.md — `GoalTools` (`RecalculateGoal`, `GetStaleGoals`, `CopyGoalsFromLastMonth`, `MaterializeRecurringGoals`) & `AvgPriceTools` (`GetAvgPriceTotals`, `MoveLine`) + `GoalToolsTests` & `AvgPriceToolsTests` (`MCPP-02`, `MCPP-03`, `MCPP-05`)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 69-04-PLAN.md — `McpServiceForwardingTests`, `.claude/docs/{assets,goals,avgprice,reports}.md` updates, and full `Valt.Tests.Mcp` & `Valt.Tests.Architecture` verification (`MCPP-05`)
+
+---
+*Last updated: 2026-12-28 — Milestone v0.20 initialized (Phases 68–69)*

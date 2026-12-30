@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-milestone: v0.19
-milestone_name: Recurring Goals & Alerts Center (Phases 65–67)
-current_phase: 67
-current_phase_name: Alerts Center UI, Deep-Linking & Settings
+milestone: v0.20
+milestone_name: Complete MCP Server Coverage (Phases 68–69)
+current_phase: 69
+current_phase_name: Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity
 status: complete
-stopped_at: Phase 67 gap-closure complete
-last_updated: "2026-12-27T12:28:30.000Z"
-last_activity: 2026-12-27
-last_activity_desc: Completed Phase 67 gap closure (67-03 & 67-04)
-state_head: a08b7be250fc66eb4279f5716fae1f44cfac75e8
+stopped_at: Phase 69 complete (Milestone v0.20 ready for audit/completion)
+last_updated: "2026-12-30T22:14:30.448Z"
+last_activity: 2026-12-29
+last_activity_desc: Completed Phase 69 (11 MCP tools + integration tests + .claude/docs/ updates)
+state_head: 9043fc27794dae8283783c480b8ccf81f95958b6
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_phases: 2
+  completed_phases: 2
+  total_plans: 4
+  completed_plans: 4
   percent: 100
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-26)
 
 **Core value:** Users can see their entire financial picture — cash flow, investments, and loans — denominated in bitcoin, so they always know where they stand in sats.
-**Current focus:** Milestone v0.19 — Recurring Goals & Alerts Center (Phases 65–67)
+**Current focus:** Milestone v0.20 — Complete MCP Server Coverage (Phases 68–69)
 
 ## Current Position
 
-Phase: 67 (Alerts Center UI, Deep-Linking & Settings) — COMPLETE
+Phase: 69 (Portfolio, Goals, AvgPrice, Alerts & Reports MCP Parity) — COMPLETE
 Plan: 4/4
-Status: Phase 67 verified (17/17 must-haves, gap-closure 67-03 & 67-04 complete, 96/96 Alerts & Architecture tests passing) — Milestone v0.19 ready for audit/completion
-Last activity: 2026-12-27 — Completed Phase 67 gap closure (67-03 & 67-04)
+Status: Phase 69 verified (107/107 MCP & Architecture tests passing) — Milestone v0.20 complete
+Last activity: 2026-12-30 - Completed quick task 261230-qm0: bump version of Valt.UI to v0.3.10.1 and commit all pending changes with the proper comments
 
 ## Performance Metrics
 
@@ -383,6 +383,8 @@ None — 53-04 checkpoint issues resolved (fix commit acd12f7); plan complete, f
 | 261223-rfh | Show spinning icon and Updating... caption while Assets Refresh button is disabled | 2026-12-23 | d5748a5 | [261223-rfh-assets-refresh-button-progress](./quick/261223-rfh-assets-refresh-button-progress/) |
 | 261223-l9v | Recalculate BTC leveraged positions in AssetQueries and WealthPanelViewModel when Price Simulator is active | 2026-12-23 | 1bf8383 | [261223-l9v-price-simulator-btc-leverage-wealth-assets](./quick/261223-l9v-price-simulator-btc-leverage-wealth-assets/) |
 | 261227-safemode-account-groups | Fix Account Group panel showing totals when Safe Mode is active (F-04) | 2026-12-27 | TBD | [261227-safemode-account-groups](./quick/261227-safemode-account-groups/) |
+| 261229-rkd | update the nuget for skiasharpsview.avalonia to use the 2.2.0 and adjust what is needed | 2026-12-29 | 56cdf12 | [261229-rkd-update-the-nuget-for-skiasharpsview-aval](./quick/261229-rkd-update-the-nuget-for-skiasharpsview-aval/) |
+| 261230-qm0 | bump version of Valt.UI to v0.3.10.1 and commit all pending changes with the proper comments | 2026-12-30 | 9043fc2 | [261230-qm0-bump-version-of-valt-ui-to-v0-3-10-1-and](./quick/261230-qm0-bump-version-of-valt-ui-to-v0-3-10-1-and/) |
 
 ## Deferred Items
 
